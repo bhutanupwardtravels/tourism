@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Webhook } from "svix";
+import { tourRequestDb } from "@/lib/data/tour-requests";
 
 interface ResendWebhookEvent {
     type: string;
@@ -34,6 +35,16 @@ export async function POST(request: NextRequest) {
     } catch (error) {
         console.error("Invalid Resend webhook signature:", error);
         return NextResponse.json({ error: "Invalid signature" }, { status: 400 });
+    }
+
+    // Record delivery outcomes against the tour request that sent the message,
+    // so the admin shows whether staff and traveller emails actually arrived.
+    // A failure here is logged but still acknowledged, so Resend doesn't retry
+    // an event we can't use (e.g. a coupon email that matches no request).
+    try {
+        await tourRequestDb.applyEmailEvent(event.type, event.data?.email_id);
+    } catch (error) {
+        console.error("Failed to record Resend event on tour request:", error);
     }
 
     switch (event.type) {

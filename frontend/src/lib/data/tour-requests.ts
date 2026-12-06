@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "../supabase/admin";
 import { rowToDoc, rowsToDocs, docToRow, pageRange } from "../supabase/mapping";
-import { RequestStatus, TourRequest } from "@/app/admin/tour-requests/types";
+import { EmailDeliveryStatus, RequestStatus, TourRequest } from "@/app/admin/tour-requests/types";
 
 const TABLE = "tour_requests";
 
@@ -31,7 +31,22 @@ const COLUMNS = [
     "discount_amount",
     "coupon_code",
     "prior_trip_count",
+    "reference",
+    "submission_id",
 ];
+
+type EmailSlot = "customer" | "operator";
+
+/**
+ * Which current statuses a webhook event may overwrite. Resend can deliver
+ * events out of order, so a late "delayed" must not undo "delivered".
+ */
+const WEBHOOK_TRANSITIONS: Record<string, { status: EmailDeliveryStatus; from: EmailDeliveryStatus[] | null }> = {
+    "email.delivered": { status: "delivered", from: ["sent", "delayed"] },
+    "email.delivery_delayed": { status: "delayed", from: ["sent"] },
+    "email.bounced": { status: "bounced", from: null }, // always wins
+    "email.complained": { status: "complained", from: null },
+};
 
 export const tourRequestDb = {
     async getAllTourRequests(page = 1, limit = 10, status?: RequestStatus | RequestStatus[], search?: string, unreadOnly?: boolean) {
@@ -83,6 +98,62 @@ export const tourRequestDb = {
             .single();
         if (error) throw error;
         return rowToDoc<TourRequest>(inserted) as TourRequest;
+    },
+
+    /** The request a given browser submission already created, if any (safe retry). */
+    async getBySubmissionId(submissionId: string) {
+        const supabase = supabaseAdmin();
+        const { data } = await supabase
+            .from(TABLE)
+            .select("*")
+            .eq("submission_id", submissionId)
+            .maybeSingle();
+        return rowToDoc<TourRequest>(data);
+    },
+
+    /** Store the outcome of the two notification sends on the request. */
+    async recordEmailResults(
+        id: string,
+        results: Record<EmailSlot, { id?: string; status: EmailDeliveryStatus; error?: string }>
+    ) {
+        const supabase = supabaseAdmin();
+        const errors = (["customer", "operator"] as const)
+            .filter((slot) => results[slot].error)
+            .map((slot) => `${slot}: ${results[slot].error}`);
+        const { error } = await supabase
+            .from(TABLE)
+            .update({
+                customer_email_id: results.customer.id ?? null,
+                customer_email_status: results.customer.status,
+                operator_email_id: results.operator.id ?? null,
+                operator_email_status: results.operator.status,
+                email_error: errors.length ? errors.join(" | ").slice(0, 500) : null,
+            })
+            .eq("id", id);
+        if (error) throw error;
+    },
+
+    /**
+     * Apply a Resend webhook event to whichever request sent that message.
+     * Returns false when the event type is ignored or no request matches.
+     */
+    async applyEmailEvent(eventType: string, messageId: string) {
+        const transition = WEBHOOK_TRANSITIONS[eventType];
+        if (!transition || !messageId) return false;
+
+        const supabase = supabaseAdmin();
+        let matched = false;
+        for (const slot of ["customer", "operator"] as const) {
+            let query = supabase
+                .from(TABLE)
+                .update({ [`${slot}_email_status`]: transition.status })
+                .eq(`${slot}_email_id`, messageId);
+            if (transition.from) query = query.in(`${slot}_email_status`, transition.from);
+            const { data, error } = await query.select("id");
+            if (error) throw error;
+            if ((data ?? []).length > 0) matched = true;
+        }
+        return matched;
     },
 
     async updateTourRequestStatus(id: string, status: RequestStatus) {

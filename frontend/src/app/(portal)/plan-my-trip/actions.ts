@@ -76,7 +76,10 @@ export async function getPlanMyTripData(): Promise<PlanMyTripData> {
 }
 
 import { headers } from "next/headers";
-import { sendMail, senders } from "@/lib/mail";
+import { sendMail, sendMailWithRetry, senders, describeMailError, type MailResult } from "@/lib/mail";
+import { generateEnquiryReference } from "@/lib/reference";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 import { emailTemplates } from "@/lib/email/templates";
 import { publicTourRequestSchema } from "./schema";
 import { checkRateLimit } from "@/lib/security/rate-limit";
@@ -106,12 +109,30 @@ async function getClientIp(): Promise<string> {
  * `data` arrives straight from the browser, so it is typed as an untrusted JSON
  * object and only reaches the database via `publicTourRequestSchema`.
  */
-export async function submitTourRequest(data: Record<string, unknown>) {
+export async function submitTourRequest(
+    data: Record<string, unknown>
+): Promise<{ success: boolean; error?: string; reference?: string }> {
     try {
         // 1. Honeypot: a hidden field real users never fill. If it has a value,
         //    it's almost certainly a bot — pretend success and drop it silently.
         if (typeof data?.company === "string" && data.company.trim() !== "") {
             return { success: true };
+        }
+
+        // 1b. Safe retry. The browser generates one random submissionId per
+        //     form; a retried submit (timeout, double click, flaky network)
+        //     carries the same id and resolves to the request it already made —
+        //     no second record, no second round of emails. Checked before the
+        //     rate limit and Turnstile because a Turnstile token is single-use,
+        //     so the retry would otherwise fail verification. It reveals nothing:
+        //     the id is a random UUID only that browser knows.
+        const submissionId =
+            typeof data.submissionId === "string" && UUID_RE.test(data.submissionId)
+                ? data.submissionId
+                : undefined;
+        if (submissionId) {
+            const existing = await tourRequestDb.getBySubmissionId(submissionId);
+            if (existing) return { success: true, reference: existing.reference ?? undefined };
         }
 
         const ip = await getClientIp();
@@ -206,41 +227,91 @@ export async function submitTourRequest(data: Record<string, unknown>) {
             }
         }
 
-        const result = await tourRequestDb.createTourRequest(doc);
+        // 5d. Unique reference; submissionId was checked for an earlier copy in 1b.
+        doc.submissionId = submissionId;
+
+        let result: TourRequest | null = null;
+        for (let attempt = 0; attempt < 5 && !result; attempt++) {
+            doc.reference = generateEnquiryReference();
+            try {
+                result = await tourRequestDb.createTourRequest(doc);
+            } catch (error) {
+                const detail = error as { code?: string; message?: string };
+                // Deployed before the 20261206 migration ran: the new columns
+                // don't exist yet. Never lose the lead over that — save it
+                // without a reference and let the operator know via the logs.
+                if (detail?.code === "PGRST204" || detail?.code === "42703") {
+                    console.error("tour_requests is missing the reference columns — run migration 20261206000000");
+                    delete doc.reference;
+                    delete doc.submissionId;
+                    result = await tourRequestDb.createTourRequest(doc);
+                    break;
+                }
+                if (detail?.code !== "23505") throw error;
+                // Two identical submits raced past the lookup above: the other one won.
+                if (String(detail.message ?? "").includes("submission_id") && submissionId) {
+                    const existing = await tourRequestDb.getBySubmissionId(submissionId);
+                    return { success: true, reference: existing?.reference ?? undefined };
+                }
+                // Otherwise a reference collision — loop and draw a new one.
+            }
+        }
+        if (!result) throw new Error("Could not allocate a unique enquiry reference");
 
         // 6. Send notifications. Awaited (not fire-and-forget) so they actually
         //    deliver on serverless, where the function may freeze right after
-        //    returning. Email failures are logged but don't fail the request —
-        //    the lead is already saved in the DB.
+        //    returning. Email failures don't fail the request — the lead is
+        //    already saved — but every outcome is stored on the request so a
+        //    missed notification shows up in the admin instead of only in logs.
+        const reference = result.reference ?? "";
         const operatorEmails = await getOperatorEmails();
-        const mailResults = await Promise.allSettled([
-            sendMail({
+
+        const [customerMail, operatorMail] = await Promise.all([
+            sendMailWithRetry({
                 to: parsed.data.email,
-                subject: "Your Tour Request - Bhutan Upward Travels",
+                subject: `Your enquiry ${reference} - Bhutan Upward Travels`,
                 html: emailTemplates.userConfirmation(result),
                 from: senders.confirmation(),
                 // hello@ may not be a monitored inbox yet — route replies to the operator(s).
                 replyTo: operatorEmails,
+                idempotencyKey: `tour-request/${result._id}/customer`,
             }),
-            sendMail({
-                to: operatorEmails,
-                subject: `${parsed.data.firstName} ${parsed.data.lastName} — ${result.tourName || "Custom Trip"}`,
-                html: emailTemplates.operatorNotification(result),
-                from: senders.operatorNotification(),
-                // Lets the operator hit "reply" and email the customer directly.
-                replyTo: parsed.data.email,
-            }),
+            operatorEmails.length === 0
+                ? Promise.resolve<MailResult>({
+                      success: false,
+                      error: "No staff recipients configured (Admin → Notifications or OPERATOR_EMAIL)",
+                      retryable: false,
+                  })
+                : sendMailWithRetry({
+                      to: operatorEmails,
+                      subject: `[${reference}] ${parsed.data.firstName} ${parsed.data.lastName} — ${result.tourName || "Custom Trip"}`,
+                      html: emailTemplates.operatorNotification(result),
+                      from: senders.operatorNotification(),
+                      // Lets the operator hit "reply" and email the customer directly.
+                      replyTo: parsed.data.email,
+                      idempotencyKey: `tour-request/${result._id}/operator`,
+                  }),
         ]);
-        mailResults.forEach((r, i) => {
-            const which = i === 0 ? "user confirmation" : "operator notification";
-            if (r.status === "rejected") {
-                console.error(`Email (${which}) threw:`, r.reason);
-            } else if (!r.value?.success) {
-                console.error(`Email (${which}) failed:`, r.value?.error);
-            }
-        });
 
-        return { success: true };
+        const outcome = (mail: MailResult, skipped = false) =>
+            mail.success
+                ? { id: mail.messageId, status: "sent" as const }
+                : { status: skipped ? ("skipped" as const) : ("failed" as const), error: describeMailError(mail.error) };
+
+        const emailResults = {
+            customer: outcome(customerMail),
+            operator: outcome(operatorMail, operatorEmails.length === 0),
+        };
+        if (!customerMail.success) console.error(`Email (customer confirmation) failed for ${reference}:`, emailResults.customer.error);
+        if (!operatorMail.success) console.error(`Email (operator notification) failed for ${reference}:`, emailResults.operator.error);
+
+        try {
+            await tourRequestDb.recordEmailResults(result._id!, emailResults);
+        } catch (error) {
+            console.error(`Failed to record email results for ${reference}:`, error);
+        }
+
+        return { success: true, reference: reference || undefined };
     } catch (error) {
         console.error("Failed to submit tour request:", error);
         return { success: false, error: "Submission failed" };

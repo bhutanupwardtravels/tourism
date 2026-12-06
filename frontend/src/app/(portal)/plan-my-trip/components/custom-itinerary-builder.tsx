@@ -29,6 +29,7 @@ import { validatePhoneNumber } from "@/lib/validation/phone";
 import { useTravellerLoyalty } from "@/hooks/use-traveller-loyalty";
 import { buildQuote, computeFees, applyDiscount } from "@/lib/pricing/quote";
 import { readDraft, writeDraft, clearDraft } from "../draft";
+import { EnquiryReference } from "@/components/common/enquiry-reference";
 
 function generateId() {
     return Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
@@ -119,6 +120,9 @@ export function CustomItineraryBuilder({
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [turnstileToken, setTurnstileToken] = useState("");
     const [company, setCompany] = useState(""); // honeypot
+    const [reference, setReference] = useState<string | undefined>();
+    // One id per builder session so a retried submit isn't duplicated server-side.
+    const [submissionId] = useState(() => crypto.randomUUID());
 
     // Returning-traveller discount, resolved from the email typed on the CONTACT
     // step. Display only — the server recomputes it at submit.
@@ -420,15 +424,21 @@ export function CustomItineraryBuilder({
             couponCode: couponCode || undefined,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
+            submissionId,
         };
 
-        const result = await submitTourRequest(payload);
-
-        if (result.success) {
-            clearDraft();
-            setStep("SUCCESS");
-        } else {
-            toast.error(result.error || "Failed to submit request.");
+        try {
+            const result = await submitTourRequest(payload);
+            if (result.success) {
+                clearDraft();
+                setReference(result.reference);
+                setStep("SUCCESS");
+            } else {
+                toast.error(result.error || "Failed to submit request.");
+            }
+        } catch {
+            // The draft is kept, and resending is safe: same submissionId, no duplicate.
+            toast.error("We couldn't confirm your request was sent. Please send again — it won't be duplicated.");
         }
         setIsSubmitting(false);
     };
@@ -462,8 +472,9 @@ export function CustomItineraryBuilder({
                 <h2 className="text-4xl font-light uppercase tracking-tight text-black">Request <span className="italic normal-case text-amber-600">sent</span></h2>
                 <p className="text-gray-500 leading-relaxed">
                     A travel specialist will review your itinerary and email you within 24 hours
-                    with a detailed quote. Nothing is booked or charged yet.
+                    with a detailed quote.
                 </p>
+                <EnquiryReference reference={reference} />
                 <button
                     onClick={() => window.location.href = "/"}
                     className="bg-black text-white px-8 py-3 uppercase tracking-widest text-xs font-bold hover:bg-amber-600 transition-colors"

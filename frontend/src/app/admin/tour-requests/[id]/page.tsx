@@ -17,6 +17,7 @@ import { PlanDetails } from "./components/PlanDetails";
 import { RequestMessage } from "./components/RequestMessage";
 import { CustomItineraryView } from "./components/CustomItineraryView";
 import { PackageInquiryView } from "./components/PackageInquiryView";
+import { EmailDeliveryPanel } from "../components/email-delivery";
 
 interface PageProps {
     params: Promise<{ id: string }>;
@@ -100,6 +101,7 @@ export default function TourRequestDetailPage({ params }: PageProps) {
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
                 {/* Information Column */}
                 <div className="lg:col-span-1 space-y-12">
+                    <EmailDeliveryPanel request={request} />
                     <ContactDetails request={request} onCopyEmail={copyEmail} />
                     <PlanDetails request={request} />
                     <QuoteSummary request={request} />

@@ -7,6 +7,7 @@ import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { RequestStatus, TourRequest } from "../types";
 import { DataTableRowActions } from "./data-table-row-actions";
+import { EmailProblemIcon } from "./email-delivery";
 
 const formatDateSafe = (dateStr: string | Date | null | undefined, formatStr: string) => {
     if (!dateStr) return "N/A";
@@ -37,6 +38,10 @@ export const columns: ColumnDef<TourRequest>[] = [
                         <span className="rounded-none bg-amber-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-white">
                             New
                         </span>
+                    )}
+                    <EmailProblemIcon request={row.original} />
+                    {row.original.reference && (
+                        <span className="font-mono text-[10px] text-zinc-400">{row.original.reference}</span>
                     )}
                 </div>
             );
