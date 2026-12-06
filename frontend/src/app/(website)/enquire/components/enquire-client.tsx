@@ -10,6 +10,7 @@ import { Turnstile } from "@/components/turnstile";
 import { DiscountNotice } from "@/components/promo/discount-notice";
 import { submitTourRequest } from "@/app/(portal)/plan-my-trip/actions";
 import { FormInput } from "@/components/common/form-input";
+import { EnquiryReference } from "@/components/common/enquiry-reference";
 import { PhoneField, focusPhoneField } from "@/components/common/phone-field";
 import { CountrySelect } from "@/components/common/country-select";
 import { MonthSelect } from "@/components/common/month-select";
@@ -46,6 +47,9 @@ export default function EnquireClient() {
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [reference, setReference] = useState<string | undefined>();
+    // One id per form instance so a retried submit isn't duplicated server-side.
+    const [submissionId] = useState(() => crypto.randomUUID());
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         setFormState({
@@ -72,20 +76,25 @@ export default function EnquireClient() {
 
         const dialCode = COUNTRIES.find((c) => c.iso2 === phoneCountry)?.dialCode ?? "";
 
-        const result = await submitTourRequest({
-            ...formState,
-            phone: `${dialCode} ${formState.phone}`.trim(),
-            company,
-            turnstileToken,
-            tourName: "General Enquiry",
-        });
-
-        setIsSubmitting(false);
-        if (result.success) {
-            setIsSubmitted(true);
-        } else {
-            toast.error(result.error || "Failed to submit enquiry. Please try again.");
+        try {
+            const result = await submitTourRequest({
+                ...formState,
+                phone: `${dialCode} ${formState.phone}`.trim(),
+                company,
+                turnstileToken,
+                tourName: "General Enquiry",
+                submissionId,
+            });
+            if (result.success) {
+                setReference(result.reference);
+                setIsSubmitted(true);
+            } else {
+                toast.error(result.error || "Failed to submit enquiry. Please try again.");
+            }
+        } catch {
+            toast.error("We couldn't confirm your enquiry was sent. Please send again — it won't be duplicated.");
         }
+        setIsSubmitting(false);
     };
 
     if (isSubmitted) {
@@ -121,6 +130,8 @@ export default function EnquireClient() {
                             WhatsApp us &mdash; the numbers are in the menu.
                         </p>
                     </div>
+
+                    <EnquiryReference reference={reference} tone="dark" />
 
                     <div className="pt-8">
                         <button

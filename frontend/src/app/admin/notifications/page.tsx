@@ -16,6 +16,7 @@ export default function NotificationsPage() {
     const [isSaving, setIsSaving] = useState(false);
     const [emails, setEmails] = useState<string[]>([""]);
     const [updatedAt, setUpdatedAt] = useState<string | undefined>(undefined);
+    const [source, setSource] = useState<OperatorEmailsContent["source"]>(undefined);
 
     useEffect(() => {
         const loadContent = async () => {
@@ -23,6 +24,7 @@ export default function NotificationsPage() {
                 const data: OperatorEmailsContent = await getOperatorEmailsAction();
                 setEmails(data.emails.length > 0 ? data.emails : [""]);
                 setUpdatedAt(data.updatedAt);
+                setSource(data.source);
             } catch {
                 toast.error("Failed to load notification emails");
             } finally {
@@ -50,6 +52,7 @@ export default function NotificationsPage() {
                 toast.success(result.message);
                 setEmails(cleaned.length > 0 ? cleaned : [""]);
                 setUpdatedAt(new Date().toISOString());
+                setSource(cleaned.length > 0 ? "admin" : undefined);
             } else {
                 toast.error(result.message);
             }
@@ -111,6 +114,13 @@ export default function NotificationsPage() {
                         OPERATOR_EMAIL environment variable.
                     </CardDescription>
                 </CardHeader>
+                {source !== "admin" && (
+                    <div className="mx-6 mb-2 border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                        {source === "env"
+                            ? "These addresses come from the server setting (OPERATOR_EMAIL), not this page. Save them here so your team controls who is notified."
+                            : "No one is set to receive new-request emails. Enquiries are still saved, but staff will not be notified until an address is added and saved."}
+                    </div>
+                )}
                 <CardContent className="space-y-3">
                     {emails.map((email, index) => (
                         <div key={index} className="flex items-center gap-2">
@@ -120,7 +130,7 @@ export default function NotificationsPage() {
                                     type="email"
                                     value={email}
                                     onChange={(e) => setEmail(index, e.target.value)}
-                                    placeholder="operator@bhutanupwardtravels.com"
+                                    placeholder="reservations@bhutanupwardtravels.bt"
                                     className="rounded-none text-black pl-10"
                                 />
                             </div>

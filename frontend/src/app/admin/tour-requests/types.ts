@@ -5,6 +5,18 @@ export enum RequestStatus {
     ARCHIVED = "archived",
 }
 
+export type EmailDeliveryStatus =
+    | "sent" // accepted by the mail provider
+    | "failed" // provider rejected it or the send threw
+    | "skipped" // not attempted (no recipients / mail not configured)
+    | "delivered"
+    | "delayed"
+    | "bounced"
+    | "complained";
+
+/** Statuses that mean staff may never have seen the notification. */
+export const EMAIL_PROBLEM_STATUSES: EmailDeliveryStatus[] = ["failed", "skipped", "bounced", "complained"];
+
 export interface TourRequest {
     _id?: string;
     firstName: string;
@@ -42,6 +54,17 @@ export interface TourRequest {
     discountAmount?: number | null;
     couponCode?: string | null;
     priorTripCount?: number | null;
+    // Human-readable reference shown to traveller and staff (e.g. BUT-261204-7KQ3).
+    // Null on requests created before references existed.
+    reference?: string | null;
+    // Per-form id from the browser; a retried submit with the same id is not duplicated.
+    submissionId?: string | null;
+    // Delivery tracking. Ids are Resend message ids; statuses are updated by the Resend webhook.
+    customerEmailId?: string | null;
+    customerEmailStatus?: EmailDeliveryStatus | null;
+    operatorEmailId?: string | null;
+    operatorEmailStatus?: EmailDeliveryStatus | null;
+    emailError?: string | null;
     createdAt: string;
     updatedAt: string;
     readAt?: string | null; // null/undefined => unread (notification bell)

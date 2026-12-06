@@ -13,6 +13,7 @@ import { Turnstile } from "@/components/turnstile";
 import { DiscountNotice, ResolvedFormDiscount } from "@/components/promo/discount-notice";
 import { ReturningTravellerHint } from "@/components/promo/returning-traveller-hint";
 import { FormInput } from "@/components/common/form-input";
+import { EnquiryReference } from "@/components/common/enquiry-reference";
 import { PhoneField, focusPhoneField } from "@/components/common/phone-field";
 import { CountrySelect } from "@/components/common/country-select";
 import { MonthSelect } from "@/components/common/month-select";
@@ -50,6 +51,10 @@ export function TourRequestForm({ selectedTour, onBack }: TourRequestFormProps) 
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [reference, setReference] = useState<string | undefined>();
+    // One id per form instance: a retried submit is recognised server-side
+    // and returns the original request instead of creating a duplicate.
+    const [submissionId] = useState(() => crypto.randomUUID());
     const [submitError, setSubmitError] = useState("");
     const [turnstileToken, setTurnstileToken] = useState("");
     const [company, setCompany] = useState(""); // honeypot
@@ -105,14 +110,21 @@ export function TourRequestForm({ selectedTour, onBack }: TourRequestFormProps) 
             couponCode: couponCode || undefined,
             tourId: selectedTour ? selectedTour._id : undefined,
             tourName: selectedTour ? selectedTour.title : undefined,
+            submissionId,
         };
 
-        const result = await submitTourRequest(payload);
-
-        if (result.success) {
-            setIsSubmitted(true);
-        } else {
-            setSubmitError(result.error || "Something went wrong. Please try again.");
+        try {
+            const result = await submitTourRequest(payload);
+            if (result.success) {
+                setReference(result.reference);
+                setIsSubmitted(true);
+            } else {
+                setSubmitError(result.error || "Something went wrong. Please try again.");
+            }
+        } catch {
+            // Network drop / timeout: the request may or may not have arrived.
+            // Sending again is safe — the same submissionId won't duplicate it.
+            setSubmitError("We couldn't confirm your request was sent. Please check your connection and send again — it won't be duplicated.");
         }
         setIsSubmitting(false);
     };
@@ -139,14 +151,17 @@ export function TourRequestForm({ selectedTour, onBack }: TourRequestFormProps) 
                     <span className="font-mono text-amber-600 text-xs uppercase tracking-[0.6em] block font-bold">
                         {"// request received"}
                     </span>
+                    {/* "Received", not "Confirmed": nothing is booked at this point. */}
                     <h2 className="text-5xl font-light tracking-tighter uppercase text-black">
-                        Request <span className="italic font-serif normal-case text-amber-600">Confirmed</span>
+                        Request <span className="italic font-serif normal-case text-amber-600">received</span>
                     </h2>
                     <p className="text-black leading-relaxed text-xl font-light italic max-w-lg mx-auto">
                         &quot;Got it. A specialist will email you a tailored plan and the full price for
                         {selectedTour?.title ? ` ${selectedTour.title}` : " your trip"} within 24 business hours.&quot;
                     </p>
                 </div>
+
+                <EnquiryReference reference={reference} />
 
                 <div className="pt-8">
                     <button

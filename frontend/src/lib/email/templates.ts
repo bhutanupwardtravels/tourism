@@ -4,6 +4,7 @@ import { PromoCampaign } from "@/app/admin/promotions/campaigns/schema";
 import { escapeHtml } from "@/lib/utils";
 import { siteUrl } from "@/lib/site";
 import { countryName } from "@/lib/countries";
+import { ENQUIRY_CONFIRMATION } from "@/lib/content/enquiry-confirmation";
 
 const SANS_STACK =
     "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
@@ -244,11 +245,13 @@ export const emailTemplates = {
 
     userConfirmation: (data: TourRequest) =>
         wrapper(`
-            ${eyebrow("Request Confirmed")}
+            ${eyebrow(ENQUIRY_CONFIRMATION.eyebrow)}
             ${heading(`Tashi Delek, ${accent(data.firstName)}!`)}
             <p>Thank you for choosing <strong>Bhutan Upward Travels</strong> to plan your journey. We have received your tour request and our team is already working on it.</p>
+            <p style="font-size: 14px; color: #57534e;">${escapeHtml(ENQUIRY_CONFIRMATION.notABooking)}</p>
 
             ${detailsBox("Request Summary", [
+                ...(data.reference ? [{ label: "Reference", value: data.reference }] : []),
                 tripSummary(data),
                 ...tripDateRows(data),
                 travelersRow(data),
@@ -266,6 +269,8 @@ export const emailTemplates = {
             ${heading(`New Tour ${accent("Request")} Received`)}
             <p>A new trip request has been submitted through the website.</p>
 
+            ${data.reference ? detailsBox("Reference", [{ label: "Reference", value: data.reference }]) : ""}
+
             ${detailsBox("Customer Details", [
                 { label: "Name", value: `${data.firstName} ${data.lastName}` },
                 { label: "Email", value: data.email },
@@ -274,7 +279,9 @@ export const emailTemplates = {
             ])}
 
             ${detailsBox("Trip Preferences", [
-                { label: "Destination", value: data.destination || "Not specified" },
+                // A package already names its route, so an empty destination is
+                // noise there; only show it when the traveller actually gave one.
+                ...(data.destination ? [{ label: "Destination", value: data.destination }] : []),
                 ...tripDateRows(data),
                 travelersRow(data),
                 { label: "Package", value: data.tourName || "Custom Trip" },
