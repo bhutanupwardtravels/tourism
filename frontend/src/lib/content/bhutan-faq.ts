@@ -9,7 +9,7 @@ export const bhutanFaqs: FaqItem[] = [
     {
         question: "What is the Sustainable Development Fee (SDF) for Bhutan?",
         answer:
-            "The SDF makes every visitor a direct contributor to Bhutan's wellbeing, funding free healthcare, education, and environmental conservation nationwide. It's a per-person, per-night government fee included in your Bhutan Upward Travels tour package: US$100 per night as of 2026, reduced from US$200, running through August 31, 2027.",
+            "The SDF makes every visitor a direct contributor to Bhutan's wellbeing, funding free healthcare, education, and environmental conservation nationwide. It's a per-person, per-night government fee included in your Bhutan Upward Travels tour package: US$100 per night (a 50% waiver on the US$200 rate), extended until 31 December 2029.",
     },
     {
         question: "How much does a Bhutan tour package cost?",

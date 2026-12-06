@@ -113,7 +113,7 @@ export const guides: Guide[] = [
             {
                 heading: "The Sustainable Development Fee",
                 paragraphs: [
-                    "Every international visitor pays the Sustainable Development Fee (SDF) per person per night. It funds free healthcare, education and conservation, and it is included in Bhutan Upward Travels packages. The current rate is US$100 per night, valid through 31 August 2027. Because rates and rules change, confirm the latest figures with us before you book.",
+                    "Every international visitor pays the Sustainable Development Fee (SDF) per person per night. It funds free healthcare, education and conservation, and it is included in Bhutan Upward Travels packages. The current rate is US$100 per night, extended until 31 December 2029. Because rates and rules change, confirm the latest figures with us before you book.",
                 ],
             },
             {

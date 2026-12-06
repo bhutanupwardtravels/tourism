@@ -76,8 +76,9 @@ export function costAppliesTo(cost: Cost): "everyone" | "indian" | "internationa
  *    marked "everyone" (a guide, say) is charged either way;
  *  - charge basis: per-group costs are charged once for the whole party, so a
  *    single guide doesn't multiply by head count;
- *  - `daily` costs multiply by the number of days actually built on the
- *    itinerary, falling back to the date range when there is no itinerary yet.
+ *  - `daily` costs multiply by the number of NIGHTS (days built minus one,
+ *    or the date range when there is no itinerary yet), matching the official
+ *    per-night SDF and the admin package price.
  */
 export function computeFees({
     costs,
@@ -94,16 +95,20 @@ export function computeFees({
         return { total: 0, breakdown: [] };
     }
 
-    let daysCount = itineraryDays;
-    if (daysCount === 0) {
+    // "Daily" fees are charged per NIGHT. The SDF is officially "USD 100 per
+    // night" (bhutan.travel/faqs, checked 6 Dec 2026), and the admin tour form
+    // already prices packages per night — charging per day here quoted a
+    // 7-day/6-night custom trip one extra night of SDF. Minimum one night so a
+    // single-day itinerary is never quoted with no fees at all.
+    let nightsCount: number;
+    if (itineraryDays > 0) {
+        nightsCount = itineraryDays - 1;
+    } else {
         const start = new Date(arrivalDate as string);
         const end = new Date(departureDate as string);
-        const nights = Math.max(
-            0,
-            Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24))
-        );
-        daysCount = nights + 1;
+        nightsCount = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
     }
+    nightsCount = Math.max(1, nightsCount);
 
     const isIndian = country === "IN";
     const partySize = adults + children_6_12 + children_under_6;
@@ -128,7 +133,7 @@ export function computeFees({
         if (count <= 0) return;
 
         const base = (cost.price || 0) * count;
-        const lineTotal = cost.type === "daily" ? base * daysCount : base;
+        const lineTotal = cost.type === "daily" ? base * nightsCount : base;
         total += lineTotal;
         breakdown.push({
             label: perGroup ? `${cost.title} (per group)` : `${cost.title} (${count}x)`,
