@@ -39,12 +39,8 @@ export function Experiences({ experiences }: ExperiencesProps) {
           }}
           className="flex whitespace-nowrap"
         >
-          <span className="text-[25vw] font-bold uppercase leading-none tracking-tighter block pr-20 text-black">
-            Explore
-          </span>
-          <span className="text-[25vw] font-bold uppercase leading-none tracking-tighter block pr-20 text-black">
-            Explore
-          </span>
+          <span data-word="Explore" className="text-[25vw] font-bold uppercase leading-none tracking-tighter block pr-20 text-black before:content-[attr(data-word)]" />
+          <span data-word="Explore" className="text-[25vw] font-bold uppercase leading-none tracking-tighter block pr-20 text-black before:content-[attr(data-word)]" />
         </motion.div>
       </div>
 

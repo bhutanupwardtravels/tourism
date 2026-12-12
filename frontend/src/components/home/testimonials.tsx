@@ -144,12 +144,8 @@ export function Testimonials({ testimonials }: TestimonialsProps) {
           transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
           className="flex whitespace-nowrap"
         >
-          <span className="text-[25vw] font-bold uppercase leading-none tracking-tighter block pr-20 text-black">
-            Trust
-          </span>
-          <span className="text-[25vw] font-bold uppercase leading-none tracking-tighter block pr-20 text-black">
-            Trust
-          </span>
+          <span data-word="Trust" className="text-[25vw] font-bold uppercase leading-none tracking-tighter block pr-20 text-black before:content-[attr(data-word)]" />
+          <span data-word="Trust" className="text-[25vw] font-bold uppercase leading-none tracking-tighter block pr-20 text-black before:content-[attr(data-word)]" />
         </motion.div>
       </div>
 
