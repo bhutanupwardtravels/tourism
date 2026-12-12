@@ -13,6 +13,7 @@ import Link from "next/link";
 import { costSchema, Cost, type CostInput, type CostOutput } from "../schema";
 import { AnimatedArrowLeft, AnimatedArrowLeftHandle } from "@/components/ui/animated-arrow-left";
 import * as React from "react";
+import { ageBandLabel } from "@/lib/content/age-bands";
 
 import {
     Form,
@@ -212,9 +213,9 @@ export function CostForm({ initialData, action, title: pageTitle }: CostFormProp
                                                     </SelectTrigger>
                                                 </FormControl>
                                                 <SelectContent className="border-gray-200">
-                                                    <SelectItem value="adult" className="focus:bg-zinc-50 focus:text-black cursor-pointer">Adult</SelectItem>
-                                                    <SelectItem value="child_6_12" className="focus:bg-zinc-50 focus:text-black cursor-pointer">Children (6-12)</SelectItem>
-                                                    <SelectItem value="child_under_6" className="focus:bg-zinc-50 focus:text-black cursor-pointer">Children &lt; 6</SelectItem>
+                                                    <SelectItem value="adult" className="focus:bg-zinc-50 focus:text-black cursor-pointer">{ageBandLabel("adult")}</SelectItem>
+                                                    <SelectItem value="child_6_12" className="focus:bg-zinc-50 focus:text-black cursor-pointer">{ageBandLabel("child_6_12")}</SelectItem>
+                                                    <SelectItem value="child_under_6" className="focus:bg-zinc-50 focus:text-black cursor-pointer">{ageBandLabel("child_under_6")}</SelectItem>
                                                 </SelectContent>
                                             </Select>
                                             <FormMessage className="text-xs" />

@@ -15,8 +15,10 @@ const INTRO: Record<PlanningStep, string> = {
         "Three ways to start: pick a ready-made itinerary, build your own day by day, or just tell us what you have in mind. Either way a specialist reviews it and comes back with a full price.",
     package_list:
         "Step 1 of 2 — choose the itinerary that fits. Every one can be tailored afterwards; nothing here is fixed.",
+    // No step count here: the builder shows its own "Step n of 4" header, and
+    // a second, different count above it read as two progress bars (T02).
     custom_builder:
-        "Step 1 of 2 — build the trip day by day. Your progress is saved as you go, and the estimate updates with it.",
+        "Build the trip day by day. Your progress is saved as you go, and the estimate updates with it.",
     inquiry_form:
         "Step 2 of 2 — tell us who is travelling and when. A specialist replies within 24 business hours with a full price.",
 };

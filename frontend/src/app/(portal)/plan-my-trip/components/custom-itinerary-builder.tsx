@@ -30,6 +30,7 @@ import { useTravellerLoyalty } from "@/hooks/use-traveller-loyalty";
 import { buildQuote, computeFees, applyDiscount } from "@/lib/pricing/quote";
 import { readDraft, writeDraft, clearDraft } from "../draft";
 import { EnquiryReference } from "@/components/common/enquiry-reference";
+import { ageBandCount, ageBandLabel } from "@/lib/content/age-bands";
 
 function generateId() {
     return Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
@@ -629,7 +630,7 @@ export function CustomItineraryBuilder({
                             {/* Travelers Grid */}
                             <div className="grid grid-cols-1 md:grid-cols-3 gap-x-12 gap-y-10 bg-neutral-50 p-8 roundedxs border border-neutral-100">
                                 <FormInput
-                                    label="Adults (12+)"
+                                    label={ageBandLabel("adult")}
                                     name="adults"
                                     type="number"
                                     min={1}
@@ -642,7 +643,7 @@ export function CustomItineraryBuilder({
                                     }}
                                 />
                                 <FormInput
-                                    label="Children (6-12)"
+                                    label={ageBandLabel("child_6_12")}
                                     name="children_6_12"
                                     type="number"
                                     min={0}
@@ -653,7 +654,7 @@ export function CustomItineraryBuilder({
                                     }}
                                 />
                                 <FormInput
-                                    label="Infants (under 6)"
+                                    label={ageBandLabel("child_under_6")}
                                     name="children_under_6"
                                     type="number"
                                     min={0}
@@ -688,7 +689,8 @@ export function CustomItineraryBuilder({
                         className="space-y-12"
                     >
                         <div className="text-center space-y-4 mb-12">
-                            <span className="text-xs font-bold uppercase tracking-[0.4em] text-amber-600 font-mono">{"// step 1 of 2"}</span>
+                            {/* Was "// step 1 of 2" while the header above said "Step 2 of 4". */}
+                            <span className="text-xs font-bold uppercase tracking-[0.4em] text-amber-600 font-mono">{"// starting point"}</span>
                             <h3 className="text-4xl font-light uppercase tracking-tight text-black">Where do you <span className="italic normal-case text-amber-600">start</span>?</h3>
                             <p className="text-gray-500 max-w-xl mx-auto font-light">Pick the first place you want to visit. You can add more stops on any day.</p>
                         </div>
@@ -755,7 +757,11 @@ export function CustomItineraryBuilder({
 
                                     <div className="space-y-6">
                                         <div className="flex justify-between items-end border-b border-white/10 pb-6">
-                                            <span className="text-white/60 text-xs uppercase tracking-widest font-mono">{"// Total"}</span>
+                                            {/* Currency stated (T02). No per-person/group basis yet: fees
+                                                scale with the party but hotels and experiences are counted
+                                                once, so neither label would be true until BUT approves the
+                                                basis (tracker T02.4). */}
+                                            <span className="text-white/60 text-xs uppercase tracking-widest font-mono">{"// Total (USD)"}</span>
                                             <div className="flex items-baseline gap-3">
                                                 {discountPercent > 0 && (
                                                     <span className="text-lg font-light text-white/30 line-through">
@@ -1051,9 +1057,9 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                     <div className="flex justify-between">
                                         <span className="text-white/40">Travellers</span>
                                         <span className="text-white/80">
-                                            {userDetails.adults} adult{userDetails.adults === 1 ? "" : "s"}
-                                            {userDetails.children_6_12 > 0 && `, ${userDetails.children_6_12} child`}
-                                            {userDetails.children_under_6 > 0 && `, ${userDetails.children_under_6} infant`}
+                                            {ageBandCount("adult", userDetails.adults)}
+                                            {userDetails.children_6_12 > 0 && `, ${ageBandCount("child_6_12", userDetails.children_6_12)}`}
+                                            {userDetails.children_under_6 > 0 && `, ${ageBandCount("child_under_6", userDetails.children_under_6)}`}
                                         </span>
                                     </div>
                                 </div>
@@ -1151,7 +1157,7 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                         </>
                                     )}
                                     <div className="flex justify-between items-end">
-                                        <span className="text-white/60 text-xs uppercase tracking-widest font-mono">{"// Estimated total"}</span>
+                                        <span className="text-white/60 text-xs uppercase tracking-widest font-mono">{"// Estimated total (USD)"}</span>
                                         <div className="flex items-baseline gap-3">
                                             {discountPercent > 0 && (
                                                 <span className="text-base font-light text-white/30 line-through">

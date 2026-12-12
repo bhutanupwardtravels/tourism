@@ -5,6 +5,7 @@ import { escapeHtml } from "@/lib/utils";
 import { siteUrl } from "@/lib/site";
 import { countryName } from "@/lib/countries";
 import { ENQUIRY_CONFIRMATION } from "@/lib/content/enquiry-confirmation";
+import { ageBandCount } from "@/lib/content/age-bands";
 
 const SANS_STACK =
     "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
@@ -112,9 +113,9 @@ function tripDateRows(data: TourRequest): { label: string; value: string }[] {
 /** Adult/children breakdown for bespoke builder submissions, otherwise the free-text traveler count. */
 function travelersRow(data: TourRequest): { label: string; value: string } {
     if (typeof data.adults === "number") {
-        const parts = [`${data.adults} Adult${data.adults === 1 ? "" : "s"}`];
-        if (data.children_6_12) parts.push(`${data.children_6_12} Child${data.children_6_12 === 1 ? "" : "ren"} (6-12)`);
-        if (data.children_under_6) parts.push(`${data.children_under_6} Infant${data.children_under_6 === 1 ? "" : "s"} (under 6)`);
+        const parts = [ageBandCount("adult", data.adults)];
+        if (data.children_6_12) parts.push(ageBandCount("child_6_12", data.children_6_12));
+        if (data.children_under_6) parts.push(ageBandCount("child_under_6", data.children_under_6));
         return { label: "Travelers", value: parts.join(", ") };
     }
     return { label: "Travelers", value: data.travelers || "Not specified" };
