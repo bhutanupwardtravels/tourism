@@ -8,6 +8,7 @@ import { Tour } from "@/app/(website)/tours/schema";
 
 import { Reveal } from "@/components/ui/reveal";
 import { TIER_META } from "@/lib/pricing/tour-tier";
+import { PRICE_BASIS, QUOTE_FALLBACK, formatTourPrice, hasApprovedPrice, tourLengthLabel } from "@/lib/pricing/tour-display";
 interface TourCardProps {
     tour: Tour;
     onClick?: () => void;
@@ -18,22 +19,8 @@ export function TourCard({ tour, onClick, isSelected }: TourCardProps) {
     const categoryTitle = tour.category || "Expedition";
     const pricing = tour.pricing;
     const tier = pricing?.tier ?? null;
-    // No price (0 or missing) means there is no approved starting price to show.
-    const hasPrice = Number.isFinite(tour.price) && tour.price > 0;
-    const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
-    const lengthLabel =
-        pricing?.days && pricing.nights
-            ? `${plural(pricing.days, "day")} · ${plural(pricing.nights, "night")}`
-            : tour.duration;
-
-    const formatPrice = (price: number) => {
-        return new Intl.NumberFormat('en-US', {
-            style: 'currency',
-            currency: 'USD',
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
-        }).format(price);
-    };
+    const hasPrice = hasApprovedPrice(tour.price);
+    const lengthLabel = tourLengthLabel(pricing, tour.duration);
 
     const CardContent = (
         <>
@@ -107,11 +94,11 @@ export function TourCard({ tour, onClick, isSelected }: TourCardProps) {
                             {hasPrice ? (
                                 <dd className="flex flex-wrap items-baseline gap-x-1.5">
                                     <span className="text-gray-500">From</span>
-                                    <span className="text-lg font-medium text-black">{formatPrice(tour.price)}</span>
-                                    <span className="text-gray-500">USD per person · SDF incl.</span>
+                                    <span className="text-lg font-medium text-black">{formatTourPrice(tour.price)}</span>
+                                    <span className="text-gray-500">{PRICE_BASIS}</span>
                                 </dd>
                             ) : (
-                                <dd className="font-medium text-amber-700">Request an itemised quote</dd>
+                                <dd className="font-medium text-amber-700">{QUOTE_FALLBACK}</dd>
                             )}
                         </div>
                     </dl>
