@@ -1,4 +1,4 @@
-process.env.NEXT_PUBLIC_SITE_URL = "https://bhutanupwardtravels.com";
+process.env.NEXT_PUBLIC_SITE_URL = "https://bhutanupwardtravels.bt";
 import { emailTemplates } from "./src/lib/email/templates";
 import { RequestStatus, type TourRequest } from "./src/app/admin/tour-requests/types";
 import fs from "fs";

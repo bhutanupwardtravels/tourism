@@ -34,7 +34,7 @@ Needs Node.js 22 or newer (the Supabase client requires it), and git.
 ```bash
 git clone <repository URL>
 cd tourism/frontend
-npm ci
+npm ci                         # npm only; there is no yarn lockfile
 cp .env.example .env.local     # then fill in the values (section 3)
 npm run dev                    # http://localhost:3000
 ```
