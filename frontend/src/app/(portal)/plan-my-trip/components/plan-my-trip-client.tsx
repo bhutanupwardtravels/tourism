@@ -263,7 +263,7 @@ export default function PlanMyTripClient({
                                             <div
                                                 className={`mt-8 flex items-center gap-6 text-[10px] font-bold uppercase tracking-[0.4em] transition-all ${mode.recommended
                                                     ? "text-amber-600"
-                                                    : "text-gray-400 group-hover:text-amber-600"
+                                                    : "text-gray-500 group-hover:text-amber-600"
                                                     }`}
                                             >
                                                 {mode.cta}

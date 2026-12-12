@@ -14,9 +14,7 @@ export function ExperienceTypes({ experienceTypes }: { experienceTypes: Experien
     return (
         <section className="py-20 md:py-28 bg-white border-t border-black/5 relative overflow-hidden">
             {/* Background Decorative ID */}
-            <div aria-hidden className="absolute top-0 right-12 font-mono text-[25vw] opacity-[0.03] select-none pointer-events-none font-bold uppercase tracking-tighter">
-                Explore
-            </div>
+            <div aria-hidden className="absolute top-0 right-12 font-mono text-[25vw] opacity-[0.03] select-none pointer-events-none font-bold uppercase tracking-tighter before:content-[attr(data-word)]" data-word="Explore" />
 
             <div className="container mx-auto px-6 relative z-10">
                 <div className="mb-16 flex flex-col md:flex-row md:items-end justify-between gap-8">

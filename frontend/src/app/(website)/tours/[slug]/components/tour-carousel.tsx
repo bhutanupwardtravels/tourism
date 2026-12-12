@@ -49,12 +49,8 @@ export function TourCarousel({
                     }}
                     className="flex whitespace-nowrap"
                 >
-                    <span className="text-[25vw] font-bold uppercase leading-none tracking-tighter block pr-20 text-black">
-                        Discovery
-                    </span>
-                    <span className="text-[25vw] font-bold uppercase leading-none tracking-tighter block pr-20 text-black">
-                        Discovery
-                    </span>
+                    <span data-word="Discovery" className="text-[25vw] font-bold uppercase leading-none tracking-tighter block pr-20 text-black before:content-[attr(data-word)]" />
+                    <span data-word="Discovery" className="text-[25vw] font-bold uppercase leading-none tracking-tighter block pr-20 text-black before:content-[attr(data-word)]" />
                 </motion.div>
             </div>
 

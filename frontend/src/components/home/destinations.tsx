@@ -43,12 +43,8 @@ export function Destinations({ destinations }: DestinationsProps) {
                     }}
                     className="flex whitespace-nowrap"
                 >
-                    <span className="text-[25vw] font-bold uppercase leading-none tracking-tighter block pr-20 text-black">
-                        Regions
-                    </span>
-                    <span className="text-[25vw] font-bold uppercase leading-none tracking-tighter block pr-20 text-black">
-                        Regions
-                    </span>
+                    <span data-word="Regions" className="text-[25vw] font-bold uppercase leading-none tracking-tighter block pr-20 text-black before:content-[attr(data-word)]" />
+                    <span data-word="Regions" className="text-[25vw] font-bold uppercase leading-none tracking-tighter block pr-20 text-black before:content-[attr(data-word)]" />
                 </motion.div>
             </div>
 
