@@ -1,5 +1,6 @@
 import { siteUrl, SITE_NAME } from "@/lib/site";
 import type { ContactContent } from "@/lib/data/contact";
+import { hasApprovedPrice, tourPriceTerms } from "@/lib/pricing/tour-display";
 
 function abs(path: string): string {
     if (/^https?:\/\//.test(path)) return path;
@@ -174,6 +175,8 @@ interface TourLike {
     image: string;
     duration: string;
     price: number;
+    priceCurrency?: string | null;
+    priceBasis?: string | null;
     category?: string;
     days: TourDayLike[];
 }
@@ -199,13 +202,18 @@ export function tourJsonLd(tour: TourLike) {
                     description: day.description,
                 })),
         },
-        offers: {
-            "@type": "Offer",
-            price: tour.price,
-            priceCurrency: "USD",
-            availability: "https://schema.org/InStock",
-            url,
-        },
+        // Only with an approved price, in the currency the page shows (T09.3).
+        ...(hasApprovedPrice(tour.price)
+            ? {
+                  offers: {
+                      "@type": "Offer",
+                      price: tour.price,
+                      priceCurrency: tourPriceTerms(tour).currency,
+                      availability: "https://schema.org/InStock",
+                      url,
+                  },
+              }
+            : {}),
     };
 }
 

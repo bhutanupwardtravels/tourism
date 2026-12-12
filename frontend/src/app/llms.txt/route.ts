@@ -2,6 +2,14 @@ import { guides } from "@/lib/content/guides";
 import { siteUrl, SITE_NAME } from "@/lib/site";
 import { getAllTours } from "@/lib/data/tours";
 import { getFaqContent } from "@/lib/data/faq";
+import { formatTourPrice, hasApprovedPrice, priceBasisWords, tourPriceTerms } from "@/lib/pricing/tour-display";
+
+/** "from $2,425 USD per person", in the tour's own currency and basis (T09.3). */
+function priceLine(tour: { price?: number; priceCurrency?: string | null; priceBasis?: string | null }): string | null {
+    if (!hasApprovedPrice(tour.price)) return null;
+    const terms = tourPriceTerms(tour);
+    return `from ${formatTourPrice(tour.price, terms.currency)} ${terms.currency} ${priceBasisWords(terms.basis)}`;
+}
 
 export const revalidate = 3600;
 
@@ -10,6 +18,8 @@ interface TourSummary {
     slug: string;
     duration?: string;
     price?: number;
+    priceCurrency?: string | null;
+    priceBasis?: string | null;
 }
 
 async function loadTourSummaries(): Promise<TourSummary[]> {
@@ -20,6 +30,8 @@ async function loadTourSummaries(): Promise<TourSummary[]> {
             slug: tour.slug,
             duration: tour.duration,
             price: tour.price,
+            priceCurrency: tour.priceCurrency,
+            priceBasis: tour.priceBasis,
         }));
     } catch {
         return [];
@@ -55,7 +67,7 @@ export async function GET() {
     if (tours.length > 0) {
         lines.push("## Tours");
         for (const tour of tours) {
-            const details = [tour.duration, tour.price ? `from $${tour.price} USD` : null]
+            const details = [tour.duration, priceLine(tour)]
                 .filter(Boolean)
                 .join(", ");
             lines.push(

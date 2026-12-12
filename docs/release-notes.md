@@ -118,6 +118,10 @@ the release identifiers in the code history.
 - `docs/chat-operations.md`: who runs the chat (automated, not staffed),
   where answers come from, how to update and test them, and what happens to
   visitors' messages.
+- **Greeting and handoff link** (T06.4, e875606): Admin → Contact → Website
+  Chat sets the chat's opening line and a link to reach a person (WhatsApp,
+  email, phone or a page such as the enquiry form). Nothing is filled in yet,
+  so the live chat is unchanged until BUT enters the approved wording.
 
 ### T06.4: Chat handoff and disclosure (built, not yet released)
 
@@ -171,6 +175,17 @@ the release identifiers in the code history.
 - **Tour page and planner** (b665f1d): show the same details and wording as
   the card. A tour with no price shows the quote route instead of "$0". The
   "Comfort Tier" label (shown even on Luxury tours) is now "Accommodation".
+- **Price currency and basis per tour** (T09.3, 12 Dec): Admin → Tours has
+  "Price currency" and "Price basis" (per person or per group) next to the
+  price. Cards, the tour page, the mobile booking bar, the planner, the
+  search-engine markup, `llms.txt` and the chat all show the tour's own
+  currency and basis. A tour with neither set keeps today's wording ("USD per
+  person"), so nothing changes on the live site until BUT enters the approved
+  values. Price sorting on /tours now compares only like with like (same
+  currency and basis) and lists tours without a price last. **Needs a
+  database change** (migration `20261212000001_tour_price_terms`) before the
+  new fields can be saved; until then saving a tour works exactly as before,
+  and choosing a currency gives a message saying the change is needed.
 
 ### T10: FAQ (12 Dec, 842cd79)
 
@@ -189,6 +204,7 @@ the release identifiers in the code history.
 | T05.3 | Approved page titles and descriptions |
 | T06.1, T06.2 | Verified Facebook address (or removal); confirmation of the phone, WhatsApp and email shown |
 | T06.4 | Approval of the placeholder chat greeting, disclosure, notice and "Send this chat to our team" wording; how long sent chat conversations are kept |
+| T09.3 | Approved price, currency and basis (per person or per group) for each tour, to enter in Admin → Tours once the database change is applied |
 | T07.1, T07.2 | Company owner accounts and named admins for each service; who should own the GitHub organisation |
 | T07.3 | Supabase plan, enquiry retention period, approval for a restore demo |
 | T08.1 | Staging choice, and a named editor and staff member for the handover demo |

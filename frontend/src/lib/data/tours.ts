@@ -18,7 +18,31 @@ const COLUMNS = [
     "highlights",
     "days",
     "selected_cost_ids",
+    // T09.3 (migration 20261212000001_tour_price_terms). Only written when the
+    // admin has set them, so saves keep working before that migration runs.
+    "price_currency",
+    "price_basis",
 ];
+
+/**
+ * PostgREST's error when a write names a column the table doesn't have. Here
+ * that means the price-terms migration hasn't been applied yet.
+ */
+function explainWriteError(error: { code?: string; message?: string }): Error {
+    if (error.code === "PGRST204" && /price_(currency|basis)/.test(error.message ?? "")) {
+        return new PriceTermsMigrationMissingError();
+    }
+    return error as Error;
+}
+
+export class PriceTermsMigrationMissingError extends Error {
+    constructor() {
+        super(
+            "Price currency and basis can't be saved yet: apply the database migration 20261212000001_tour_price_terms first."
+        );
+        this.name = "PriceTermsMigrationMissingError";
+    }
+}
 
 /**
  * Hotel rates keyed by id. Every tour read joins against this to derive its
@@ -143,7 +167,7 @@ export async function createTour(data: Partial<Tour>) {
         .insert(docToRow(data, COLUMNS))
         .select("id")
         .single();
-    if (error) throw error;
+    if (error) throw explainWriteError(error);
     return inserted.id;
 }
 
@@ -153,7 +177,7 @@ export async function updateTour(id: string, data: Partial<Tour>) {
         .from(TABLE)
         .update({ ...docToRow(data, COLUMNS), updated_at: new Date().toISOString() })
         .eq("id", id);
-    if (error) throw error;
+    if (error) throw explainWriteError(error);
     return { acknowledged: true };
 }
 

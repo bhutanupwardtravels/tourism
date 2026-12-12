@@ -1,6 +1,7 @@
 "use server";
 
 import * as tourDb from "@/lib/data/tours";
+import { isCurrencyCode, isPriceBasis } from "@/lib/pricing/tour-display";
 import { Tour, PaginatedTours } from "./schema";
 import { revalidatePath } from "next/cache";
 import { uploadImage } from "@/lib/upload";
@@ -73,6 +74,30 @@ export async function getTourById(id: string): Promise<Tour | null> {
     }
 }
 
+/**
+ * Price currency and basis (T09.3) as sent by the tour form. The form leaves
+ * both out until an editor sets them, and then this returns {} so the save
+ * writes exactly the columns it always has. An empty value clears the field.
+ */
+function readPriceTerms(formData: FormData): { value: Pick<Tour, "priceCurrency" | "priceBasis"> } | { error: string } {
+    const value: Pick<Tour, "priceCurrency" | "priceBasis"> = {};
+    if (formData.has("priceCurrency")) {
+        const raw = String(formData.get("priceCurrency") ?? "").trim().toUpperCase();
+        if (raw && !isCurrencyCode(raw)) return { error: "Price currency must be a three-letter code such as USD" };
+        value.priceCurrency = raw || null;
+    }
+    if (formData.has("priceBasis")) {
+        const raw = String(formData.get("priceBasis") ?? "").trim();
+        if (raw && !isPriceBasis(raw)) return { error: "Price basis must be per person or per group" };
+        value.priceBasis = raw ? (raw as "per_person" | "per_group") : null;
+    }
+    return { value };
+}
+
+function saveErrorMessage(error: unknown, fallback: string): string {
+    return error instanceof tourDb.PriceTermsMigrationMissingError ? error.message : fallback;
+}
+
 export async function createTourAction(prevState: ActionState, formData: FormData) {
     const session = await auth();
     if (!session) return { success: false, message: "Unauthorized" };
@@ -113,6 +138,9 @@ export async function createTourAction(prevState: ActionState, formData: FormDat
         const selectedCostIdsStr = formData.get("selectedCostIds") as string;
         const selectedCostIds = JSON.parse(selectedCostIdsStr || "[]");
 
+        const priceTerms = readPriceTerms(formData);
+        if ("error" in priceTerms) return { success: false, message: priceTerms.error };
+
         const tourData: Partial<Tour> = {
             title,
             slug,
@@ -125,14 +153,15 @@ export async function createTourAction(prevState: ActionState, formData: FormDat
             days,
             selectedCostIds,
             image: imageUrl,
+            ...priceTerms.value,
         };
 
         const id = await tourDb.createTour(tourData);
         revalidatePath("/admin/tours");
         revalidatePath("/tours");
         return { success: true, message: "Tour created successfully", id: String(id) };
-    } catch {
-        return { success: false, message: "Failed to create tour" };
+    } catch (error) {
+        return { success: false, message: saveErrorMessage(error, "Failed to create tour") };
     }
 }
 
@@ -176,6 +205,9 @@ export async function updateTourAction(id: string, prevState: ActionState, formD
         const selectedCostIdsStr = formData.get("selectedCostIds") as string;
         const selectedCostIds = JSON.parse(selectedCostIdsStr || "[]");
 
+        const priceTerms = readPriceTerms(formData);
+        if ("error" in priceTerms) return { success: false, message: priceTerms.error };
+
         const tourData: Partial<Tour> = {
             title,
             slug,
@@ -188,6 +220,7 @@ export async function updateTourAction(id: string, prevState: ActionState, formD
             days,
             selectedCostIds,
             image: imageUrl,
+            ...priceTerms.value,
         };
 
         await tourDb.updateTour(id, tourData);
@@ -197,8 +230,8 @@ export async function updateTourAction(id: string, prevState: ActionState, formD
         revalidatePath("/tours");
         revalidatePath(`/tours/${slug}`);
         return { success: true, message: "Tour updated successfully" };
-    } catch {
-        return { success: false, message: "Failed to update tour" };
+    } catch (error) {
+        return { success: false, message: saveErrorMessage(error, "Failed to update tour") };
     }
 }
 

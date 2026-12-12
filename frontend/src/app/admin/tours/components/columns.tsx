@@ -6,6 +6,7 @@ import { format } from "date-fns";
 import { Tour } from "../schema";
 import { DataTableRowActions } from "./data-table-row-actions";
 import { Badge } from "@/components/ui/badge";
+import { priceBasisWords, tourPriceTerms } from "@/lib/pricing/tour-display";
 
 function ImageCell({ imageUrl, alt }: { imageUrl?: string; alt: string }) {
     if (!imageUrl) {
@@ -81,14 +82,18 @@ export const columns: ColumnDef<Tour>[] = [
         header: "Price",
         cell: ({ row }) => {
             const amount = parseFloat(row.getValue("price") as string);
+            const terms = tourPriceTerms(row.original);
             const formatted = new Intl.NumberFormat("en-US", {
                 style: "currency",
-                currency: "USD",
+                currency: terms.currency,
             }).format(isNaN(amount) ? 0 : amount);
             return (
                 <div className="flex flex-col">
                     <span className="text-xs font-bold text-zinc-700">{formatted}</span>
-                    <span className="text-[10px] text-zinc-400 uppercase font-medium tracking-tight">Starting From</span>
+                    <span className="text-[10px] text-zinc-400 uppercase font-medium tracking-tight">
+                        From · {priceBasisWords(terms.basis)}
+                        {!terms.approved && " (not set)"}
+                    </span>
                 </div>
             );
         },
