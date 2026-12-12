@@ -79,13 +79,11 @@ export function TourCard({ tour, onClick, isSelected }: TourCardProps) {
                         </div>
                     </div>
 
-                    {/* Length x comfort tier = price. Spelling out the per-day rate lets
-                        the eye compare a 4-day break with a 15-day expedition directly. */}
+                    {/* No derived per-day rate here (T09.2): BUT asked for package
+                        cards to show only the approved starting price. */}
                     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-4 min-h-[26px]">
                         <TierBadge tier={pricing?.tier} signatureStay={pricing?.signatureStay} />
-                        <span className="text-[11px] text-gray-500 whitespace-nowrap">
-                            {pricing?.perDay ? `${formatPrice(pricing.perDay)} / day · ` : ""}SDF incl.
-                        </span>
+                        <span className="text-[11px] text-gray-500 whitespace-nowrap">SDF incl.</span>
                     </div>
 
                     <h3 className="text-3xl md:text-4xl font-light tracking-tighter text-black group-hover:italic transition-all duration-500 line-clamp-2 uppercase wrap-break-word">
