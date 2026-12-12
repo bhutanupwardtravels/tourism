@@ -113,7 +113,7 @@ export function TourHero({
                                         <span className="block font-mono text-xs text-gray-400 uppercase tracking-widest mb-1">Pricing From</span>
                                         <span className="font-light tracking-widest text-lg md:text-xl uppercase text-white">{formatPrice(price)}</span>
                                         <span className="block font-mono text-[12px] text-gray-300 tracking-normal mt-1 normal-case">
-                                            per person{pricing?.perDay ? ` · ${formatPrice(pricing.perDay)} per day` : ""} · SDF included · group rates available
+                                            per person · SDF included · group rates available
                                         </span>
                                     </div>
                                 </div>

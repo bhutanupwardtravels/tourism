@@ -15,13 +15,7 @@ const SORTS = [
     { id: "longest", label: "Longest first" },
     { id: "price-asc", label: "Price: low to high" },
     { id: "price-desc", label: "Price: high to low" },
-    { id: "per-day-asc", label: "Cost per day: low to high" },
 ];
-
-/** Per-day rate is what makes trips of different lengths comparable at all. */
-function perDay(tour: Tour): number {
-    return tour.pricing?.perDay ?? Number.POSITIVE_INFINITY;
-}
 
 /**
  * Below this many itineraries the filter apparatus costs more than it saves: a
@@ -55,28 +49,6 @@ export function ToursGrid({ tours }: ToursGridProps) {
 
     const showFilters = tours.length >= FILTER_THRESHOLD;
 
-    /**
-     * The catalogue spans roughly $1,200 to $18,500, and the related-tours rail
-     * can put those two next to each other. Without a stated range every price
-     * is anchored only by whichever card was seen first, so a mid-priced trip
-     * reads as either a bargain or a rip-off depending on arrival order.
-     * Derived from the live inventory rather than written down, so it cannot
-     * drift away from the cards underneath it.
-     */
-    const perDayRange = useMemo(() => {
-        const rates = tours
-            .map((tour) => tour.pricing?.perDay)
-            .filter((rate): rate is number => typeof rate === "number" && Number.isFinite(rate));
-        if (rates.length === 0) return null;
-        const money = (value: number) =>
-            new Intl.NumberFormat("en-US", {
-                style: "currency",
-                currency: "USD",
-                maximumFractionDigits: 0,
-            }).format(value);
-        return { low: money(Math.min(...rates)), high: money(Math.max(...rates)) };
-    }, [tours]);
-
     const categories = useMemo(
         () => Array.from(new Set(tours.map((tour) => tour.category).filter(Boolean) as string[])).sort(),
         [tours]
@@ -107,8 +79,6 @@ export function ToursGrid({ tours }: ToursGridProps) {
                     return a.price - b.price;
                 case "price-desc":
                     return b.price - a.price;
-                case "per-day-asc":
-                    return perDay(a) - perDay(b);
                 default:
                     // Featured first, then the admin-set priority.
                     if (!!a.featured !== !!b.featured) return a.featured ? -1 : 1;
@@ -246,17 +216,6 @@ export function ToursGrid({ tours }: ToursGridProps) {
                 </p>
             ) : (
                 <>
-                    {perDayRange && (
-                        <p className="mb-10 max-w-2xl text-sm font-light leading-relaxed text-gray-500">
-                            These itineraries work out at{" "}
-                            <strong className="font-medium text-black">
-                                {perDayRange.low}&ndash;{perDayRange.high}
-                            </strong>{" "}
-                            per person per day, Sustainable Development Fee included. Shorter
-                            trips cost more per day &mdash; the fixed costs of arriving are
-                            spread over fewer of them.
-                        </p>
-                    )}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-12">
                         <h2 className="sr-only">Itineraries</h2>
                         {visible.map((tour) => (
