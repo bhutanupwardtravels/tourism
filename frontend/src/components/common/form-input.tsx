@@ -55,7 +55,7 @@ export function FormInput({
                     "w-full border-b py-4 text-lg font-light text-black bg-transparent rounded-none transition-all",
                     "placeholder:text-gray-500",
                     "focus:outline-none focus:border-amber-600",
-                    "focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-amber-600",
+                    "focus:shadow-[0_1px_0_0_var(--color-amber-600)]",
                     error ? "border-rose-500" : "border-black/10",
                     className
                 )}

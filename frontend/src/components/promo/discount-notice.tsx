@@ -141,7 +141,7 @@ export function DiscountNotice({
                         </div>
                     ) : (
                         <>
-                            <div className="flex items-center gap-3 border-b border-black/10 focus-within:border-amber-600 transition-all">
+                            <div className="flex items-center gap-3 border-b border-black/10 focus-within:border-amber-600 focus-within:shadow-[0_1px_0_0_var(--color-amber-600)] transition-all">
                                 <input
                                     id={couponFieldId}
                                     type="text"

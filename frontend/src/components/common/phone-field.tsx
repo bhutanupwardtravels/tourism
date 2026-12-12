@@ -70,7 +70,7 @@ export function PhoneField({
             </label>
             <div
                 className={cn(
-                    "flex items-center border-b transition-all focus-within:border-amber-600",
+                    "flex items-center border-b transition-all focus-within:border-amber-600 focus-within:shadow-[0_1px_0_0_var(--color-amber-600)]",
                     compact ? "gap-2" : "gap-3",
                     error ? "border-rose-500" : "border-black/10"
                 )}
@@ -94,7 +94,7 @@ export function PhoneField({
                     onChange={(event) => onChange(sanitizePhoneInput(event.target.value))}
                     className={cn(
                         "w-full min-w-0 font-light text-black bg-transparent rounded-none",
-                        "focus:outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-amber-600",
+                        "focus:outline-none",
                         compact ? "py-3 text-base placeholder:text-gray-500" : "py-4 text-lg placeholder:text-gray-500"
                     )}
                     placeholder="17 123 456"
