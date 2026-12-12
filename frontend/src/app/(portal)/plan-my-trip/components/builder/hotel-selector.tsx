@@ -59,7 +59,7 @@ export function HotelSelector({ hotels, onSelect, onClose }: HotelSelectorProps)
                             placeholder="Search hotels..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="w-full text-black bg-gray-50 border border-gray-200 rounded-xs pl-12 pr-4 py-3 placeholder:text-gray-500 focus:outline-none focus:border-amber-600 transition-colors"
+                            className="w-full text-black bg-gray-50 border border-gray-200 rounded-xs pl-12 pr-4 py-3 placeholder:text-gray-500 focus:outline-none focus:border-amber-600 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-amber-600 transition-colors"
                         />
                     </div>
                 </div>

@@ -994,7 +994,7 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                     rows={4}
                                     value={userDetails.message}
                                     onChange={(e) => setUserDetails({ ...userDetails, message: e.target.value })}
-                                    className="w-full text-black border-b border-black/10 py-4 text-lg font-light bg-transparent rounded-none resize-none transition-all placeholder:text-gray-500 focus:outline-none focus:border-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                                    className="w-full text-black border-b border-black/10 py-4 text-lg font-light bg-transparent rounded-none resize-none transition-all placeholder:text-gray-500 focus:outline-none focus:border-amber-600 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-amber-600"
                                     placeholder="Dietary needs, mobility considerations, a special occasion..."
                                 />
                             </div>
@@ -1129,7 +1129,7 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                                         setCouponError("");
                                                     }}
                                                     placeholder="BHU-XXXXXX"
-                                                    className="flex-1 bg-transparent border border-white/20 px-3 py-2 text-xs font-mono tracking-wider text-white placeholder:text-white/30 focus:border-amber-500 focus:outline-none"
+                                                    className="flex-1 bg-transparent border border-white/20 px-3 py-2 text-xs font-mono tracking-wider text-white placeholder:text-white/30 focus:border-amber-500 focus:outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-amber-500"
                                                 />
                                                 <button
                                                     type="button"
@@ -1141,7 +1141,7 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                                 </button>
                                             </div>
                                             {couponError && (
-                                                <p className="text-[11px] text-rose-400">{couponError}</p>
+                                                <p role="alert" className="text-[11px] text-rose-400">{couponError}</p>
                                             )}
                                         </>
                                     )}
@@ -1231,7 +1231,7 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                             placeholder="Search destinations..."
                                             value={destinationSearch}
                                             onChange={(e) => setDestinationSearch(e.target.value)}
-                                            className="w-full text-black bg-gray-50 border border-gray-200 rounded-xs pl-12 pr-4 py-3 placeholder:text-gray-500 focus:outline-none focus:border-amber-600 transition-colors"
+                                            className="w-full text-black bg-gray-50 border border-gray-200 rounded-xs pl-12 pr-4 py-3 placeholder:text-gray-500 focus:outline-none focus:border-amber-600 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-amber-600 transition-colors"
                                         />
                                     </div>
                                 </div>

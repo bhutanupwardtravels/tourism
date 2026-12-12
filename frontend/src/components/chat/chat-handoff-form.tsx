@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Turnstile } from "@/components/turnstile";
@@ -52,6 +52,16 @@ export function ChatHandoffForm({ transcript, contact, reference, onSent, onBack
     const [error, setError] = useState("");
     // One id per form instance so a retried submit isn't duplicated server-side.
     const [submissionId] = useState(() => crypto.randomUUID());
+
+    // The button that opened this view (or sent the form) no longer exists, so
+    // focus would fall back to the page. Put it where the visitor carries on.
+    const firstFieldRef = useRef<HTMLInputElement>(null);
+    const confirmationRef = useRef<HTMLParagraphElement>(null);
+    const sent = reference !== undefined;
+    useEffect(() => {
+        if (sent) confirmationRef.current?.focus();
+        else firstFieldRef.current?.focus();
+    }, [sent]);
 
     const update = (field: "firstName" | "lastName" | "email") => (e: React.ChangeEvent<HTMLInputElement>) =>
         setForm((prev) => ({ ...prev, [field]: e.target.value }));
@@ -108,7 +118,9 @@ export function ChatHandoffForm({ transcript, contact, reference, onSent, onBack
     if (reference !== undefined) {
         return (
             <div className="flex-1 space-y-4 overflow-y-auto px-4 py-4 text-sm text-neutral-800">
-                <p className="font-medium text-neutral-900">Enquiry received.</p>
+                <p ref={confirmationRef} tabIndex={-1} className="font-medium text-neutral-900 outline-none">
+                    Enquiry received.
+                </p>
                 <p>Our team will reply by email. You can keep chatting in the meantime.</p>
                 <EnquiryReference reference={reference ?? undefined} />
                 <Button type="button" variant="outline" size="sm" onClick={onBack}>
@@ -140,6 +152,7 @@ export function ChatHandoffForm({ transcript, contact, reference, onSent, onBack
                         First name
                     </label>
                     <input
+                        ref={firstFieldRef}
                         id="chat-handoff-first"
                         required
                         maxLength={100}

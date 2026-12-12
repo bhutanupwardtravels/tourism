@@ -467,7 +467,7 @@ export function TourRequestForm({
                                 rows={4}
                                 value={formState.message}
                                 onChange={handleChange}
-                                className="w-full text-black border-b border-black/10 py-4 text-lg font-light focus:outline-none focus:border-amber-600 transition-all bg-transparent rounded-none resize-none placeholder:text-gray-500 italic serif"
+                                className="w-full text-black border-b border-black/10 py-4 text-lg font-light focus:outline-none focus:border-amber-600 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-amber-600 transition-all bg-transparent rounded-none resize-none placeholder:text-gray-500 italic serif"
                                 placeholder="Describe your vision, interests, or any special moments you wish to experience..."
                             />
                         </div>
@@ -503,7 +503,7 @@ export function TourRequestForm({
                         </div>
 
                         {submitError && (
-                            <p className="text-sm text-red-600 font-light">{submitError}</p>
+                            <p role="alert" className="text-sm text-red-600 font-light">{submitError}</p>
                         )}
 
                         {/* Action Button */}
