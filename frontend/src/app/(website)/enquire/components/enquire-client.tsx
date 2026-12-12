@@ -373,7 +373,7 @@ Tell us roughly when you want to travel and who&apos;s coming. We&apos;ll come b
                                     rows={4}
                                     value={formState.message}
                                     onChange={handleChange}
-                                    className="w-full border-b border-black/10 py-4 text-lg font-light text-black bg-transparent rounded-none resize-none transition-all placeholder:text-gray-500 focus:outline-none focus:border-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                                    className="w-full border-b border-black/10 py-4 text-lg font-light text-black bg-transparent rounded-none resize-none transition-all placeholder:text-gray-500 focus:outline-none focus:border-amber-600 focus:shadow-[0_1px_0_0_var(--color-amber-600)]"
                                     placeholder="Interests, pace, dietary needs, a special occasion — anything that helps us plan."
                                 />
                             </div>

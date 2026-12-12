@@ -63,6 +63,26 @@ export function ChatWidget({ contact = null }: { contact?: ContactContent | null
 
     const listRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
+    const bubbleRef = useRef<HTMLButtonElement>(null);
+    const panelRef = useRef<HTMLDivElement>(null);
+
+    // Closing removes the panel, and with it whatever had focus; hand focus
+    // back to the button that opens it so keyboard users aren't dropped at
+    // the top of the page.
+    const closeChat = () => {
+        setOpen(false);
+        bubbleRef.current?.focus();
+    };
+
+    // Escape closes the panel, as it does the site menu. Keys from a dropdown
+    // inside the panel (rendered in a portal, outside its DOM) close only that
+    // dropdown.
+    const handlePanelKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        if (e.key !== "Escape" || e.nativeEvent.isComposing) return;
+        if (!(e.target instanceof Node) || !panelRef.current?.contains(e.target)) return;
+        e.preventDefault();
+        closeChat();
+    };
 
     useEffect(() => {
         if (listRef.current) {
@@ -155,10 +175,12 @@ export function ChatWidget({ contact = null }: { contact?: ContactContent | null
 
     return (
         <>
-            <ChatBubbleButton open={open} onClick={() => setOpen((o) => !o)} />
+            <ChatBubbleButton buttonRef={bubbleRef} open={open} onClick={() => setOpen((o) => !o)} />
             <AnimatePresence>
                 {open && (
                     <motion.div
+                        ref={panelRef}
+                        onKeyDown={handlePanelKeyDown}
                         id="chat-panel"
                         role="dialog"
                         aria-label="Automated chat assistant"
@@ -192,7 +214,7 @@ export function ChatWidget({ contact = null }: { contact?: ContactContent | null
                                     variant="ghost"
                                     size="icon-sm"
                                     aria-label="Close chat"
-                                    onClick={() => setOpen(false)}
+                                    onClick={closeChat}
                                 >
                                     <XIcon className="size-4" />
                                 </Button>

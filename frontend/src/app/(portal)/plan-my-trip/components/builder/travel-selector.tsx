@@ -92,7 +92,7 @@ export function TravelSelector({ destinations, onConfirm, onCancel }: TravelSele
                                 <select
                                     value={from}
                                     onChange={(e) => setFrom(e.target.value)}
-                                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xs appearance-none text-sm font-medium focus:outline-none focus:border-amber-600 transition-colors text-black"
+                                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xs appearance-none text-sm font-medium focus:outline-none focus:border-amber-600 focus:ring-1 focus:ring-amber-600 transition-colors text-black"
                                 >
                                     <option value="">Select Origin</option>
                                     {destinations.map(d => (
@@ -109,7 +109,7 @@ export function TravelSelector({ destinations, onConfirm, onCancel }: TravelSele
                                 <select
                                     value={to}
                                     onChange={(e) => setTo(e.target.value)}
-                                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xs appearance-none text-sm font-medium focus:outline-none focus:border-amber-600 transition-colors text-black"
+                                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-200 rounded-xs appearance-none text-sm font-medium focus:outline-none focus:border-amber-600 focus:ring-1 focus:ring-amber-600 transition-colors text-black"
                                 >
                                     <option value="">Select Destination</option>
                                     {destinations.map(d => (
@@ -136,7 +136,7 @@ export function TravelSelector({ destinations, onConfirm, onCancel }: TravelSele
                                 step="0.5"
                                 value={duration}
                                 onChange={(e) => setDuration(parseFloat(e.target.value))}
-                                className="w-20 bg-white border border-amber-200 rounded-xs px-3 py-2 text-right font-mono text-xl font-bold text-amber-900 focus:outline-none focus:border-amber-600"
+                                className="w-20 bg-white border border-amber-200 rounded-xs px-3 py-2 text-right font-mono text-xl font-bold text-amber-900 focus:outline-none focus:border-amber-600 focus:ring-1 focus:ring-amber-600"
                             />
                             <span className="text-xs font-bold text-amber-800 uppercase tracking-widest">Hours</span>
                         </div>

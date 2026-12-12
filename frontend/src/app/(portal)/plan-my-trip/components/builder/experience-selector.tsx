@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { motion } from "framer-motion";
 import { Search, X, Check } from "lucide-react";
+import { PickerPanel } from "./picker-panel";
 import { Experience } from "@/app/(website)/experiences/schema";
 import { ExperienceCard } from "@/components/common/experience-card";
 
@@ -14,6 +15,7 @@ interface ExperienceSelectorProps {
 
 export function ExperienceSelector({ experiences, onSelect, onClose }: ExperienceSelectorProps) {
     const [search, setSearch] = useState("");
+    const headingId = useId();
     const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
     const categories = Array.from(new Set(experiences.map(e => e.category).filter(Boolean)));
@@ -33,12 +35,10 @@ export function ExperienceSelector({ experiences, onSelect, onClose }: Experienc
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 md:p-8"
             onClick={onClose}
         >
-            <motion.div
-                initial={{ scale: 0.95, y: 20 }}
-                animate={{ scale: 1, y: 0 }}
-                exit={{ scale: 0.95, y: 20 }}
+            <PickerPanel
+                labelledBy={headingId}
+                onClose={onClose}
                 className="bg-neutral-50 w-full max-w-7xl max-h-[90vh] rounded-xs overflow-hidden shadow-2xl flex flex-col"
-                onClick={e => e.stopPropagation()}
             >
                 {/* Header */}
                 <div className="p-6 border-b border-gray-200 flex items-center justify-between bg-white z-10">
@@ -46,9 +46,11 @@ export function ExperienceSelector({ experiences, onSelect, onClose }: Experienc
                         <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-amber-600 block mb-2">
               {"// curated selection"}
                         </span>
-                        <h2 className="text-black text-3xl font-light tracking-tight uppercase">Select Experience</h2>
+                        <h2 id={headingId} className="text-black text-3xl font-light tracking-tight uppercase">Select Experience</h2>
                     </div>
                     <button
+                        type="button"
+                        aria-label="Close"
                         onClick={onClose}
                         className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                     >
@@ -65,7 +67,7 @@ export function ExperienceSelector({ experiences, onSelect, onClose }: Experienc
                             placeholder="Search experiences..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            className="w-full text-black bg-gray-50 border border-gray-200 rounded-xs pl-12 pr-4 py-3 placeholder:text-gray-500 focus:outline-none focus:border-amber-600 transition-colors"
+                            className="w-full text-black bg-gray-50 border border-gray-200 rounded-xs pl-12 pr-4 py-3 placeholder:text-gray-500 focus:outline-none focus:border-amber-600 focus:ring-1 focus:ring-amber-600 transition-colors"
                         />
                     </div>
                     <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide">
@@ -109,7 +111,7 @@ export function ExperienceSelector({ experiences, onSelect, onClose }: Experienc
                         )}
                     </div>
                 </div>
-            </motion.div>
+            </PickerPanel>
         </motion.div>
     );
 }

@@ -4,9 +4,19 @@ import { motion } from "framer-motion";
 import { MessageCircle, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function ChatBubbleButton({ open, onClick }: { open: boolean; onClick: () => void }) {
+export function ChatBubbleButton({
+    open,
+    onClick,
+    buttonRef,
+}: {
+    open: boolean;
+    onClick: () => void;
+    /** Lets the panel hand focus back here when it closes. */
+    buttonRef?: React.Ref<HTMLButtonElement>;
+}) {
     return (
         <motion.button
+            ref={buttonRef}
             type="button"
             onClick={onClick}
             aria-label={open ? "Close chat" : "Open chat"}

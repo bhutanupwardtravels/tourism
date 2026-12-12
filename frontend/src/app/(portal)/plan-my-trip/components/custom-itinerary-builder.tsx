@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useId } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Plus, Loader2, Sparkles, Check, X, Search, Headphones } from "lucide-react";
 import { SUBMIT_BUTTON, SUBMIT_SWEEP } from "@/components/common/submit-button";
@@ -30,6 +30,7 @@ import { useTravellerLoyalty } from "@/hooks/use-traveller-loyalty";
 import { buildQuote, computeFees, applyDiscount } from "@/lib/pricing/quote";
 import { readDraft, writeDraft, clearDraft } from "../draft";
 import { EnquiryReference } from "@/components/common/enquiry-reference";
+import { PickerPanel } from "./builder/picker-panel";
 import { ageBandCount, ageBandLabel } from "@/lib/content/age-bands";
 
 function generateId() {
@@ -95,6 +96,7 @@ export function CustomItineraryBuilder({
     const [activeDestination, setActiveDestination] = useState<Destination | null>(null);
     const [showExperienceSelector, setShowExperienceSelector] = useState(false);
     const [showHotelSelector, setShowHotelSelector] = useState(false);
+    const nextStopHeadingId = useId();
     const [showDestinationChangeGrid, setShowDestinationChangeGrid] = useState(false);
     const [destinationSearch, setDestinationSearch] = useState("");
 
@@ -994,7 +996,7 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                     rows={4}
                                     value={userDetails.message}
                                     onChange={(e) => setUserDetails({ ...userDetails, message: e.target.value })}
-                                    className="w-full text-black border-b border-black/10 py-4 text-lg font-light bg-transparent rounded-none resize-none transition-all placeholder:text-gray-500 focus:outline-none focus:border-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                                    className="w-full text-black border-b border-black/10 py-4 text-lg font-light bg-transparent rounded-none resize-none transition-all placeholder:text-gray-500 focus:outline-none focus:border-amber-600 focus:shadow-[0_1px_0_0_var(--color-amber-600)]"
                                     placeholder="Dietary needs, mobility considerations, a special occasion..."
                                 />
                             </div>
@@ -1129,7 +1131,7 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                                         setCouponError("");
                                                     }}
                                                     placeholder="BHU-XXXXXX"
-                                                    className="flex-1 bg-transparent border border-white/20 px-3 py-2 text-xs font-mono tracking-wider text-white placeholder:text-white/30 focus:border-amber-500 focus:outline-none"
+                                                    className="flex-1 bg-transparent border border-white/20 px-3 py-2 text-xs font-mono tracking-wider text-white placeholder:text-white/30 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
                                                 />
                                                 <button
                                                     type="button"
@@ -1141,7 +1143,7 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                                 </button>
                                             </div>
                                             {couponError && (
-                                                <p className="text-[11px] text-rose-400">{couponError}</p>
+                                                <p role="alert" className="text-[11px] text-rose-400">{couponError}</p>
                                             )}
                                         </>
                                     )}
@@ -1199,12 +1201,10 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                 {
                     showDestinationChangeGrid && (
                         <div className="fixed inset-0 z-100 flex items-center justify-center p-6 bg-black/80 backdrop-blur-sm" onClick={() => setShowDestinationChangeGrid(false)}>
-                            <motion.div
-                                initial={{ scale: 0.95, y: 20 }}
-                                animate={{ scale: 1, y: 0 }}
-                                exit={{ scale: 0.95, y: 20 }}
+                            <PickerPanel
+                                labelledBy={nextStopHeadingId}
+                                onClose={() => setShowDestinationChangeGrid(false)}
                                 className="bg-neutral-50 w-full max-w-7xl max-h-[90vh] rounded-xs overflow-hidden shadow-2xl flex flex-col"
-                                onClick={e => e.stopPropagation()}
                             >
                                 {/* Header */}
                                 <div className="p-6 border-b border-gray-200 flex items-center justify-between bg-white z-10">
@@ -1212,9 +1212,11 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                         <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-amber-600 block mb-2">
                                             {"// add a stop"}
                                         </span>
-                                        <h2 className="text-black text-3xl font-light tracking-tight uppercase">Where to next?</h2>
+                                        <h2 id={nextStopHeadingId} className="text-black text-3xl font-light tracking-tight uppercase">Where to next?</h2>
                                     </div>
                                     <button
+                                        type="button"
+                                        aria-label="Close"
                                         onClick={() => setShowDestinationChangeGrid(false)}
                                         className="p-2 hover:bg-gray-100 rounded-full transition-colors"
                                     >
@@ -1231,7 +1233,7 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                             placeholder="Search destinations..."
                                             value={destinationSearch}
                                             onChange={(e) => setDestinationSearch(e.target.value)}
-                                            className="w-full text-black bg-gray-50 border border-gray-200 rounded-xs pl-12 pr-4 py-3 placeholder:text-gray-500 focus:outline-none focus:border-amber-600 transition-colors"
+                                            className="w-full text-black bg-gray-50 border border-gray-200 rounded-xs pl-12 pr-4 py-3 placeholder:text-gray-500 focus:outline-none focus:border-amber-600 focus:ring-1 focus:ring-amber-600 transition-colors"
                                         />
                                     </div>
                                 </div>
@@ -1253,7 +1255,7 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                             ))}
                                     </div>
                                 </div>
-                            </motion.div>
+                            </PickerPanel>
                         </div>
                     )
                 }
