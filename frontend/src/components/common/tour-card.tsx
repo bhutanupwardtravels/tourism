@@ -3,11 +3,11 @@
 import { FadeImage } from "@/components/common/fade-image";
 
 import Link from "next/link";
-import { ArrowUpRight, Calendar, DollarSign, Check } from "lucide-react";
+import { ArrowUpRight, BedDouble, Calendar, Check } from "lucide-react";
 import { Tour } from "@/app/(website)/tours/schema";
 
 import { Reveal } from "@/components/ui/reveal";
-import { TierBadge } from "@/components/common/tier-badge";
+import { TIER_META } from "@/lib/pricing/tour-tier";
 interface TourCardProps {
     tour: Tour;
     onClick?: () => void;
@@ -17,6 +17,14 @@ interface TourCardProps {
 export function TourCard({ tour, onClick, isSelected }: TourCardProps) {
     const categoryTitle = tour.category || "Expedition";
     const pricing = tour.pricing;
+    const tier = pricing?.tier ?? null;
+    // No price (0 or missing) means there is no approved starting price to show.
+    const hasPrice = Number.isFinite(tour.price) && tour.price > 0;
+    const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+    const lengthLabel =
+        pricing?.days && pricing.nights
+            ? `${plural(pricing.days, "day")} · ${plural(pricing.nights, "night")}`
+            : tour.duration;
 
     const formatPrice = (price: number) => {
         return new Intl.NumberFormat('en-US', {
@@ -60,35 +68,53 @@ export function TourCard({ tour, onClick, isSelected }: TourCardProps) {
                 )}
             </div>
 
-            {/* Metadata */}
+            {/* Details, in the order BUT specified (T09.1): name, days and nights,
+                route or suitability (no such field on tours yet, so omitted),
+                accommodation style, named hotel, then the starting price with its
+                currency and basis. min-w-0 + flex-wrap keep 320-390px phones from
+                scrolling sideways (T01). */}
             <div className="flex justify-between items-start">
-                {/* min-w-0 + flex-wrap: on a 320-390px phone the duration, price pill
-                    and per-day line don't fit on one row. Without these the nowrap
-                    pieces pushed the whole page sideways (T01: 495px at 390). */}
                 <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 mb-3 text-[13px] text-gray-600 font-medium">
-                        <div className="flex items-center gap-2">
-                            <Calendar className="w-3.5 h-3.5 text-amber-600/60" />
-                            {tour.duration}
-                        </div>
-                        <div className="flex items-center gap-1.5 px-3 py-1 bg-amber-600/10 rounded-xs text-black border border-amber-600/20 shadow-xs whitespace-nowrap">
-                            <DollarSign className="w-3.5 h-3.5 text-amber-600" />
-                            <span className="text-gray-500 font-normal">From</span>
-                            {formatPrice(tour.price)}
-                            <span className="text-gray-500 font-normal">/person</span>
-                        </div>
-                    </div>
-
-                    {/* No derived per-day rate here (T09.2): BUT asked for package
-                        cards to show only the approved starting price. */}
-                    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 mb-4 min-h-[26px]">
-                        <TierBadge tier={pricing?.tier} signatureStay={pricing?.signatureStay} />
-                        <span className="text-[11px] text-gray-500 whitespace-nowrap">SDF incl.</span>
-                    </div>
-
                     <h3 className="text-3xl md:text-4xl font-light tracking-tighter text-black group-hover:italic transition-all duration-500 line-clamp-2 uppercase wrap-break-word">
                         {tour.title}
                     </h3>
+
+                    <dl className="mt-5 space-y-2.5 text-[13px] text-gray-600">
+                        <div className="flex items-center gap-2">
+                            <dt className="sr-only">Length</dt>
+                            <Calendar className="w-3.5 h-3.5 shrink-0 text-amber-600/60" aria-hidden />
+                            <dd>{lengthLabel}</dd>
+                        </div>
+
+                        {/* Accommodation style is plain text with a bed icon, not a chip,
+                            so it can't be mistaken for the experience tag on the photo
+                            (T09.4). */}
+                        {tier && (
+                            <div className="flex items-start gap-2">
+                                <dt className="sr-only">Accommodation</dt>
+                                <BedDouble className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-600/60" aria-hidden />
+                                <dd title={TIER_META[tier].summary} className="min-w-0">
+                                    <span className="font-medium text-black">{TIER_META[tier].label}</span> accommodation
+                                    {pricing?.signatureStay && (
+                                        <span className="text-gray-500"> · {pricing.signatureStay}</span>
+                                    )}
+                                </dd>
+                            </div>
+                        )}
+
+                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 pt-1">
+                            <dt className="sr-only">Price</dt>
+                            {hasPrice ? (
+                                <dd className="flex flex-wrap items-baseline gap-x-1.5">
+                                    <span className="text-gray-500">From</span>
+                                    <span className="text-lg font-medium text-black">{formatPrice(tour.price)}</span>
+                                    <span className="text-gray-500">USD per person · SDF incl.</span>
+                                </dd>
+                            ) : (
+                                <dd className="font-medium text-amber-700">Request an itemised quote</dd>
+                            )}
+                        </div>
+                    </dl>
                 </div>
 
                 <div className={`w-12 h-12 rounded-full border flex items-center justify-center transition-colors ml-4 sm:ml-6 shrink-0 ${isSelected ? 'bg-amber-600 border-amber-600 text-white' : 'border-black/10 group-hover:border-amber-500'}`}>
