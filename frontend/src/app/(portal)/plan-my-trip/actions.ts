@@ -279,7 +279,7 @@ export async function submitTourRequest(
             operatorEmails.length === 0
                 ? Promise.resolve<MailResult>({
                       success: false,
-                      error: "No staff recipients configured (Admin → Notifications or OPERATOR_EMAIL)",
+                      error: "No staff recipients configured (Admin → Notification Emails or OPERATOR_EMAIL)",
                       retryable: false,
                   })
                 : sendMailWithRetry({
