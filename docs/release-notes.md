@@ -1,0 +1,155 @@
+# Release notes: technical corrections T01–T10
+
+For Bhutan Upward Travels. Covers the changes made in response to the
+technical corrections and handover letter, released to
+https://bhutanupwardtravels.bt between 6 and 12 Dec 2026.
+
+This is a draft for review. It is not a statement of acceptance: items marked
+**needs retest** are released but still need BUT's retest, and items under
+"Waiting on BUT" need a decision, content or access from BUT before they can be
+finished. The live status of every item is in the corrections tracker.
+
+Each release went out as its own change, so any one of them can be rolled back
+on its own (see `docs/backup-and-rollback.md`). Reference codes in brackets are
+the release identifiers in the code history.
+
+## 1. Released
+
+### T01: Mobile quote flow (12 Dec, bfff3b1) — needs retest
+
+- After a failed send, the spam-check box now resets, so trying again works.
+  Before, the retry was rejected with "Verification failed" while the box
+  still looked ticked, leaving the traveller stuck with a full form.
+- Applies to the enquiry page, the package form, the trip builder and the
+  coupon dialog. The coupon button no longer stays on "submitting" after a
+  network error.
+- A retry still cannot create a duplicate enquiry.
+
+### T02: Trip estimator (6 and 12 Dec, f2cd9e3, 010ba30) — needs retest
+
+- Daily fees (including the Sustainable Development Fee) are charged per
+  night, not per day: a 7-day custom trip no longer pays for 7 nights. The SDF
+  end date is updated to 31 Dec 2029, following the Department of Tourism
+  announcement of 1 Nov 2026.
+- Age bands read "Children 6–12" and "Adults 13+" everywhere: builder,
+  summary, emails and admin. Before, both bands claimed age 12. The
+  calculation is unchanged.
+- One step count only ("Step n of 4"); the conflicting "Step 1 of 2" is gone.
+- Package price reads "Price from $2,425, USD per person" (was "Investment
+  $2,425"), and is no longer cut off on mid-size screens.
+- Builder totals state USD.
+- A table of 16 test cases with the site's actual totals is in the tracker
+  ("Price tests") for BUT to fill in the expected figures. It lists six
+  questions about cases the calculator does not handle yet.
+
+### T03: Enquiry reliability and email (6 and 12 Dec, 664500f, a6c7db7) — needs retest
+
+- Every enquiry gets a reference (BUT-YYMMDD-XXXX), shown on the success
+  screen, in both emails and in the admin.
+- The admin shows whether each email was delivered, delayed or bounced, and
+  flags enquiries whose staff notification failed or was not sent.
+- Sending the same form twice returns the original enquiry instead of a
+  duplicate.
+- The made-up fallback staff address is removed. With no recipients set, the
+  notification is marked "skipped" and the admin warns about it.
+- "Request Confirmed" is replaced with wording that doesn't suggest a booking.
+- `docs/email-operations.md`: how enquiry email works, who receives it, how a
+  missed notification is noticed and recovered.
+
+### T04: Performance and accessibility (12 Dec) — needs retest
+
+- **Hero video on phones** (580e99e, 58f75a3): phones get a 2.5 MB version
+  cropped to what a phone shows, instead of the 6.2 MB original (59% less).
+  Same framing; tablets and desktop are unchanged.
+- **Planner layout shift** (f57a50f): the footer no longer jumps down as the
+  planner loads (measured shift 0.14 → 0).
+- **Carousels** (57b8bdc): all nine carousels have a Pause/Play button. They
+  stop under the pointer or keyboard focus, and don't move when the visitor
+  has asked for reduced motion.
+- **Focus and labels** (57b8bdc): visible keyboard focus on dropdowns; the
+  coupon field has a proper label.
+- **Text contrast** (efc948d, 72eaf8f): brand orange deepened slightly
+  (#e17100 → #c25400) so small orange text and white text on orange buttons
+  meet the WCAG AA level. Light grey text, footer text and form placeholders
+  darkened. Automated contrast checks now pass on the homepage, Classic tour
+  and the planner. The one remaining flag, on the Mindful tour, is most
+  likely a false positive (text over a photo).
+- **Speed, measured 12 Dec** (live site, mobile lab test): performance 84–91
+  on the pages tested. Largest-content time is 3.1–4.1 s in the lab's
+  simulated slow mobile connection, but 0.4–0.8 s as actually measured on a
+  fast connection. The difference is the simulated network, not the page.
+
+### T05: Search (12 Dec, 80a1534)
+
+- `docs/seo-technical-check.md`: a dated technical check of the homepage,
+  Classic and Mindful. Status codes, canonical tags, robots rules, structured
+  data, the sitemap (242 addresses, all working) and redirects are in order.
+- Found, not yet fixed: `www` redirects with a temporary code (a Vercel
+  domain setting), titles and descriptions too long (waiting for approved
+  copy, T05.3), and all 7 tour images hosted on outside sites.
+
+### T06: Chat (12 Dec, bdbec96, f2cd9e3)
+
+- The chat now answers from Admin → FAQ first, so editing the FAQ changes the
+  chat's answers.
+- `docs/chat-operations.md`: who runs the chat (automated, not staffed),
+  where answers come from, how to update and test them, and what happens to
+  visitors' messages.
+
+### T07: Handover and security (12 Dec)
+
+- **Access inventory** (9930683): `docs/access-inventory.md` lists every
+  service, its sign-in page and what it controls, with no secrets.
+- **Build and deploy instructions** (T07.2): the repository README now covers
+  setup, settings, the database, deploying, rolling back and what does not
+  move with the code (161fe1d). The Docker (self-hosting) build was broken
+  in four ways and now builds and runs; the image contains no keys.
+- **Backups and rollback** (5fd58cf): `docs/backup-and-rollback.md`.
+- **Security** (b0e7667, b9ca549): the site now sends the standard protective
+  headers (only one was sent before); four dependency advisories patched (0
+  known vulnerabilities in production packages); a full content security
+  policy is running in report-only mode, which reports problems without
+  blocking anything. Checked on the live site on 12 Dec: no reports from the
+  homepage, Classic tour, planner or enquiry page (including the spam-check
+  box). Write-up in `docs/security-review.md`.
+
+### T09: Tour cards and pages (12 Dec) — needs retest
+
+- **Cards** (a9f5d29, c41366c): details in the order the letter asks for:
+  name, days and nights, accommodation, named hotel, then "From $2,425 USD
+  per person · SDF incl.", or "Request an itemised quote" when a tour has no
+  price. The per-day price is removed everywhere visitors see it.
+  Accommodation is a plain line, no longer a tag that looked like the
+  experience label.
+- **Tour page and planner** (b665f1d): show the same details and wording as
+  the card. A tour with no price shows the quote route instead of "$0". The
+  "Comfort Tier" label (shown even on Luxury tours) is now "Accommodation".
+
+### T10: FAQ (12 Dec, 842cd79)
+
+- Saving Admin → FAQ now refreshes every tour page too. Before, tour pages
+  kept the old answers until the next release.
+
+## 2. Waiting on BUT
+
+| Item | Needed from BUT |
+|---|---|
+| T02 prices | Expected totals for the 16 price tests, and answers to the 6 questions; approved prices and per-person/group basis |
+| T03 | Named person who watches for missed notifications, and a fallback inbox |
+| T04.3 | Acceptance of the slightly deeper brand orange |
+| T05.1 | Company Google and Microsoft accounts for Search Console and Bing |
+| T05.3 | Approved page titles and descriptions |
+| T06.1, T06.2 | Verified Facebook address (or removal); confirmation of the phone, WhatsApp and email shown |
+| T06.4 | Chat greeting, human-handoff label and where it should lead |
+| T07.1, T07.2 | Company owner accounts and named admins for each service; who should own the GitHub organisation |
+| T07.3 | Supabase plan, enquiry retention period, approval for a restore demo |
+| T08.1 | Staging choice, and a named editor and staff member for the handover demo |
+
+## 3. Still to do after that
+
+- **Retests** of the items above, on staging or the live site as agreed.
+- **Enforce the content security policy** once a week of live reports is
+  clean.
+- **Rotate keys and remove developer access** (T07.5), last, after BUT has
+  confirmed its own access to every service.
+- **Written acceptance** (T08.2).
