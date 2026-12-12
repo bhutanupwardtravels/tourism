@@ -32,6 +32,12 @@ export function ClaimCouponDialog({ campaign, open, onClose, onClaimed }: ClaimC
     const [consent, setConsent] = useState(false);
     const [company, setCompany] = useState(""); // honeypot
     const [turnstileToken, setTurnstileToken] = useState("");
+    // Bumped after a failed send: the old token is spent, so get a fresh one.
+    const [turnstileReset, setTurnstileReset] = useState(0);
+    const refreshTurnstile = () => {
+        setTurnstileToken("");
+        setTurnstileReset((n) => n + 1);
+    };
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [issuedCode, setIssuedCode] = useState("");
 
@@ -62,14 +68,23 @@ export function ClaimCouponDialog({ campaign, open, onClose, onClaimed }: ClaimC
         setIsSubmitting(true);
         const dialCode = COUNTRIES.find((c) => c.iso2 === phoneCountry)?.dialCode ?? "";
 
-        const result = await claimCoupon({
-            ...form,
-            campaignId: campaign.id,
-            phone: `${dialCode} ${form.phone}`.trim(),
-            marketingConsent: true,
-            company,
-            turnstileToken,
-        });
+        let result: Awaited<ReturnType<typeof claimCoupon>>;
+        try {
+            result = await claimCoupon({
+                ...form,
+                campaignId: campaign.id,
+                phone: `${dialCode} ${form.phone}`.trim(),
+                marketingConsent: true,
+                company,
+                turnstileToken,
+            });
+        } catch {
+            // Network drop: without this the button stayed on "submitting" for good.
+            setIsSubmitting(false);
+            refreshTurnstile();
+            toast.error("We couldn't reach the server. Please check your connection and try again.");
+            return;
+        }
         setIsSubmitting(false);
 
         if (result.success && result.code) {
@@ -80,6 +95,7 @@ export function ClaimCouponDialog({ campaign, open, onClose, onClaimed }: ClaimC
             onClose();
         } else {
             toast.error(result.error || "We couldn't issue a code. Please try again.");
+            refreshTurnstile();
         }
     };
 
@@ -263,7 +279,7 @@ export function ClaimCouponDialog({ campaign, open, onClose, onClaimed }: ClaimC
                                     </span>
                                 </label>
 
-                                <Turnstile onVerify={setTurnstileToken} onExpire={() => setTurnstileToken("")} />
+                                <Turnstile onVerify={setTurnstileToken} onExpire={() => setTurnstileToken("")} resetSignal={turnstileReset} />
 
                                 <button
                                     type="submit"

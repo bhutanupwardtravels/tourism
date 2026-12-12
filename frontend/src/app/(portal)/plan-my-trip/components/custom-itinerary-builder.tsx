@@ -119,6 +119,12 @@ export function CustomItineraryBuilder({
     const [restoredDraft, setRestoredDraft] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [turnstileToken, setTurnstileToken] = useState("");
+    // Bumped after a failed send: the old token is spent, so get a fresh one.
+    const [turnstileReset, setTurnstileReset] = useState(0);
+    const refreshTurnstile = () => {
+        setTurnstileToken("");
+        setTurnstileReset((n) => n + 1);
+    };
     const [company, setCompany] = useState(""); // honeypot
     const [reference, setReference] = useState<string | undefined>();
     // One id per builder session so a retried submit isn't duplicated server-side.
@@ -435,8 +441,10 @@ export function CustomItineraryBuilder({
                 setStep("SUCCESS");
             } else {
                 toast.error(result.error || "Failed to submit request.");
+                refreshTurnstile();
             }
         } catch {
+            refreshTurnstile();
             // The draft is kept, and resending is safe: same submissionId, no duplicate.
             toast.error("We couldn't confirm your request was sent. Please send again — it won't be duplicated.");
         }
@@ -1004,6 +1012,7 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                 <Turnstile
                                     onVerify={setTurnstileToken}
                                     onExpire={() => setTurnstileToken("")}
+                                    resetSignal={turnstileReset}
                                 />
                             </div>
 

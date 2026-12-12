@@ -86,6 +86,12 @@ export function TourRequestForm({
     const [submissionId] = useState(() => crypto.randomUUID());
     const [submitError, setSubmitError] = useState("");
     const [turnstileToken, setTurnstileToken] = useState("");
+    // Bumped after a failed send: the old token is spent, so get a fresh one.
+    const [turnstileReset, setTurnstileReset] = useState(0);
+    const refreshTurnstile = () => {
+        setTurnstileToken("");
+        setTurnstileReset((n) => n + 1);
+    };
     const [company, setCompany] = useState(""); // honeypot
     // Advisory only: submitTourRequest re-validates the code server-side.
     const [couponCode, setCouponCode] = useState("");
@@ -149,8 +155,10 @@ export function TourRequestForm({
                 setIsSubmitted(true);
             } else {
                 setSubmitError(result.error || "Something went wrong. Please try again.");
+                refreshTurnstile();
             }
         } catch {
+            refreshTurnstile();
             // Network drop / timeout: the request may or may not have arrived.
             // Sending again is safe — the same submissionId won't duplicate it.
             setSubmitError("We couldn't confirm your request was sent. Please check your connection and send again — it won't be duplicated.");
@@ -460,6 +468,7 @@ export function TourRequestForm({
                             <Turnstile
                                 onVerify={setTurnstileToken}
                                 onExpire={() => setTurnstileToken("")}
+                                resetSignal={turnstileReset}
                             />
                         </div>
 

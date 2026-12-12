@@ -17,6 +17,13 @@ const SCRIPT_SRC = "https://challenges.cloudflare.com/turnstile/v0/api.js";
 interface TurnstileProps {
     onVerify: (token: string) => void;
     onExpire?: () => void;
+    /**
+     * Bump to get a fresh token. A Turnstile token is single-use: once the
+     * server has checked it, a retry with the same token fails verification
+     * while the widget still shows as ticked. Forms bump this after every
+     * failed submit so the traveller can simply send again.
+     */
+    resetSignal?: number;
 }
 
 /**
@@ -25,10 +32,23 @@ interface TurnstileProps {
  * absent — e.g. local dev without keys. Server-side verification is skipped in
  * the same case, so the two stay consistent.
  */
-export function Turnstile({ onVerify, onExpire }: TurnstileProps) {
+export function Turnstile({ onVerify, onExpire, resetSignal = 0 }: TurnstileProps) {
     const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
     const containerRef = useRef<HTMLDivElement>(null);
     const widgetIdRef = useRef<string | null>(null);
+
+    useEffect(() => {
+        if (!resetSignal) return;
+        if (!siteKey) {
+            // The caller cleared its token; hand the dev placeholder back.
+            onVerify("dev-no-turnstile");
+            return;
+        }
+        if (widgetIdRef.current && window.turnstile) {
+            window.turnstile.reset(widgetIdRef.current);
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [resetSignal]);
 
     useEffect(() => {
         if (!siteKey) {
