@@ -1,5 +1,6 @@
+# syntax=docker/dockerfile:1
 # Install dependencies only when needed
-FROM node:20-alpine AS deps
+FROM node:22-alpine AS deps
 # Check https://github.com/nodejs/docker-node/tree/b4117f9333da4138b03a546ec926ef50a31506c3#nodealpine to understand why libc6-compat might be needed.
 RUN apk add --no-cache libc6-compat
 WORKDIR /app
@@ -15,28 +16,39 @@ RUN \
 
 
 # Rebuild the source code only when needed
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
+
+# Produce .next/standalone (see next.config.ts), which the runner stage copies.
+ENV NEXT_OUTPUT=standalone
 
 # Next.js collects completely anonymous telemetry data about general usage.
 # Learn more here: https://nextjs.org/telemetry
 # Uncomment the following line in case you want to disable telemetry during the build.
 # ENV NEXT_TELEMETRY_DISABLED 1
 
-RUN \
+# The build reads Supabase (pages are pre-rendered) and bakes the NEXT_PUBLIC_*
+# values into the browser code, so it needs the environment file. It is mounted
+# for this step only and never stored in an image layer:
+#   docker build --secret id=env,src=.env -t but-site .
+# (docker compose passes it automatically; see docker-compose.yml.)
+# Next.js copies env files into the standalone output, so the same step deletes
+# them: no keys reach the image. Run-time settings come from --env-file.
+RUN --mount=type=secret,id=env,target=/app/.env.production \
   if [ -f yarn.lock ]; then yarn build; \
   elif [ -f package-lock.json ]; then npm run build; \
   elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm run build; \
   else echo "Lockfile not found." && exit 1; \
-  fi
+  fi \
+  && rm -f .next/standalone/.env*
 
 # Production image, copy all the files and run next
-FROM node:20-alpine AS runner
+FROM node:22-alpine AS runner
 WORKDIR /app
 
-ENV NODE_ENV production
+ENV NODE_ENV=production
 # Uncomment the following line in case you want to disable telemetry during runtime.
 # ENV NEXT_TELEMETRY_DISABLED 1
 
@@ -54,6 +66,8 @@ USER nextjs
 
 EXPOSE 3000
 
-ENV PORT 3000
+ENV PORT=3000
+# Listen on all interfaces inside the container, not only the container's hostname.
+ENV HOSTNAME=0.0.0.0
 
 CMD ["node", "server.js"]
