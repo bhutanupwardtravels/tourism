@@ -95,7 +95,7 @@ export function PhoneField({
                     className={cn(
                         "w-full min-w-0 font-light text-black bg-transparent rounded-none",
                         "focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600",
-                        compact ? "py-3 text-base placeholder:text-gray-300" : "py-4 text-lg placeholder:text-gray-400"
+                        compact ? "py-3 text-base placeholder:text-gray-500" : "py-4 text-lg placeholder:text-gray-500"
                     )}
                     placeholder="17 123 456"
                 />

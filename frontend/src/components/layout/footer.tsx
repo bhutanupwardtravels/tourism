@@ -83,7 +83,7 @@ export function Footer({ contact }: FooterProps) {
           </div>
 
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-widest mb-6 text-gray-500">
+            <h2 className="text-sm font-bold uppercase tracking-widest mb-6 text-gray-400">
               Explore
             </h2>
             <ul className="space-y-4 text-sm">
@@ -121,7 +121,7 @@ export function Footer({ contact }: FooterProps) {
           </div>
 
           <div>
-            <h2 className="text-sm font-bold uppercase tracking-widest mb-6 text-gray-500">
+            <h2 className="text-sm font-bold uppercase tracking-widest mb-6 text-gray-400">
               Support
             </h2>
             <ul className="space-y-4 text-sm">
@@ -150,7 +150,7 @@ export function Footer({ contact }: FooterProps) {
 
           <div className="space-y-8">
             <div>
-              <span className="block text-sm font-bold uppercase tracking-widest mb-6 text-gray-500">
+              <span className="block text-sm font-bold uppercase tracking-widest mb-6 text-gray-400">
                 Begin Discovery
               </span>
               <h2 className="text-3xl font-light tracking-tighter text-white uppercase italic serif leading-tight">
@@ -169,14 +169,14 @@ export function Footer({ contact }: FooterProps) {
         </div>
 
         <div className="flex flex-col md:flex-row items-center justify-between pt-8 border-t border-white/10 gap-4">
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-gray-400">
             &copy; {new Date().getFullYear()} Bhutan Upward Travels. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            <Link href="/terms" className="text-xs text-gray-500 hover:text-gray-300 transition-colors">
+            <Link href="/terms" className="text-xs text-gray-400 hover:text-gray-300 transition-colors">
               Terms &amp; Conditions
             </Link>
-            <Link href="/privacy" className="text-xs text-gray-500 hover:text-gray-300 transition-colors">
+            <Link href="/privacy" className="text-xs text-gray-400 hover:text-gray-300 transition-colors">
               Privacy Policy
             </Link>
           </div>

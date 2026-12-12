@@ -47,7 +47,7 @@ export function MonthSelect({ value, onChange, placeholder = "Select month", mon
                     aria-labelledby={ariaLabelledBy}
                     className="flex w-full items-center justify-between py-4 text-lg font-light text-black focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
                 >
-                    <span className={cn(!displayLabel && "text-gray-300")}>
+                    <span className={cn(!displayLabel && "text-gray-500")}>
                         {displayLabel || placeholder}
                     </span>
                     <ChevronDown className="w-4 h-4 shrink-0 text-gray-400" />

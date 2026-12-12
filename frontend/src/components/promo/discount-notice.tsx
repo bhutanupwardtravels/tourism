@@ -124,7 +124,7 @@ export function DiscountNotice({
             {allowCoupon && (
                 <div className="space-y-3">
                     <label className="text-[10px] font-bold uppercase tracking-[0.5em] text-gray-500 block">
-                        Discount code <span className="normal-case tracking-normal font-light text-gray-400">(optional)</span>
+                        Discount code <span className="normal-case tracking-normal font-light text-gray-500">(optional)</span>
                     </label>
 
                     {appliedCode ? (
@@ -149,7 +149,7 @@ export function DiscountNotice({
                                         setCouponError("");
                                     }}
                                     placeholder="BHU-XXXXXX"
-                                    className="w-full bg-transparent py-3 font-mono text-base tracking-widest text-black placeholder:text-gray-300 focus:outline-none"
+                                    className="w-full bg-transparent py-3 font-mono text-base tracking-widest text-black placeholder:text-gray-500 focus:outline-none"
                                 />
                                 <button
                                     type="button"
