@@ -14,6 +14,7 @@ import {
     Instagram,
     Twitter,
     Youtube,
+    MessagesSquare,
 } from "lucide-react";
 import { TiktokIcon, RedditIcon } from "@/components/icons/social-icons";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getContactContentAction, updateContactContentAction } from "./actions";
-import { ContactContent } from "@/lib/data/contact";
+import type { ContactContent } from "@/lib/data/contact";
+import {
+    CHAT_GREETING_MAX,
+    CHAT_HANDOFF_LABEL_MAX,
+    emptyChatSettings,
+    type ChatSettings,
+} from "@/lib/content/chat-settings";
 
 const emptyContent: ContactContent = {
     email: "",
@@ -31,6 +38,7 @@ const emptyContent: ContactContent = {
     whatsapp: "",
     address: "",
     socials: { facebook: "", instagram: "", twitter: "", youtube: "", tiktok: "", reddit: "" },
+    chat: emptyChatSettings(),
 };
 
 const contactFields = [
@@ -88,7 +96,10 @@ export default function ContactPage() {
         loadContent();
     }, []);
 
-    const setField = (key: keyof Omit<ContactContent, "socials" | "updatedAt">, value: string) =>
+    const setChat = (key: keyof ChatSettings, value: string) =>
+        setFormData((prev) => ({ ...prev, chat: { ...prev.chat, [key]: value } }));
+
+    const setField = (key: keyof Omit<ContactContent, "socials" | "chat" | "updatedAt">, value: string) =>
         setFormData((prev) => ({ ...prev, [key]: value }));
 
     const setSocial = (key: keyof ContactContent["socials"], value: string) =>
@@ -236,6 +247,68 @@ export default function ContactPage() {
                                 </div>
                             </div>
                         ))}
+                    </CardContent>
+                </Card>
+
+                <Card className="rounded-none">
+                    <CardHeader>
+                        <CardTitle className="text-black flex items-center gap-2">
+                            <MessagesSquare className="w-4 h-4 text-neutral-500" />
+                            Website Chat
+                        </CardTitle>
+                        <CardDescription>
+                            The chat&apos;s opening line and a link to reach a person. Leave the greeting
+                            empty to keep the built-in welcome; leave both handoff fields empty to show no link.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-5">
+                        <div className="space-y-2">
+                            <Label htmlFor="chat-greeting" className="text-black">
+                                Greeting
+                            </Label>
+                            <Textarea
+                                id="chat-greeting"
+                                value={formData.chat.greeting}
+                                onChange={(e) => setChat("greeting", e.target.value)}
+                                maxLength={CHAT_GREETING_MAX}
+                                rows={3}
+                                className="rounded-none text-black"
+                            />
+                            <p className="text-xs text-neutral-400">
+                                First message visitors see when they open the chat ({formData.chat.greeting.length}/
+                                {CHAT_GREETING_MAX})
+                            </p>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="chat-handoff-label" className="text-black">
+                                Handoff label
+                            </Label>
+                            <Input
+                                id="chat-handoff-label"
+                                value={formData.chat.handoffLabel}
+                                onChange={(e) => setChat("handoffLabel", e.target.value)}
+                                maxLength={CHAT_HANDOFF_LABEL_MAX}
+                                className="rounded-none text-black"
+                            />
+                            <p className="text-xs text-neutral-400">
+                                Text of the link shown in the chat panel, also after an error
+                            </p>
+                        </div>
+                        <div className="space-y-2">
+                            <Label htmlFor="chat-handoff-url" className="text-black">
+                                Handoff link
+                            </Label>
+                            <Input
+                                id="chat-handoff-url"
+                                value={formData.chat.handoffUrl}
+                                onChange={(e) => setChat("handoffUrl", e.target.value)}
+                                placeholder="https://wa.me/975... or /enquire"
+                                className="rounded-none text-black"
+                            />
+                            <p className="text-xs text-neutral-400">
+                                A WhatsApp or other https:// link, mailto:, tel:, or a page on this site starting with /
+                            </p>
+                        </div>
                     </CardContent>
                 </Card>
             </div>

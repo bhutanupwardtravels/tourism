@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { Send, XIcon } from "lucide-react";
+import { ArrowUpRight, Send, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ChatBubbleButton } from "./chat-bubble-button";
 import { ChatMessage as ChatMessageBubble, TypingIndicator } from "./chat-message";
+import { isExternalHref, safeHandoffHref, type ChatSettings } from "@/lib/content/chat-settings";
 
 export interface ChatMessage {
     role: "user" | "model";
@@ -16,8 +17,20 @@ export interface ChatMessage {
 
 const RATE_LIMIT_MESSAGE = "You're sending messages too fast — please wait a moment and try again.";
 const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again in a moment.";
+const DEFAULT_GREETING =
+    "Kuzu Zangpo La! Ask me anything about touring Bhutan — visas, the SDF, best time to visit, or planning your trip.";
 
-export function ChatWidget() {
+interface ChatWidgetProps {
+    /** Greeting and handoff from Admin → Contact (T06.4); empty fields keep the defaults. */
+    chat?: ChatSettings | null;
+}
+
+export function ChatWidget({ chat }: ChatWidgetProps) {
+    const greeting = chat?.greeting?.trim() || DEFAULT_GREETING;
+    const handoffLabel = chat?.handoffLabel?.trim() ?? "";
+    const handoffHref = handoffLabel ? safeHandoffHref(chat?.handoffUrl) : null;
+    const handoffExternal = handoffHref ? isExternalHref(handoffHref) : false;
+
     const [open, setOpen] = useState(false);
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [input, setInput] = useState("");
@@ -151,9 +164,8 @@ export function ChatWidget() {
 
                         <div ref={listRef} aria-live="polite" className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
                             {messages.length === 0 && (
-                                <p className="mr-auto max-w-[85%] rounded-2xl rounded-bl-sm bg-neutral-100 px-3 py-2 text-sm text-neutral-800">
-                                    Kuzu Zangpo La! Ask me anything about touring Bhutan — visas, the SDF, best time
-                                    to visit, or planning your trip.
+                                <p className="mr-auto max-w-[85%] whitespace-pre-line rounded-2xl rounded-bl-sm bg-neutral-100 px-3 py-2 text-sm text-neutral-800">
+                                    {greeting}
                                 </p>
                             )}
                             {messages.map((m, i) => (
@@ -161,6 +173,23 @@ export function ChatWidget() {
                             ))}
                             {loading && !streaming && <TypingIndicator />}
                         </div>
+
+                        {handoffHref && (
+                            <div className="border-t border-neutral-200 px-4 py-2">
+                                <a
+                                    href={handoffHref}
+                                    {...(handoffExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                                    onClick={() => {
+                                        if (!handoffExternal) setOpen(false);
+                                    }}
+                                    className="inline-flex items-center gap-1 text-sm font-medium text-amber-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                                >
+                                    {handoffLabel}
+                                    <ArrowUpRight className="size-3.5" aria-hidden />
+                                    {handoffExternal && <span className="sr-only"> (opens in a new tab)</span>}
+                                </a>
+                            </div>
+                        )}
 
                         <div className="flex items-center gap-2 border-t border-neutral-200 p-3">
                             <input

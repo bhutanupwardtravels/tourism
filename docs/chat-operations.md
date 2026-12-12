@@ -69,8 +69,18 @@ deployments share the live database unless a separate one is set up.
 
 ## 6. Handing off to staff
 
-There is no live handoff today: the chat can't pass a conversation to a person.
-It can only suggest the Plan My Trip form or contacting the operator.
-**[BUT to confirm]** The approved greeting, the handoff label and where it leads
-(for example WhatsApp or the enquiry form). Once supplied, this is a small
-change to the chat widget (T06.4).
+The chat can't pass a live conversation to a person. Instead it can show a
+handoff link, set in **Admin → Contact → Website Chat** (added 12 Dec, T06.4):
+
+| Field | What it does | While empty |
+|---|---|---|
+| Greeting | The first message visitors see when they open the chat (up to 300 characters; line breaks kept) | The built-in welcome line ("Kuzu Zangpo La! Ask me anything about touring Bhutan…") |
+| Handoff label | Text of a link shown at the bottom of the chat panel at all times, so it is also there after an error (up to 40 characters) | No link |
+| Handoff link | Where that link goes: a WhatsApp or other `https://` address (opens in a new tab), `mailto:`, `tel:`, or a page on the site such as `/enquire` | No link |
+
+Label and link must be filled in together; anything other than those link
+kinds is refused when saving. Saving updates the live site straight away.
+
+**[BUT to supply]** The approved greeting, the handoff label and where it
+leads. Nothing is filled in yet, so the live chat is unchanged. To test a
+change first, use staging (T08.1) rather than the live admin.

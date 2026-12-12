@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getContactContent, updateContactContent, ContactContent } from "@/lib/data/contact";
 import { getAdminUser as auth } from "@/lib/supabase/server";
+import { cleanChatSettings } from "@/lib/content/chat-settings";
 
 export async function getContactContentAction(): Promise<ContactContent> {
     try {
@@ -17,8 +18,11 @@ export async function updateContactContentAction(data: ContactContent) {
     const session = await auth();
     if (!session) return { success: false, message: "Unauthorized" };
 
+    const chat = cleanChatSettings(data.chat);
+    if (!chat.ok) return { success: false, message: chat.message };
+
     try {
-        await updateContactContent(data);
+        await updateContactContent({ ...data, chat: chat.value });
 
         revalidatePath("/admin/contact");
         // Header/footer render the contact data on every public page
