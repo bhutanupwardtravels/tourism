@@ -17,10 +17,23 @@ diagnostics are not taken as proof of a current problem.
 
 Set in `frontend/next.config.ts`.
 
-**Recommended next step (not done):** a full Content-Security-Policy. The site
-loads Cloudflare Turnstile, Supabase Storage images, map tiles and Vercel
-Analytics, and each needs an allowance. Trial it as
-`Content-Security-Policy-Report-Only` on a preview deployment before enforcing it.
+**Content-Security-Policy, in report-only mode (added 12 Dec, b9ca549).** A
+full policy is sent as `Content-Security-Policy-Report-Only` (production builds
+only). It allows the site's own address plus Cloudflare Turnstile, Supabase
+(images and API), the image hosts (Unsplash, imgbb, loremflickr) and Vercel
+analytics, and forbids plugins, outside form targets and changes to the base
+address. Browsers report what it *would* block to `/api/csp-report` and block
+nothing. Scripts still need `'unsafe-inline'` because Next.js inlines its own
+start-up scripts and the pages are pre-built (per-request nonces would make
+every page dynamic). The enforced header keeps only `frame-ancestors 'self'`.
+
+Checked 12 Dec: no reports from a local production build across 11 pages and
+the chat panel, or from the live homepage, Classic tour, planner and enquiry
+page (Turnstile loading and rendering; no challenge completed and nothing
+submitted). **Next:** watch the Vercel logs for `[csp]` lines for a week of
+normal traffic, then rename the header to `Content-Security-Policy` to
+enforce it. Note: one `[csp] img-src … example.com/probe-…` line in the logs
+on 12 Dec was a deliberate test.
 
 ## 2. Software updates
 
@@ -65,6 +78,7 @@ a separate task.
 | Chat messages | Chat widget | Sent to Google Gemini to generate replies. The site does not save them |
 | IP address | Rate limit and Turnstile | Supabase rate-limit table (rows deleted once the window passes); Cloudflare (Turnstile check) |
 | Page views | Vercel Analytics and Speed Insights | Vercel (no cookies) |
+| Page address and blocked address in a policy report | Content-Security-Policy reports (`/api/csp-report`) | Vercel function logs only, with query strings removed so no form values are kept; nothing stored in the database |
 
 Points to raise with BUT:
 - The chat sends whatever visitors type to Google. A short notice under the chat

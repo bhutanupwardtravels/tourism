@@ -17,6 +17,15 @@ the release identifiers in the code history.
 
 ### T01: Mobile quote flow (12 Dec, bfff3b1) — needs retest
 
+- The "get a quote" button on every tour page now opens the enquiry form with
+  that tour already selected, instead of asking the traveller to pick the
+  same tour again. A "Your itinerary" picker in the form changes the tour in
+  place, and typed details are kept when changing it.
+- No sideways scrolling on phones: the shared tour card (price, per-day line
+  and title) used to push the page to 495 px wide on a 390 px screen, and the
+  form header now stacks on small screens so the back link ("Browse all
+  itineraries") stays visible at 320 px. Checked at 320, 390 and 430 px and on
+  desktop; a retest on a real phone is still to do.
 - After a failed send, the spam-check box now resets, so trying again works.
   Before, the retry was rejected with "Verification failed" while the box
   still looked ticked, leaving the traveller stuck with a full form.
@@ -37,7 +46,9 @@ the release identifiers in the code history.
 - One step count only ("Step n of 4"); the conflicting "Step 1 of 2" is gone.
 - Package price reads "Price from $2,425, USD per person" (was "Investment
   $2,425"), and is no longer cut off on mid-size screens.
-- Builder totals state USD.
+- Builder totals state USD. They do not yet say per person or per group:
+  fees scale with the party, but hotels and experiences are added once, so
+  the basis needs BUT's approval first.
 - A table of 16 test cases with the site's actual totals is in the tracker
   ("Price tests") for BUT to fill in the expected figures. It lists six
   questions about cases the calculator does not handle yet.
@@ -66,18 +77,30 @@ the release identifiers in the code history.
 - **Carousels** (57b8bdc): all nine carousels have a Pause/Play button. They
   stop under the pointer or keyboard focus, and don't move when the visitor
   has asked for reduced motion.
-- **Focus and labels** (57b8bdc): visible keyboard focus on dropdowns; the
-  coupon field has a proper label.
+- **Focus and labels** (57b8bdc): the country, dialling-code, month and
+  option dropdowns now show a focus ring when reached with the keyboard (it
+  never drew before). The discount-code field's label is linked to it, and
+  its error is announced to screen readers.
 - **Text contrast** (efc948d, 72eaf8f): brand orange deepened slightly
   (#e17100 → #c25400) so small orange text and white text on orange buttons
   meet the WCAG AA level. Light grey text, footer text and form placeholders
   darkened. Automated contrast checks now pass on the homepage, Classic tour
   and the planner. The one remaining flag, on the Mindful tour, is most
   likely a false positive (text over a photo).
-- **Speed, measured 12 Dec** (live site, mobile lab test): performance 84–91
-  on the pages tested. Largest-content time is 3.1–4.1 s in the lab's
-  simulated slow mobile connection, but 0.4–0.8 s as actually measured on a
-  fast connection. The difference is the simulated network, not the page.
+- **Speed, measured 12 Dec** (live site, mobile lab test, Lighthouse):
+  - With Lighthouse's standard simulated slow mobile network, performance is
+    84–91 and the largest content appears after 3.1–4.1 s. Run with real
+    network throttling, it is 3.5–4.0 s. This is above the 2.5 s "good"
+    line, and **a lab retest will report figures in this range**.
+  - On a fast connection the same pages show their largest content after
+    0.4–0.8 s. That element is the headline text (the hero image on the
+    Classic tour); it is not held back by an animation.
+  - What slows the throttled figure is about 250 KB that must download
+    before anything is drawn, mostly JavaScript. Reducing it is possible
+    but larger work; BUT to decide whether to accept the current figure or
+    ask for it.
+  - Real visitors' timings are in Vercel Speed Insights, which settles how
+    the site performs in practice.
 
 ### T05: Search (12 Dec, 80a1534)
 
@@ -103,10 +126,13 @@ the release identifiers in the code history.
 - **Build and deploy instructions** (T07.2): the repository README now covers
   setup, settings, the database, deploying, rolling back and what does not
   move with the code (161fe1d). The Docker (self-hosting) build was broken
-  in four ways and now builds and runs; the image contains no keys.
+  in four ways; it now builds and runs, and no env file ends up in the
+  image. Tested with `docker build` and `docker run`; the compose file was
+  checked for validity but not run end to end.
 - **Backups and rollback** (5fd58cf): `docs/backup-and-rollback.md`.
 - **Security** (b0e7667, b9ca549): the site now sends the standard protective
-  headers (only one was sent before); four dependency advisories patched (0
+  headers (only HSTS was sent before; it now also sends X-Frame-Options,
+  nosniff, Referrer-Policy and Permissions-Policy); four dependency advisories patched (0
   known vulnerabilities in production packages); a full content security
   policy is running in report-only mode, which reports problems without
   blocking anything. Checked on the live site on 12 Dec: no reports from the
@@ -136,6 +162,7 @@ the release identifiers in the code history.
 |---|---|
 | T02 prices | Expected totals for the 16 price tests, and answers to the 6 questions; approved prices and per-person/group basis |
 | T03 | Named person who watches for missed notifications, and a fallback inbox |
+| T04.2 | Accept the current lab speed figure, or ask for the JavaScript needed before first paint to be reduced |
 | T04.3 | Acceptance of the slightly deeper brand orange |
 | T05.1 | Company Google and Microsoft accounts for Search Console and Bing |
 | T05.3 | Approved page titles and descriptions |
