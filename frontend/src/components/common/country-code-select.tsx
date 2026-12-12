@@ -34,7 +34,7 @@ export function CountryCodeSelect({ value, onChange, contentClassName, ariaLabel
                 <button
                     type="button"
                     aria-labelledby={ariaLabelledBy}
-                    className="flex shrink-0 items-center gap-1 py-4 text-lg font-light text-black focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                    className="flex shrink-0 items-center gap-1 py-4 text-lg font-light text-black focus:outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-amber-600"
                 >
                     {selected ? `${countryFlagEmoji(selected.iso2)} ${selected.dialCode}` : "Code"}
                     <ChevronDown className="w-4 h-4 text-gray-400" />

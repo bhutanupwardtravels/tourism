@@ -14,6 +14,7 @@ import {
     CarouselNext,
     CarouselPrevious,
 } from "@/components/ui/carousel";
+import { CarouselAutoplayButton, useCarouselAutoplay } from "@/components/ui/carousel-autoplay";
 
 interface FeaturedItineraryProps {
     itineraries: Tour[];
@@ -31,28 +32,14 @@ interface FeaturedItineraryProps {
  */
 export function FeaturedItinerary({ itineraries }: FeaturedItineraryProps) {
     const [api, setApi] = React.useState<CarouselApi>();
-    const [isPaused, setIsPaused] = React.useState(false);
 
-    // Advances on its own like the destinations carousel, but holds still while
-    // the pointer or keyboard focus is inside it — these cards carry prices
-    // people are actively comparing, and moving them mid-read is hostile.
-    //
-    // The document.hidden guard is load-bearing: a background tab still fires
-    // the interval but has layout suspended, so embla advances against
-    // zero-width measurements and the loop offset walks off the end of the
-    // track. Come back to the tab and the row is blank.
-    React.useEffect(() => {
-        if (!api || isPaused) return;
-
-        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-        if (reduceMotion.matches) return;
-
-        const interval = setInterval(() => {
-            if (document.hidden) return;
-            api.scrollNext();
-        }, 5000);
-        return () => clearInterval(interval);
-    }, [api, isPaused]);
+    // Autoplay rules (pause button, hover/focus hold, reduced motion, hidden
+    // tab) live in useCarouselAutoplay.
+    const autoplay = useCarouselAutoplay(api, {
+        delay: 5000,
+        direction: "next",
+        enabled: itineraries.length > 2,
+    });
 
     if (!itineraries || itineraries.length === 0) return null;
 
@@ -87,11 +74,8 @@ export function FeaturedItinerary({ itineraries }: FeaturedItineraryProps) {
                 <Carousel
                     opts={{ align: "start", loop: true }}
                     setApi={setApi}
+                    {...autoplay.handlers}
                     className="w-full"
-                    onMouseEnter={() => setIsPaused(true)}
-                    onMouseLeave={() => setIsPaused(false)}
-                    onFocusCapture={() => setIsPaused(true)}
-                    onBlurCapture={() => setIsPaused(false)}
                 >
                     <CarouselContent className="-ml-8">
                         {itineraries.map((tour) => (
@@ -104,6 +88,7 @@ export function FeaturedItinerary({ itineraries }: FeaturedItineraryProps) {
                     {/* Navigation below the track, matching the destinations carousel */}
                     {itineraries.length > 2 && (
                         <div className="flex justify-end gap-4 mt-14">
+                            <CarouselAutoplayButton autoplay={autoplay} className="static translate-y-0 h-14 w-14 bg-transparent hover:bg-black/5 text-black rounded-none border border-black/10 hover:border-black/30 transition-all" />
                             <CarouselPrevious className="static translate-y-0 h-14 w-14 bg-transparent hover:bg-black/5 text-black rounded-none border border-black/10 hover:border-black/30 transition-all" />
                             <CarouselNext className="static translate-y-0 h-14 w-14 bg-transparent hover:bg-black/5 text-black rounded-none border border-black/10 hover:border-black/30 transition-all" />
                         </div>

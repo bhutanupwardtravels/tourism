@@ -41,7 +41,7 @@ export function CountrySelect({
                 <button
                     type="button"
                     aria-labelledby={ariaLabelledBy}
-                    className="flex w-full items-center justify-between py-4 text-lg font-light text-black focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                    className="flex w-full items-center justify-between py-4 text-lg font-light text-black focus:outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-amber-600"
                 >
                     <span className={cn("min-w-0 truncate", !selected && "text-gray-500")}>
                         {selected ? `${countryFlagEmoji(selected.iso2)} ${selected.name}` : placeholder}

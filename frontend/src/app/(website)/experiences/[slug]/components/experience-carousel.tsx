@@ -11,6 +11,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
+import { CarouselAutoplayButton, useCarouselAutoplay } from "@/components/ui/carousel-autoplay";
 import * as React from "react";
 import { Reveal } from "@/components/ui/reveal";
 
@@ -25,15 +26,7 @@ export function ExperienceCarousel({
 }: ExperienceCarouselProps) {
   const [api, setApi] = React.useState<CarouselApi>();
 
-  React.useEffect(() => {
-    if (!api) return;
-
-    const interval = setInterval(() => {
-      api.scrollPrev();
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, [api]);
+  const autoplay = useCarouselAutoplay(api, { delay: 5000, direction: "prev" });
 
   // Filter out current experience, sort by priority (descending), and take top 6
   const otherExperiences = experiences
@@ -85,6 +78,7 @@ export function ExperienceCarousel({
             loop: true,
           }}
           setApi={setApi}
+          {...autoplay.handlers}
           className="w-full"
         >
           <CarouselContent className="-ml-8">
@@ -103,6 +97,7 @@ export function ExperienceCarousel({
             ))}
           </CarouselContent>
           <div className="flex justify-start gap-4 mt-16">
+            <CarouselAutoplayButton autoplay={autoplay} className="static translate-y-0 h-14 w-14 bg-transparent hover:bg-black/5 text-black rounded-none border border-black/10 hover:border-black/30 transition-all" />
             <CarouselPrevious className="static translate-y-0 h-14 w-14 bg-transparent hover:bg-black/5 text-black rounded-none border border-black/10 hover:border-black/30 transition-all" />
             <CarouselNext className="static translate-y-0 h-14 w-14 bg-transparent hover:bg-black/5 text-black rounded-none border border-black/10 hover:border-black/30 transition-all" />
           </div>
