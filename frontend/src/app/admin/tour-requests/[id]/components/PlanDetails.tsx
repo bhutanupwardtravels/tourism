@@ -2,6 +2,7 @@
 
 import { format, isValid } from "date-fns";
 import { TourRequest } from "../../types";
+import { ageBandCount } from "@/lib/content/age-bands";
 
 interface PlanDetailsProps {
     request: TourRequest;
@@ -40,9 +41,9 @@ export function PlanDetails({ request }: PlanDetailsProps) {
                         <div>
                             <span className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-2">Travelers</span>
                             <span className="text-black font-semibold text-sm">
-                                {request.adults ?? 0} Adult{request.adults === 1 ? "" : "s"}
-                                {!!request.children_6_12 && `, ${request.children_6_12} Child${request.children_6_12 === 1 ? "" : "ren"} (6-12)`}
-                                {!!request.children_under_6 && `, ${request.children_under_6} Infant${request.children_under_6 === 1 ? "" : "s"} (under 6)`}
+                                {ageBandCount("adult", request.adults ?? 0)}
+                                {!!request.children_6_12 && `, ${ageBandCount("child_6_12", request.children_6_12)}`}
+                                {!!request.children_under_6 && `, ${ageBandCount("child_under_6", request.children_under_6)}`}
                             </span>
                         </div>
                     </>

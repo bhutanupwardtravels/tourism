@@ -242,7 +242,7 @@ export function TourRequestForm({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-24 lg:gap-12 xl:gap-24">
                 {/* Sidebar Info */}
                 <div className="lg:col-span-4 space-y-12">
-                    <div className="relative aspect-4/5 overflow-hidden rounded-xs group">
+                    <div className="relative overflow-hidden rounded-xs group">
                         {selectedTour?.image && (
                             <Image
                                 src={selectedTour?.image}
@@ -254,7 +254,12 @@ export function TourRequestForm({
                         )}
                         <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/20 to-transparent" />
 
-                        <div className="absolute inset-0 p-8 flex flex-col justify-between">
+                        {/* The 4/5 shape lives here, in flow, so it is only a minimum: a
+                            long title plus the price lines make the card taller instead of
+                            being clipped (the price fell off the bottom at ~1024px, and a
+                            15-day tour lost it at any width). On the outer box, with
+                            overflow-hidden, the ratio was a hard height. */}
+                        <div className="relative z-10 aspect-4/5 p-8 flex flex-col justify-between gap-6">
                             <div className="flex justify-between items-start">
                                 <span className="inline-block bg-amber-600/90 backdrop-blur-sm px-3 py-1 font-mono text-xs font-bold uppercase tracking-widest text-white">
                                     {"// Your itinerary"}
@@ -270,7 +275,11 @@ export function TourRequestForm({
                                 </p>
                                 <div className="border-t border-white/20 pt-6 flex justify-between items-end">
                                     <div>
-                                        <span className="block text-[8px] uppercase tracking-widest text-white/50 mb-1">Investment</span>
+                                        {/* Was "Investment $2,425" with no currency or basis (T02). The
+                                            package price is the per-person figure for one international
+                                            adult (see the admin tour form), the same "from ... /person"
+                                            the tour cards show. */}
+                                        <span className="block text-[8px] uppercase tracking-widest text-white/50 mb-1">Price from</span>
                                         {showsDiscountedPrice ? (
                                             <div className="flex items-baseline gap-2">
                                                 <p className="font-mono text-sm text-white/40 line-through">
@@ -285,6 +294,7 @@ export function TourRequestForm({
                                                 ${listPrice.toLocaleString()}
                                             </p>
                                         )}
+                                        <span className="block text-[10px] text-white/70 mt-1">USD per person</span>
                                         {showsDiscountedPrice && (
                                             <span className="block text-[8px] uppercase tracking-widest text-amber-500/70 mt-1">
                                                 {discount.percent}% {discount.kind === "loyalty" ? "membership" : "code"} discount

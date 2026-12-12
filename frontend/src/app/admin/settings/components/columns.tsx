@@ -6,6 +6,7 @@ import { costAppliesTo } from "@/lib/pricing/quote";
 import { DataTableRowActions } from "./data-table-row-actions";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { ageBandLabel } from "@/lib/content/age-bands";
 
 export const columns: ColumnDef<Cost>[] = [
     {
@@ -66,9 +67,9 @@ export const columns: ColumnDef<Cost>[] = [
         cell: ({ row }) => {
             const category = row.getValue("travelerCategory") as string || "adult";
             const labelMap: Record<string, string> = {
-                adult: "Adult",
-                child_6_12: "Child (6-12)",
-                child_under_6: "Child < 6",
+                adult: ageBandLabel("adult"),
+                child_6_12: ageBandLabel("child_6_12"),
+                child_under_6: ageBandLabel("child_under_6"),
             };
             return (
                 <div className="flex flex-col">
