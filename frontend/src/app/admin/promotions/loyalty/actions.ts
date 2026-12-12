@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { ZodError } from "zod";
+import { ZodError } from "@/lib/zod";
 import { getAdminUser as auth } from "@/lib/supabase/server";
 import { getPromoSettings, updatePromoSettings, PromoSettings, LoyaltyTier } from "@/lib/data/promotions";
 import { loyaltySettingsSchema, loyaltyTierSchema } from "./schema";

@@ -1,6 +1,6 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
-import { phoneSchema } from "@/lib/validation/phone";
+import { phoneSchema } from "@/lib/validation/phone-schema";
 
 /** Validation for the PUBLIC (untrusted) coupon-claim form. */
 export const claimCouponSchema = z.object({

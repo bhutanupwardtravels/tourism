@@ -1,6 +1,6 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
-import { phoneSchema } from "@/lib/validation/phone";
+import { phoneSchema } from "@/lib/validation/phone-schema";
 
 // YYYY-MM-DD, matching <input type="date"> values.
 const dateStringSchema = z.string().trim().regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date");

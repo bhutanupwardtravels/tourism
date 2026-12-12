@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import type { TourPricing } from "@/lib/pricing/tour-tier";
 
 // Experience schema for day activities

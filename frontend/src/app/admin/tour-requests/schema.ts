@@ -1,5 +1,5 @@
 
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 export const tourRequestSchema = z.object({
     _id: z.string().optional(),
