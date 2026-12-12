@@ -182,7 +182,7 @@ export default function AdminLoginPage() {
                                     required
                                     value={email}
                                     onChange={(e) => setEmail(e.target.value)}
-                                    className="w-full border-b border-gray-200 py-3 text-sm text-black focus:outline-none focus:border-black transition-all bg-transparent group-hover:border-gray-300 placeholder:text-gray-300"
+                                    className="w-full border-b border-gray-200 py-3 text-sm text-black focus:outline-none focus:border-black transition-all bg-transparent group-hover:border-gray-300 placeholder:text-gray-500"
                                     placeholder="ENTER EMAIL ADDRESS"
                                 />
                             </div>
@@ -201,7 +201,7 @@ export default function AdminLoginPage() {
                                     required
                                     value={password}
                                     onChange={(e) => setPassword(e.target.value)}
-                                    className="w-full border-b border-gray-200 py-3 pr-12 text-sm text-black focus:outline-none focus:border-black transition-all bg-transparent group-hover:border-gray-300 placeholder:text-gray-300"
+                                    className="w-full border-b border-gray-200 py-3 pr-12 text-sm text-black focus:outline-none focus:border-black transition-all bg-transparent group-hover:border-gray-300 placeholder:text-gray-500"
                                     placeholder="••••••••"
                                 />
                                 <button

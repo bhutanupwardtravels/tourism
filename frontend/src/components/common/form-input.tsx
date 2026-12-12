@@ -40,7 +40,7 @@ export function FormInput({
                 {required ? (
                     <span aria-hidden className="text-amber-600"> *</span>
                 ) : (
-                    <span className="ml-2 font-normal normal-case tracking-normal text-gray-400">
+                    <span className="ml-2 font-normal normal-case tracking-normal text-gray-500">
                         (optional)
                     </span>
                 )}
@@ -53,7 +53,7 @@ export function FormInput({
                 aria-describedby={error ? errorId : undefined}
                 className={cn(
                     "w-full border-b py-4 text-lg font-light text-black bg-transparent rounded-none transition-all",
-                    "placeholder:text-gray-400",
+                    "placeholder:text-gray-500",
                     "focus:outline-none focus:border-amber-600",
                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600",
                     error ? "border-rose-500" : "border-black/10",

@@ -3,6 +3,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Brand orange, deepened from Tailwind's #e17100 (T04.3). The default gave
+   3.2:1 for small orange text on white and for white text on orange buttons;
+   WCAG AA needs 4.5:1. #c25400 gives about 4.6:1 for both and still about
+   4.6:1 as text on black, so it works on light and dark sections alike. */
+@theme {
+  --color-amber-600: #c25400;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

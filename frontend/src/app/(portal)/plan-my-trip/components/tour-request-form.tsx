@@ -447,7 +447,7 @@ export function TourRequestForm({
                                 rows={4}
                                 value={formState.message}
                                 onChange={handleChange}
-                                className="w-full text-black border-b border-black/10 py-4 text-lg font-light focus:outline-none focus:border-amber-600 transition-all bg-transparent rounded-none resize-none placeholder:text-gray-300 italic serif"
+                                className="w-full text-black border-b border-black/10 py-4 text-lg font-light focus:outline-none focus:border-amber-600 transition-all bg-transparent rounded-none resize-none placeholder:text-gray-500 italic serif"
                                 placeholder="Describe your vision, interests, or any special moments you wish to experience..."
                             />
                         </div>
@@ -504,7 +504,7 @@ export function TourRequestForm({
                         {/* Matches the close on /enquire. This is the higher-intent
                             form of the two, so it should not make the weaker promise. */}
                         <div className="text-center">
-                            <span className="font-mono text-xs text-gray-400 uppercase tracking-widest leading-loose">
+                            <span className="font-mono text-xs text-gray-500 uppercase tracking-widest leading-loose">
                                 A specialist replies within 24 business hours. <br />
                                 By submitting, you agree to our{" "}
                                 <Link href="/privacy" className="underline hover:text-amber-600">

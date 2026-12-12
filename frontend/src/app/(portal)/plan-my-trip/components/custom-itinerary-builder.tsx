@@ -519,12 +519,12 @@ export function CustomItineraryBuilder({
                                 if (step === "BUILDER") setStep("ENTRY_POINT");
                                 if (step === "CONTACT") setStep("BUILDER");
                             }}
-                            className="text-xs font-bold uppercase tracking-widest text-gray-400 hover:text-black transition-colors"
+                            className="text-xs font-bold uppercase tracking-widest text-gray-500 hover:text-black transition-colors"
                         >
                             ← Back
                         </button>
                     )}
-                    <button onClick={onBack} className="text-xs font-medium uppercase tracking-widest text-gray-400 hover:text-red-500 transition-colors">
+                    <button onClick={onBack} className="text-xs font-medium uppercase tracking-widest text-gray-500 hover:text-red-500 transition-colors">
                         Exit planner
                     </button>
                 </div>
@@ -628,7 +628,7 @@ export function CustomItineraryBuilder({
                                             ariaLabelledBy="builder-country-label"
                                         />
                                     </div>
-                                    <p className="text-[11px] text-gray-400 leading-relaxed">
+                                    <p className="text-[11px] text-gray-500 leading-relaxed">
                                         Indian, Bangladeshi and Maldivian nationals pay a different
                                         Sustainable Development Fee.
                                     </p>
@@ -994,7 +994,7 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                     rows={4}
                                     value={userDetails.message}
                                     onChange={(e) => setUserDetails({ ...userDetails, message: e.target.value })}
-                                    className="w-full text-black border-b border-black/10 py-4 text-lg font-light bg-transparent rounded-none resize-none transition-all placeholder:text-gray-400 focus:outline-none focus:border-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                                    className="w-full text-black border-b border-black/10 py-4 text-lg font-light bg-transparent rounded-none resize-none transition-all placeholder:text-gray-500 focus:outline-none focus:border-amber-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
                                     placeholder="Dietary needs, mobility considerations, a special occasion..."
                                 />
                             </div>
@@ -1231,7 +1231,7 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                             placeholder="Search destinations..."
                                             value={destinationSearch}
                                             onChange={(e) => setDestinationSearch(e.target.value)}
-                                            className="w-full text-black bg-gray-50 border border-gray-200 rounded-xs pl-12 pr-4 py-3 placeholder:text-gray-400 focus:outline-none focus:border-amber-600 transition-colors"
+                                            className="w-full text-black bg-gray-50 border border-gray-200 rounded-xs pl-12 pr-4 py-3 placeholder:text-gray-500 focus:outline-none focus:border-amber-600 transition-colors"
                                         />
                                     </div>
                                 </div>

@@ -54,7 +54,7 @@ function TestimonialIdentity({ testimonial }: { testimonial: Testimonial }) {
         <div className="flex flex-col">
           <span className="text-sm font-semibold text-black">{testimonial.name}</span>
           {testimonial.role && (
-            <span className="text-[10px] text-gray-400 uppercase font-medium tracking-tight">
+            <span className="text-[10px] text-gray-500 uppercase font-medium tracking-tight">
               {testimonial.role}
             </span>
           )}
