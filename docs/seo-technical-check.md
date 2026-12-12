@@ -56,3 +56,6 @@ Site-wide:
 5. The same FAQPage markup appears on every page that shows the FAQ. That is
    valid, but Google shows FAQ results for very few sites now, so expect no
    rich result from it.
+   **Fixed 12 Dec:** FAQPage markup is now only on the travel guide (the site
+   FAQ) and on each guide page (its own questions). The homepage and tour
+   pages still show their FAQ, without the repeated markup.
