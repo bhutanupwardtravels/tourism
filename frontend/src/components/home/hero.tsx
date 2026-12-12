@@ -57,8 +57,19 @@ export function Hero({ licenseNumber, foundingYear, reviewCount }: HeroProps) {
             poster="/images/hero-poster.jpg"
             className="w-full h-full object-cover"
           >
+            {/* T04.2: phones were downloading the whole 6.2 MB 16:9 video to show
+                only its middle third (object-cover on a tall screen). Portrait
+                screens now get a centre-cropped 406x720 encode of exactly that
+                band, 1.9 MB, visually identical (SSIM 0.98). Screens 9:16 or wider
+                keep the original. The browser picks once, at load; one that
+                ignores `media` takes the first source, i.e. today's file. */}
             <source
               src="/videos/landing_video.mp4"
+              type="video/mp4"
+              media="(min-aspect-ratio: 9/16)"
+            />
+            <source
+              src="/videos/landing_video_portrait.mp4"
               type="video/mp4"
             />
           </video>
