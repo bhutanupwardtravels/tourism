@@ -21,7 +21,7 @@ import { OptionSelect } from "@/components/common/option-select";
 import { COUNTRIES } from "@/lib/countries";
 import { applyDiscount } from "@/lib/pricing/quote";
 import { TIER_META } from "@/lib/pricing/tour-tier";
-import { PRICE_BASIS, QUOTE_FALLBACK, hasApprovedPrice, tourLengthLabel } from "@/lib/pricing/tour-display";
+import { QUOTE_FALLBACK, formatTourPrice, hasApprovedPrice, priceBasisLabel, tourLengthLabel, tourPriceTerms } from "@/lib/pricing/tour-display";
 import { validatePhoneNumber } from "@/lib/validation/phone";
 
 const TRAVELER_OPTIONS = [
@@ -110,6 +110,7 @@ export function TourRequestForm({
     // of resolving the discount this early — advisory, like everything else here.
     const listPrice = selectedTour?.price ?? 0;
     const hasPrice = hasApprovedPrice(listPrice);
+    const priceTerms = tourPriceTerms(selectedTour);
     const discountedPrice = applyDiscount(listPrice, discount.percent);
     const showsDiscountedPrice = discount.percent > 0 && hasPrice;
     // The same details the tour card shows (T09.5): length, accommodation style
@@ -302,18 +303,18 @@ export function TourRequestForm({
                                         ) : showsDiscountedPrice ? (
                                             <div className="flex items-baseline gap-2">
                                                 <p className="font-mono text-sm text-white/40 line-through">
-                                                    ${listPrice.toLocaleString()}
+                                                    {formatTourPrice(listPrice, priceTerms.currency)}
                                                 </p>
                                                 <p className="font-mono text-lg text-amber-500">
-                                                    ${discountedPrice.total.toLocaleString()}
+                                                    {formatTourPrice(discountedPrice.total, priceTerms.currency)}
                                                 </p>
                                             </div>
                                         ) : (
                                             <p className="font-mono text-lg text-amber-500">
-                                                ${listPrice.toLocaleString()}
+                                                {formatTourPrice(listPrice, priceTerms.currency)}
                                             </p>
                                         )}
-                                        {hasPrice && <span className="block text-[10px] text-white/70 mt-1">{PRICE_BASIS}</span>}
+                                        {hasPrice && <span className="block text-[10px] text-white/70 mt-1">{priceBasisLabel(priceTerms)}</span>}
                                         {showsDiscountedPrice && (
                                             <span className="block text-[8px] uppercase tracking-widest text-amber-500/70 mt-1">
                                                 {discount.percent}% {discount.kind === "loyalty" ? "membership" : "code"} discount

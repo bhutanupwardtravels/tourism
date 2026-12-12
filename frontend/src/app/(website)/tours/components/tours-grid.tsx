@@ -7,6 +7,30 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { filterChip } from "@/components/common/filter-chip";
 import { TIER_META, TIER_ORDER, tripDays, type TourTier } from "@/lib/pricing/tour-tier";
+import { hasApprovedPrice, tourPriceTerms } from "@/lib/pricing/tour-display";
+
+/**
+ * Price sort (T09.3). Prices are only compared within the same currency and
+ * basis: a per-group figure isn't cheaper than a per-person one just because
+ * the number is smaller. Tours are grouped by currency and basis, and tours
+ * without an approved price go last.
+ */
+function comparePrices(
+    a: { price: number; priceCurrency?: string | null; priceBasis?: string | null },
+    b: { price: number; priceCurrency?: string | null; priceBasis?: string | null },
+    descending: boolean
+): number {
+    const aPriced = hasApprovedPrice(a.price);
+    const bPriced = hasApprovedPrice(b.price);
+    if (aPriced !== bPriced) return aPriced ? -1 : 1;
+    if (!aPriced) return 0;
+    const ta = tourPriceTerms(a);
+    const tb = tourPriceTerms(b);
+    const ka = `${ta.currency}|${ta.basis}`;
+    const kb = `${tb.currency}|${tb.basis}`;
+    if (ka !== kb) return ka < kb ? -1 : 1;
+    return descending ? b.price - a.price : a.price - b.price;
+}
 
 /** Recommended order uses the operator's own priority/featured flags. */
 const SORTS = [
@@ -76,9 +100,8 @@ export function ToursGrid({ tours }: ToursGridProps) {
                 case "longest":
                     return tripDays(b) - tripDays(a);
                 case "price-asc":
-                    return a.price - b.price;
                 case "price-desc":
-                    return b.price - a.price;
+                    return comparePrices(a, b, sort === "price-desc");
                 default:
                     // Featured first, then the admin-set priority.
                     if (!!a.featured !== !!b.featured) return a.featured ? -1 : 1;

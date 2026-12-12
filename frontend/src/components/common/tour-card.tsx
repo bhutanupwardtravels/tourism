@@ -8,7 +8,7 @@ import { Tour } from "@/app/(website)/tours/schema";
 
 import { Reveal } from "@/components/ui/reveal";
 import { TIER_META } from "@/lib/pricing/tour-tier";
-import { PRICE_BASIS, QUOTE_FALLBACK, formatTourPrice, hasApprovedPrice, tourLengthLabel } from "@/lib/pricing/tour-display";
+import { QUOTE_FALLBACK, formatTourPrice, hasApprovedPrice, priceBasisLabel, tourLengthLabel, tourPriceTerms } from "@/lib/pricing/tour-display";
 interface TourCardProps {
     tour: Tour;
     onClick?: () => void;
@@ -20,6 +20,7 @@ export function TourCard({ tour, onClick, isSelected }: TourCardProps) {
     const pricing = tour.pricing;
     const tier = pricing?.tier ?? null;
     const hasPrice = hasApprovedPrice(tour.price);
+    const terms = tourPriceTerms(tour);
     const lengthLabel = tourLengthLabel(pricing, tour.duration);
 
     const CardContent = (
@@ -94,8 +95,8 @@ export function TourCard({ tour, onClick, isSelected }: TourCardProps) {
                             {hasPrice ? (
                                 <dd className="flex flex-wrap items-baseline gap-x-1.5">
                                     <span className="text-gray-500">From</span>
-                                    <span className="text-lg font-medium text-black">{formatTourPrice(tour.price)}</span>
-                                    <span className="text-gray-500">{PRICE_BASIS}</span>
+                                    <span className="text-lg font-medium text-black">{formatTourPrice(tour.price, terms.currency)}</span>
+                                    <span className="text-gray-500">{priceBasisLabel(terms)}</span>
                                 </dd>
                             ) : (
                                 <dd className="font-medium text-amber-700">{QUOTE_FALLBACK}</dd>

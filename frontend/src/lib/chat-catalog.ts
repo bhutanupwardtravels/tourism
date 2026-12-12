@@ -6,6 +6,14 @@ import { getAllCosts } from "@/lib/data/settings";
 import { getAboutContent } from "@/lib/data/about";
 import { getContactContent } from "@/lib/data/contact";
 import { costAppliesTo } from "@/lib/pricing/quote";
+import { formatTourPrice, hasApprovedPrice, priceBasisWords, tourPriceTerms } from "./pricing/tour-display";
+
+/** A tour's price for the assistant, in its own currency and basis (T09.3). */
+function chatPrice(t: { price?: number; priceCurrency?: string | null; priceBasis?: string | null }): string {
+    if (!hasApprovedPrice(t.price)) return "no published price (offer an itemised quote)";
+    const terms = tourPriceTerms(t);
+    return `from ${formatTourPrice(t.price, terms.currency)} ${terms.currency} ${priceBasisWords(terms.basis)}`;
+}
 
 // SECURITY BOUNDARY: this file is the entire set of data the chatbot can see.
 // Only fetch tables that are already public-facing content (same info shown
@@ -70,7 +78,7 @@ export async function getCatalogContext(): Promise<string> {
             "=== CURRENT TOUR PACKAGES (from live site data) ===",
             ...tours.map(
                 (t) =>
-                    `- ${t.title} (${t.duration}, ${t.category ?? "General"}): $${t.price}/person. Highlights: ${(t.highlights ?? []).slice(0, 3).join(", ") || "n/a"}`
+                    `- ${t.title} (${t.duration}, ${t.category ?? "General"}): ${chatPrice(t)}. Highlights: ${(t.highlights ?? []).slice(0, 3).join(", ") || "n/a"}`
             ),
 
             "\n=== DESTINATIONS (from live site data) ===",

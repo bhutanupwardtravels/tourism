@@ -84,6 +84,11 @@ export const tourSchema = z.object({
     highlights: z.array(z.string()).optional(),
     days: z.array(tourDaySchema),
     selectedCostIds: z.array(z.string()).default([]),
+    // T09.3: currency and basis of the headline price. No defaults on purpose:
+    // unset means "not approved yet" and must not be written on save, so a save
+    // still works on a database without these columns.
+    priceCurrency: z.string().nullish(),
+    priceBasis: z.enum(["per_person", "per_group"]).nullish(),
     createdAt: z.union([z.string(), z.date(), z.null()]).optional(),
     updatedAt: z.union([z.string(), z.date(), z.null()]).optional(),
 });

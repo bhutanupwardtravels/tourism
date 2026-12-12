@@ -54,6 +54,9 @@ export const tourSchema = z.object({
   category: z.string().optional(),
   highlights: z.array(z.string()).optional(),
   days: z.array(tourDaySchema),
+  // T09.3: currency and basis of the headline price; unset until approved.
+  priceCurrency: z.string().nullish(),
+  priceBasis: z.enum(["per_person", "per_group"]).nullish(),
   // Derived server-side from the itinerary's hotel rates (lib/pricing/tour-tier),
   // never stored on the row — so it can't drift from the price it explains.
   pricing: z.custom<TourPricing>().optional(),

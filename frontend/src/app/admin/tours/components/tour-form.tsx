@@ -29,6 +29,7 @@ import { Combobox } from "./combobox-wrapper";
 import { MultiSelect } from "@/components/ui/multi-select";
 import { Cost } from "../../settings/schema";
 import { getTravelTime } from "@/constants/travel-times";
+import { PRICE_CURRENCIES, isCurrencyCode, isPriceBasis } from "@/lib/pricing/tour-display";
 
 // ─── Local types ────────────────────────────────────────────────────────────
 
@@ -133,6 +134,22 @@ export function TourForm({ initialData, action, title: pageTitle, allCosts = [] 
 
     // track edit init
     const initDone = React.useRef(false);
+
+    // ── Price currency and basis (T09.3) ─────────────────────────────────────
+    // Kept outside react-hook-form so "not set" stays distinct from a value:
+    // an untouched, unset pair is left out of the save entirely.
+    const initialCurrency = initialData?.priceCurrency ?? "";
+    const initialBasis = initialData?.priceBasis ?? "";
+    const [priceCurrency, setPriceCurrency] = React.useState<string>(initialCurrency);
+    const [priceBasis, setPriceBasis] = React.useState<string>(initialBasis);
+    const currencyOptions = React.useMemo(
+        () => Array.from(new Set<string>([...PRICE_CURRENCIES, ...(isCurrencyCode(initialCurrency) ? [initialCurrency] : [])])),
+        [initialCurrency]
+    );
+    // The itinerary total is built from USD, per-person rates, so it can only
+    // stand in for the price when that is the price's currency and basis.
+    const autoPrice =
+        (priceCurrency === "" || priceCurrency === "USD") && (priceBasis === "" || priceBasis === "per_person");
 
     // ── React-hook-form (static fields only) ─────────────────────────────────
     const { register, handleSubmit, formState: { errors }, setValue, watch } = useForm<TourInput, unknown, Tour>({
@@ -317,10 +334,10 @@ export function TourForm({ initialData, action, title: pageTitle, allCosts = [] 
         return { nights, placed, balanced: placed === nights };
     }, [days]);
 
-    // Sync price when days or cost selection changes
+    // Sync price when days or cost selection changes (USD per person only)
     React.useEffect(() => {
-        setValue("price", calculateTotal());
-    }, [days, watchedSelectedCostIds, calculateTotal, setValue]);
+        if (autoPrice) setValue("price", calculateTotal());
+    }, [days, watchedSelectedCostIds, calculateTotal, setValue, autoPrice]);
 
     // ── Builder helpers ───────────────────────────────────────────────────────
 
@@ -463,7 +480,11 @@ export function TourForm({ initialData, action, title: pageTitle, allCosts = [] 
         formData.append("category", data.category || "");
         formData.append("description", data.description);
         formData.append("duration", data.duration);
-        formData.append("price", String(calculateTotal() || data.price));
+        formData.append("price", String(autoPrice ? calculateTotal() || data.price : data.price));
+        // Sent only once set (or to clear a stored value), so an untouched tour
+        // saves the same columns as before T09.3.
+        if (priceCurrency || initialCurrency) formData.append("priceCurrency", priceCurrency);
+        if (priceBasis || initialBasis) formData.append("priceBasis", priceBasis);
         formData.append("priority", String(data.priority));
         formData.append("highlights", JSON.stringify(data.highlights || []));
         formData.append("days", JSON.stringify(days));
@@ -842,11 +863,14 @@ export function TourForm({ initialData, action, title: pageTitle, allCosts = [] 
 
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                            <Label className="text-black font-medium">Total Price (USD)</Label>
+                            <Label className="text-black font-medium">
+                                Total Price ({priceCurrency || "USD"} {priceBasis === "per_group" ? "per group" : "per person"})
+                            </Label>
                             <Button
                                 type="button"
                                 variant="ghost"
                                 size="sm"
+                                disabled={!autoPrice}
                                 className="h-6 text-xs text-amber-600 hover:text-amber-700 hover:bg-amber-50"
                                 onClick={() => {
                                     const total = calculateTotal();
@@ -881,6 +905,41 @@ export function TourForm({ initialData, action, title: pageTitle, allCosts = [] 
                             </p>
                         )}
                         {errors.price && <p className="text-xs text-red-500">{errors.price.message}</p>}
+                        <div className="grid grid-cols-2 gap-3 pt-2">
+                            <div className="space-y-1">
+                                <Label htmlFor="price-currency" className="text-xs text-black">Price currency</Label>
+                                <select
+                                    id="price-currency"
+                                    value={priceCurrency}
+                                    onChange={(e) => setPriceCurrency(e.target.value)}
+                                    className="h-9 w-full border border-gray-200 bg-white px-2 text-sm text-black"
+                                >
+                                    <option value="">Not set (shows USD)</option>
+                                    {currencyOptions.map((code) => (
+                                        <option key={code} value={code}>{code}</option>
+                                    ))}
+                                </select>
+                            </div>
+                            <div className="space-y-1">
+                                <Label htmlFor="price-basis" className="text-xs text-black">Price basis</Label>
+                                <select
+                                    id="price-basis"
+                                    value={isPriceBasis(priceBasis) ? priceBasis : ""}
+                                    onChange={(e) => setPriceBasis(e.target.value)}
+                                    className="h-9 w-full border border-gray-200 bg-white px-2 text-sm text-black"
+                                >
+                                    <option value="">Not set (shows per person)</option>
+                                    <option value="per_person">Per person</option>
+                                    <option value="per_group">Per group</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p className="text-xs text-neutral-500">
+                            Set both to the approved currency and basis; the website shows them with the price.
+                            {autoPrice
+                                ? " The price is calculated from the itinerary in USD per person."
+                                : " The itinerary total is in USD per person, so it is not used: enter the approved price by hand."}
+                        </p>
                     </div>
                 </div>
 

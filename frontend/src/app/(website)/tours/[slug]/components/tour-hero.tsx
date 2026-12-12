@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { Clock, Tag, BedDouble } from "lucide-react";
 import { TierBadge } from "@/components/common/tier-badge";
 import { TIER_META, type TourPricing } from "@/lib/pricing/tour-tier";
-import { QUOTE_FALLBACK, formatTourPrice, hasApprovedPrice, tourLengthLabel } from "@/lib/pricing/tour-display";
+import { QUOTE_FALLBACK, formatTourPrice, hasApprovedPrice, priceBasisWords, tourLengthLabel, tourPriceTerms, type TourPriceFields } from "@/lib/pricing/tour-display";
 
 interface TourHeroProps {
     title: string;
@@ -14,6 +14,8 @@ interface TourHeroProps {
     category?: string;
     duration?: string;
     price?: number;
+    /** Currency and basis of the price (T09.3). */
+    priceTerms?: TourPriceFields;
     pricing?: TourPricing;
 }
 
@@ -24,6 +26,7 @@ export function TourHero({
     category = "Tours",
     duration,
     price,
+    priceTerms,
     pricing
 }: TourHeroProps) {
     // Same details and wording as the tour card (T09.5): "7 days · 6 nights",
@@ -31,6 +34,7 @@ export function TourHero({
     // there is no approved price (0 used to show as "$0").
     const lengthLabel = tourLengthLabel(pricing, duration);
     const hasPrice = hasApprovedPrice(price);
+    const terms = tourPriceTerms(priceTerms);
 
     return (
         <div className="relative flex min-h-[90vh] w-full flex-col items-center justify-center overflow-hidden bg-white px-6 pb-28 pt-36 md:pt-44">
@@ -110,9 +114,10 @@ export function TourHero({
                                         {hasPrice ? (
                                             <>
                                                 <span className="block font-mono text-xs text-gray-400 uppercase tracking-widest mb-1">Pricing From</span>
-                                                <span className="font-light tracking-widest text-lg md:text-xl uppercase text-white">{formatTourPrice(price)}</span>
+                                                <span className="font-light tracking-widest text-lg md:text-xl uppercase text-white">{formatTourPrice(price, terms.currency)}</span>
                                                 <span className="block font-mono text-[12px] text-gray-300 tracking-normal mt-1 normal-case">
-                                                    USD per person · SDF included · group rates available
+                                                    {terms.currency} {priceBasisWords(terms.basis)} · SDF included
+                                                    {terms.basis === "per_person" && " · group rates available"}
                                                 </span>
                                             </>
                                         ) : (

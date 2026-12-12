@@ -77,6 +77,7 @@ export default async function TourPage({ params }: PageProps) {
         category={tour.category}
         duration={tour.duration}
         price={tour.price}
+        priceTerms={{ priceCurrency: tour.priceCurrency, priceBasis: tour.priceBasis }}
         pricing={tour.pricing}
       />
 
@@ -102,6 +103,7 @@ export default async function TourPage({ params }: PageProps) {
         title={tour.title}
         duration={tour.duration}
         price={tour.price}
+        priceTerms={{ priceCurrency: tour.priceCurrency, priceBasis: tour.priceBasis }}
       />
 
       {/* Related Tours Section */}

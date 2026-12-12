@@ -10,6 +10,7 @@ import { motion } from "framer-motion";
 import { Tour } from "../schema";
 import { Badge } from "@/components/ui/badge";
 import { DeleteTourDialog } from "./delete-tour-dialog";
+import { priceBasisWords, tourPriceTerms } from "@/lib/pricing/tour-display";
 
 interface TourCardProps {
     tour: Tour;
@@ -69,9 +70,12 @@ export function TourCard({ tour, showActionsOnClick }: TourCardProps) {
                             <div className="grid grid-cols-2 gap-4 border-t border-white/10 pt-4">
                                 <div className="flex flex-col">
                                     <span className="text-xs font-bold text-white">
-                                        {new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(tour.price)}
+                                        {new Intl.NumberFormat('en-US', { style: 'currency', currency: tourPriceTerms(tour).currency }).format(tour.price)}
                                     </span>
-                                    <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-widest mt-0.5">Starting From</span>
+                                    <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-widest mt-0.5">
+                                        From · {priceBasisWords(tourPriceTerms(tour).basis)}
+                                        {!tourPriceTerms(tour).approved && " (not set)"}
+                                    </span>
                                 </div>
 
                                 <div className="flex flex-col">

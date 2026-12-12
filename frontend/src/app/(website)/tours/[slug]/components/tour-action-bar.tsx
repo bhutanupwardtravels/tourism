@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { formatTourPrice, hasApprovedPrice, priceBasisWords, tourPriceTerms, type TourPriceFields } from "@/lib/pricing/tour-display";
 
 /**
  * Published on <html> so the other two bottom-anchored elements — the chat
@@ -19,6 +20,8 @@ interface TourActionBarProps {
     title: string;
     duration?: string;
     price?: number;
+    /** Currency and basis of the price (T09.3). */
+    priceTerms?: TourPriceFields;
 }
 
 /**
@@ -26,7 +29,7 @@ interface TourActionBarProps {
  * to the bottom of the page, which left the entire itinerary with no way to act
  * on it. Appears once the hero is out of the way so it never covers the intro.
  */
-export function TourActionBar({ slug, title, duration, price }: TourActionBarProps) {
+export function TourActionBar({ slug, title, duration, price, priceTerms }: TourActionBarProps) {
     const [visible, setVisible] = useState(false);
     const barRef = useRef<HTMLDivElement>(null);
 
@@ -54,15 +57,9 @@ export function TourActionBar({ slug, title, duration, price }: TourActionBarPro
         };
     }, [visible]);
 
-    const formattedPrice =
-        price === undefined
-            ? null
-            : new Intl.NumberFormat("en-US", {
-                  style: "currency",
-                  currency: "USD",
-                  minimumFractionDigits: 0,
-                  maximumFractionDigits: 0,
-              }).format(price);
+    // No price line at all without an approved price (a 0 used to read "$0 pp").
+    const terms = tourPriceTerms(priceTerms);
+    const formattedPrice = hasApprovedPrice(price) ? formatTourPrice(price, terms.currency) : null;
 
     return (
         <div
@@ -77,7 +74,7 @@ export function TourActionBar({ slug, title, duration, price }: TourActionBarPro
                     <p className="truncate text-[13px] font-medium text-white">{title}</p>
                     <p className="text-[11px] text-white/60">
                         {duration}
-                        {formattedPrice && ` · from ${formattedPrice} pp · SDF included`}
+                        {formattedPrice && ` · from ${formattedPrice} ${priceBasisWords(terms.basis, true)} · SDF included`}
                     </p>
                 </div>
                 <Link
