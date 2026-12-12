@@ -1,5 +1,29 @@
 import type { NextConfig } from "next";
 
+// Content-Security-Policy, trialled in Report-Only mode (T07.4): browsers
+// report what it would block, to /api/csp-report, and block nothing. Once the
+// reports are clean, rename the header to Content-Security-Policy to enforce.
+// 'unsafe-inline' for scripts is needed because Next.js inlines its own
+// bootstrap scripts and the site is statically rendered (per-request nonces
+// would make every page dynamic); the policy still pins every outside host.
+const CSP_REPORT_ONLY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://va.vercel-scripts.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob: https://*.supabase.co https://images.unsplash.com https://plus.unsplash.com https://i.ibb.co https://loremflickr.com",
+  "font-src 'self' data:",
+  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://challenges.cloudflare.com https://va.vercel-scripts.com https://vitals.vercel-insights.com",
+  "media-src 'self'",
+  "frame-src https://challenges.cloudflare.com",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  // frame-ancestors is left out: browsers ignore it in a report-only policy,
+  // and the enforced header below already sets it.
+  "report-uri /api/csp-report",
+].join("; ");
+
 const nextConfig: NextConfig = {
   // Don't advertise the framework version in responses.
   poweredByHeader: false,
@@ -83,9 +107,8 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       // Baseline security headers on every response (T07.4). Vercel already
-      // adds HSTS. A full Content-Security-Policy is deliberately not here yet:
-      // Turnstile, Supabase images, maps and analytics each need an allowance
-      // and it should be trialled in Report-Only mode on a preview first.
+      // adds HSTS. The full Content-Security-Policy runs in Report-Only mode
+      // for now (see CSP_REPORT_ONLY above).
       {
         source: "/:path*",
         headers: [
@@ -97,6 +120,10 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           // The site uses none of these device features.
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+          // Production only: the dev server needs eval and websockets for hot reload.
+          ...(process.env.NODE_ENV === "production"
+            ? [{ key: "Content-Security-Policy-Report-Only", value: CSP_REPORT_ONLY }]
+            : []),
         ],
       },
       {
