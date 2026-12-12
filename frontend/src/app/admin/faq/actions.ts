@@ -24,6 +24,10 @@ export async function updateFaqContentAction(data: FaqContent) {
         revalidatePath("/");
         revalidatePath("/bhutan-travel-guide");
         revalidatePath("/llms.txt");
+        // Every tour page renders the FAQ too. They're pre-built, so without
+        // this an edit (e.g. a new SDF date) stayed stale there until the next
+        // deploy while the homepage and chat already showed the new answer.
+        revalidatePath("/tours/[slug]", "page");
 
         return { success: true, message: "FAQ content updated successfully" };
     } catch {
