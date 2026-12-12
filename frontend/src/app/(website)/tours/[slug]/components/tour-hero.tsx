@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { Clock, Tag, BedDouble } from "lucide-react";
 import { TierBadge } from "@/components/common/tier-badge";
 import { TIER_META, type TourPricing } from "@/lib/pricing/tour-tier";
+import { QUOTE_FALLBACK, formatTourPrice, hasApprovedPrice, tourLengthLabel } from "@/lib/pricing/tour-display";
 
 interface TourHeroProps {
     title: string;
@@ -25,15 +26,11 @@ export function TourHero({
     price,
     pricing
 }: TourHeroProps) {
-    const formatPrice = (price?: number) => {
-        if (price === undefined) return null;
-        return new Intl.NumberFormat('en-US', {
-            style: 'currency',
-            currency: 'USD',
-            minimumFractionDigits: 0,
-            maximumFractionDigits: 0,
-        }).format(price);
-    };
+    // Same details and wording as the tour card (T09.5): "7 days · 6 nights",
+    // the price with its currency and basis, or the itemised-quote fallback when
+    // there is no approved price (0 used to show as "$0").
+    const lengthLabel = tourLengthLabel(pricing, duration);
+    const hasPrice = hasApprovedPrice(price);
 
     return (
         <div className="relative flex min-h-[90vh] w-full flex-col items-center justify-center overflow-hidden bg-white px-6 pb-28 pt-36 md:pt-44">
@@ -92,32 +89,40 @@ export function TourHero({
                         vertical rules: dividers drawn as siblings dangle in the wrong
                         place the moment the row wraps. */}
                     <div className="flex w-full flex-wrap gap-px rounded-sm border border-white/10 bg-white/10 backdrop-blur-2xl">
-                        {duration && (
+                        {lengthLabel && (
                             <div className="group flex min-w-[260px] flex-1 items-center gap-5 bg-black/40 p-6 text-left md:p-8">
                                 <div className="w-14 h-14 shrink-0 rounded-full border border-white/10 bg-white/5 flex items-center justify-center transition-all duration-500 group-hover:border-amber-500/60">
                                     <Clock className="w-6 h-6 text-amber-500" />
                                 </div>
                                 <div className="text-left">
                                     <span className="block font-mono text-xs text-gray-400 uppercase tracking-widest mb-1">Duration</span>
-                                    <span className="font-light tracking-widest text-lg md:text-xl uppercase text-white">{duration}</span>
+                                    <span className="font-light tracking-widest text-lg md:text-xl uppercase text-white">{lengthLabel}</span>
                                 </div>
                             </div>
                         )}
 
-                        {price !== undefined && (
+                        {/* Always shown: a tour with no approved price gets the quote route. */}
                                 <div className="group flex min-w-[260px] flex-1 items-center gap-5 bg-black/40 p-6 text-left md:p-8">
                                     <div className="w-14 h-14 shrink-0 rounded-full border border-white/10 bg-white/5 flex items-center justify-center transition-all duration-500 group-hover:border-amber-500/60">
                                         <Tag className="w-6 h-6 text-amber-500" />
                                     </div>
                                     <div className="text-left">
-                                        <span className="block font-mono text-xs text-gray-400 uppercase tracking-widest mb-1">Pricing From</span>
-                                        <span className="font-light tracking-widest text-lg md:text-xl uppercase text-white">{formatPrice(price)}</span>
-                                        <span className="block font-mono text-[12px] text-gray-300 tracking-normal mt-1 normal-case">
-                                            per person · SDF included · group rates available
-                                        </span>
+                                        {hasPrice ? (
+                                            <>
+                                                <span className="block font-mono text-xs text-gray-400 uppercase tracking-widest mb-1">Pricing From</span>
+                                                <span className="font-light tracking-widest text-lg md:text-xl uppercase text-white">{formatTourPrice(price)}</span>
+                                                <span className="block font-mono text-[12px] text-gray-300 tracking-normal mt-1 normal-case">
+                                                    USD per person · SDF included · group rates available
+                                                </span>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <span className="block font-mono text-xs text-gray-400 uppercase tracking-widest mb-1">Pricing</span>
+                                                <span className="font-light tracking-wide text-lg md:text-xl text-white">{QUOTE_FALLBACK}</span>
+                                            </>
+                                        )}
                                     </div>
                                 </div>
-                        )}
 
                         {/* The accommodation standard is what separates this price from
                             a shorter trip's — say so here rather than leaving it to be
@@ -128,7 +133,7 @@ export function TourHero({
                                         <BedDouble className="w-6 h-6 text-amber-500" />
                                     </div>
                                     <div className="text-left">
-                                        <span className="block font-mono text-xs text-gray-400 uppercase tracking-widest mb-1">Comfort Tier</span>
+                                        <span className="block font-mono text-xs text-gray-400 uppercase tracking-widest mb-1">Accommodation</span>
                                         <TierBadge tier={pricing.tier} signatureStay={pricing.signatureStay} variant="dark" />
                                         <span className="block font-mono text-[12px] text-gray-300 tracking-normal mt-1 normal-case">{TIER_META[pricing.tier].summary}</span>
                                     </div>
