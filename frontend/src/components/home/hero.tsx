@@ -58,18 +58,24 @@ export function Hero({ licenseNumber, foundingYear, reviewCount }: HeroProps) {
             className="w-full h-full object-cover"
           >
             {/* T04.2: phones were downloading the whole 6.2 MB 16:9 video to show
-                only its middle third (object-cover on a tall screen). Portrait
-                screens now get a centre-cropped 406x720 encode of exactly that
-                band, 1.9 MB, visually identical (SSIM 0.98). Screens 9:16 or wider
-                keep the original. The browser picks once, at load; one that
-                ignores `media` takes the first source, i.e. today's file. */}
+                only a middle slice of it (object-cover on a tall screen). Screens
+                narrower than 3:4 now get a centre-cropped 540x720 (3:4) encode,
+                2.5 MB, SSIM 0.98. The hero is h-screen, so on any such screen the
+                visible area falls inside that crop and the framing is identical
+                to the original. The cut-off is 3:4, not 9:16, because a phone's
+                browser toolbars make its viewport shorter than the screen
+                (390x664 on a typical iPhone is 0.59, wider than 9:16). Tablets
+                in landscape, laptops and desktops keep the original. The browser
+                picks once, at load; one that ignores `media` takes the first
+                source, i.e. the original. New file name because /videos is
+                cached for a year as immutable. */}
             <source
               src="/videos/landing_video.mp4"
               type="video/mp4"
-              media="(min-aspect-ratio: 9/16)"
+              media="(min-aspect-ratio: 3/4)"
             />
             <source
-              src="/videos/landing_video_portrait.mp4"
+              src="/videos/landing_video_3x4.mp4"
               type="video/mp4"
             />
           </video>
