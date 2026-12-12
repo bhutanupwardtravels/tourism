@@ -92,6 +92,8 @@ export default async function TourPage({ params }: PageProps) {
         title="Good to know"
         bgText="FAQ"
         items={tourFaqs}
+        // These repeat site FAQ items; the travel guide carries their markup.
+        structuredData={false}
         className="border-t border-black/5"
       />
 

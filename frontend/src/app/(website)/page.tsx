@@ -71,6 +71,8 @@ export default async function Home() {
         title="Bhutan Travel FAQ"
         bgText="FAQ"
         items={faqContent.items.filter((item) => item.homepage)}
+        // These repeat site FAQ items; the travel guide carries their markup.
+        structuredData={false}
         className="border-t border-black/5"
       />
       <CallToAction />

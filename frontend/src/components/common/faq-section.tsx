@@ -18,9 +18,16 @@ interface FaqSectionProps {
     bgText: string;
     items: FaqSectionItem[];
     className?: string;
+    /**
+     * Emit FAQPage structured data. Only the page that owns these questions
+     * should (the travel guide for the site FAQ, each guide for its own
+     * questions); pages that repeat site FAQ items pass false so search
+     * engines don't see the same FAQ on every page.
+     */
+    structuredData?: boolean;
 }
 
-export function FaqSection({ label, title, bgText, items, className }: FaqSectionProps) {
+export function FaqSection({ label, title, bgText, items, className, structuredData = true }: FaqSectionProps) {
     const [openIndex, setOpenIndex] = useState<number | null>(null);
 
     if (items.length === 0) return null;
@@ -31,7 +38,7 @@ export function FaqSection({ label, title, bgText, items, className }: FaqSectio
 
     return (
         <section className={cn("py-24 md:py-40 bg-white relative overflow-hidden", className)}>
-            <JsonLd data={faqPageJsonLd(items)} />
+            {structuredData && <JsonLd data={faqPageJsonLd(items)} />}
 
             {/* Decorative Background Text - Seamless Loop */}
             <div aria-hidden className="absolute top-0 left-0 w-full overflow-hidden opacity-[0.03] select-none pointer-events-none">
