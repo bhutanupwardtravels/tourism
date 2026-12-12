@@ -98,7 +98,7 @@ export function TourHero({
                                 <div className="w-14 h-14 shrink-0 rounded-full border border-white/10 bg-white/5 flex items-center justify-center transition-all duration-500 group-hover:border-amber-500/60">
                                     <Clock className="w-6 h-6 text-amber-500" />
                                 </div>
-                                <div className="text-left">
+                                <div className="min-w-0 text-left">
                                     <span className="block font-mono text-xs text-gray-400 uppercase tracking-widest mb-1">Duration</span>
                                     <span className="font-light tracking-widest text-lg md:text-xl uppercase text-white">{lengthLabel}</span>
                                 </div>
@@ -110,7 +110,7 @@ export function TourHero({
                                     <div className="w-14 h-14 shrink-0 rounded-full border border-white/10 bg-white/5 flex items-center justify-center transition-all duration-500 group-hover:border-amber-500/60">
                                         <Tag className="w-6 h-6 text-amber-500" />
                                     </div>
-                                    <div className="text-left">
+                                    <div className="min-w-0 text-left">
                                         {hasPrice ? (
                                             <>
                                                 <span className="block font-mono text-xs text-gray-400 uppercase tracking-widest mb-1">Pricing From</span>
@@ -137,7 +137,7 @@ export function TourHero({
                                     <div className="w-14 h-14 shrink-0 rounded-full border border-white/10 bg-white/5 flex items-center justify-center transition-all duration-500 group-hover:border-amber-500/60">
                                         <BedDouble className="w-6 h-6 text-amber-500" />
                                     </div>
-                                    <div className="text-left">
+                                    <div className="min-w-0 text-left">
                                         <span className="block font-mono text-xs text-gray-400 uppercase tracking-widest mb-1">Accommodation</span>
                                         <TierBadge tier={pricing.tier} signatureStay={pricing.signatureStay} variant="dark" />
                                         <span className="block font-mono text-[12px] text-gray-300 tracking-normal mt-1 normal-case">{TIER_META[pricing.tier].summary}</span>
