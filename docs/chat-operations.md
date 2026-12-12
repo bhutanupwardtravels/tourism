@@ -59,18 +59,40 @@ deployments share the live database unless a separate one is set up.
 ## 5. Sensitive information
 
 - Messages go to Google to generate the reply. The site does **not** save chat
-  conversations, and staff can't see them.
+  conversations unless the visitor sends one to staff (section 6).
 - Each message is limited to 2,000 characters, and only the last 20 messages are
   sent with each request. Each visitor's IP address is limited to 20 messages
   every 10 minutes.
-- Visitors shouldn't type passport numbers, payment details or health
-  information. **[BUT to confirm]** Wording for a short notice under the chat box
-  saying so.
+- A notice under the chat box asks visitors not to share passport numbers,
+  payment or health details, and the chat is told never to ask for them.
+  **[BUT to confirm]** The notice wording.
 
 ## 6. Handing off to staff
 
-There is no live handoff today: the chat can't pass a conversation to a person.
-It can only suggest the Plan My Trip form or contacting the operator.
-**[BUT to confirm]** The approved greeting, the handoff label and where it leads
-(for example WhatsApp or the enquiry form). Once supplied, this is a small
-change to the chat widget (T06.4).
+- The panel shows **"Send this chat to our team"** from the moment it opens
+  ("Talk to our team" before any message). The chat also offers the button
+  itself when a visitor asks for a person, a quote or anything about their own
+  trip.
+- It opens a short form: name, email, phone and a note. The note starts with
+  the questions the visitor asked, and they can edit it. Sending goes through the
+  same route as the Enquire page: bot check, rate limit, an enquiry reference,
+  the visitor's confirmation email and the staff notification.
+- Staff see it in **Admin → Tour Requests** as a "Chat Enquiry", with the full
+  conversation. The staff email includes the conversation too. The assistant's
+  replies are labelled as automated.
+- A sent conversation is stored with the enquiry, so it follows the enquiry
+  retention period (T07.3). **[BUT to confirm]** That retention period.
+- The conversation is stored in the `chat_transcript` column, added by migration
+  `20261212000000_tour_request_chat_transcript.sql`. Until that migration runs,
+  the conversation is added to the enquiry's message instead.
+- **[BUT to confirm]** The greeting, the "Automated assistant" label, the notice
+  and the button wording. All are placeholders in
+  `frontend/src/components/chat/chat-widget.tsx`.
+
+## 7. Acceptance check
+
+From `frontend/`, with the site running, `npm run test:chat` asks the six
+acceptance questions from BUT's corrections letter and writes a dated report
+(`docs/chat-acceptance-<date>.md`) with each actual reply next to the expected
+behaviour. Set `CHAT_BASE_URL` to check a preview deployment. Replies come from
+Admin → FAQ, so run it again after FAQ changes.

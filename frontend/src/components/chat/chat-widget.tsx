@@ -2,27 +2,54 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { Send, XIcon } from "lucide-react";
+import { Send, UserRound, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import type { ContactContent } from "@/lib/data/contact";
+import type { ChatTranscriptEntry } from "@/app/admin/tour-requests/types";
+import { CHAT_MAX_HISTORY, CHAT_MAX_MESSAGE_LENGTH } from "@/app/api/chat/schema";
+import { stripHandoffMarker } from "@/lib/chat-transcript";
 import { ChatBubbleButton } from "./chat-bubble-button";
 import { ChatMessage as ChatMessageBubble, TypingIndicator } from "./chat-message";
+import { ChatHandoffForm } from "./chat-handoff-form";
 
 export interface ChatMessage {
     role: "user" | "model";
     content: string;
     isError?: boolean;
+    /** The assistant suggested sending the chat to staff (it ended with the handoff marker). */
+    handoff?: boolean;
 }
 
 const RATE_LIMIT_MESSAGE = "You're sending messages too fast — please wait a moment and try again.";
 const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again in a moment.";
 
-export function ChatWidget() {
+// PLACEHOLDER wording — pending BUT approval (T06.4).
+const GREETING =
+    "Kuzu Zangpo La! I'm an automated assistant, not a person. I answer from our FAQ and trip information. For anything about your own trip or a quote, send this chat to our team and a person will reply.";
+
+/**
+ * What the chat API and the enquiry accept: no error bubbles, the last
+ * CHAT_MAX_HISTORY messages, each within the length cap. Sending more made the
+ * API reject the whole request once a chat grew long or a reply ran long.
+ */
+function toTranscript(messages: ChatMessage[]): ChatTranscriptEntry[] {
+    return messages
+        .filter((m) => !m.isError && m.content.trim())
+        .slice(-CHAT_MAX_HISTORY)
+        .map((m) => ({ role: m.role, content: m.content.slice(0, CHAT_MAX_MESSAGE_LENGTH) }));
+}
+
+export function ChatWidget({ contact = null }: { contact?: ContactContent | null }) {
     const [open, setOpen] = useState(false);
+    const [view, setView] = useState<"chat" | "handoff">("chat");
     const [messages, setMessages] = useState<ChatMessage[]>([]);
     const [input, setInput] = useState("");
     const [loading, setLoading] = useState(false);
     const [streaming, setStreaming] = useState(false);
+    // undefined: not sent yet. null: sent, but no reference came back.
+    const [sentReference, setSentReference] = useState<string | null | undefined>(undefined);
 
     const listRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLInputElement>(null);
@@ -31,20 +58,27 @@ export function ChatWidget() {
         if (listRef.current) {
             listRef.current.scrollTop = listRef.current.scrollHeight;
         }
-    }, [messages, loading]);
+    }, [messages, loading, view]);
 
     useEffect(() => {
-        if (open) {
+        if (open && view === "chat") {
             inputRef.current?.focus();
         }
-    }, [open]);
+    }, [open, view]);
+
+    const hasConversation = messages.some((m) => m.role === "user");
+    const handoffLabel = sentReference !== undefined
+        ? "Sent to our team"
+        : hasConversation
+          ? "Send this chat to our team"
+          : "Talk to our team";
 
     async function sendMessage() {
         const trimmed = input.trim();
         if (!trimmed || loading) return;
 
         const userMsg: ChatMessage = { role: "user", content: trimmed };
-        const historyForRequest = messages.filter((m) => !m.isError);
+        const historyForRequest = toTranscript(messages);
 
         setMessages((prev) => [...prev, userMsg]);
         setInput("");
@@ -68,26 +102,23 @@ export function ChatWidget() {
             const reader = res.body.getReader();
             const decoder = new TextDecoder();
             let started = false;
+            let raw = "";
 
             while (true) {
                 const { value, done } = await reader.read();
                 if (done) break;
                 const chunk = decoder.decode(value, { stream: true });
                 if (!chunk) continue;
+                raw += chunk;
+                const { text, handoff } = stripHandoffMarker(raw);
+                const reply: ChatMessage = { role: "model", content: text, handoff };
 
                 if (!started) {
                     started = true;
                     setStreaming(true);
-                    setMessages((prev) => [...prev, { role: "model", content: chunk }]);
+                    setMessages((prev) => [...prev, reply]);
                 } else {
-                    setMessages((prev) => {
-                        const next = [...prev];
-                        next[next.length - 1] = {
-                            ...next[next.length - 1],
-                            content: next[next.length - 1].content + chunk,
-                        };
-                        return next;
-                    });
+                    setMessages((prev) => [...prev.slice(0, -1), reply]);
                 }
             }
 
@@ -110,6 +141,8 @@ export function ChatWidget() {
         }
     }
 
+    const openHandoff = () => setView("handoff");
+
     return (
         <>
             <ChatBubbleButton open={open} onClick={() => setOpen((o) => !o)} />
@@ -118,72 +151,128 @@ export function ChatWidget() {
                     <motion.div
                         id="chat-panel"
                         role="dialog"
-                        aria-label="Chat with support"
+                        aria-label="Automated chat assistant"
                         initial={{ opacity: 0, y: 10, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.95 }}
                         transition={{ duration: 0.2, ease: "easeOut" }}
-                        className="fixed bottom-[calc(6rem+var(--mobile-action-bar-h,0px))] right-6 z-50 flex h-[32rem] max-h-[70vh] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl shadow-black/20"
+                        className="fixed bottom-[calc(6rem+var(--mobile-action-bar-h,0px))] right-6 z-50 flex h-[34rem] max-h-[75vh] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl shadow-black/20"
                     >
-                        <div className="flex items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50 px-4 py-3">
-                            <div className="flex items-center gap-2">
-                                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-neutral-200">
-                                    <Image
-                                        src="/images/logo.png"
-                                        alt="Bhutan Upward Travels logo"
-                                        width={20}
-                                        height={20}
-                                        className="size-5 object-contain"
-                                    />
-                                </span>
-                                <span className="text-sm font-medium text-neutral-900">Bhutan Upward Travels</span>
+                        <div className="border-b border-neutral-200 bg-neutral-50 px-4 py-3">
+                            <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2">
+                                    <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-neutral-200">
+                                        <Image
+                                            src="/images/logo.png"
+                                            alt="Bhutan Upward Travels logo"
+                                            width={20}
+                                            height={20}
+                                            className="size-5 object-contain"
+                                        />
+                                    </span>
+                                    <div className="leading-tight">
+                                        <span className="block text-sm font-medium text-neutral-900">
+                                            Bhutan Upward Travels
+                                        </span>
+                                        <span className="block text-xs text-neutral-600">Automated assistant</span>
+                                    </div>
+                                </div>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    aria-label="Close chat"
+                                    onClick={() => setOpen(false)}
+                                >
+                                    <XIcon className="size-4" />
+                                </Button>
                             </div>
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="icon-sm"
-                                aria-label="Close chat"
-                                onClick={() => setOpen(false)}
-                            >
-                                <XIcon className="size-4" />
-                            </Button>
-                        </div>
-
-                        <div ref={listRef} aria-live="polite" className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
-                            {messages.length === 0 && (
-                                <p className="mr-auto max-w-[85%] rounded-2xl rounded-bl-sm bg-neutral-100 px-3 py-2 text-sm text-neutral-800">
-                                    Kuzu Zangpo La! Ask me anything about touring Bhutan — visas, the SDF, best time
-                                    to visit, or planning your trip.
-                                </p>
+                            {view === "chat" && (
+                                <button
+                                    type="button"
+                                    onClick={openHandoff}
+                                    className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl border border-amber-600/40 bg-white px-3 py-1.5 text-xs font-medium text-amber-800 hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600/50"
+                                >
+                                    <UserRound className="size-3.5" />
+                                    {handoffLabel}
+                                </button>
                             )}
-                            {messages.map((m, i) => (
-                                <ChatMessageBubble key={i} {...m} />
-                            ))}
-                            {loading && !streaming && <TypingIndicator />}
                         </div>
 
-                        <div className="flex items-center gap-2 border-t border-neutral-200 p-3">
-                            <input
-                                ref={inputRef}
-                                type="text"
-                                value={input}
-                                onChange={(e) => setInput(e.target.value)}
-                                onKeyDown={handleKeyDown}
-                                disabled={loading}
-                                placeholder="Type your message..."
-                                className="flex-1 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-amber-600/50 disabled:opacity-50"
+                        {view === "handoff" ? (
+                            <ChatHandoffForm
+                                transcript={toTranscript(messages)}
+                                contact={contact}
+                                reference={sentReference}
+                                onSent={setSentReference}
+                                onBack={() => setView("chat")}
                             />
-                            <Button
-                                type="button"
-                                size="icon"
-                                onClick={sendMessage}
-                                disabled={!input.trim() || loading}
-                                aria-label="Send message"
-                                className="rounded-xl bg-amber-600 hover:bg-amber-500"
-                            >
-                                <Send className="size-4" />
-                            </Button>
-                        </div>
+                        ) : (
+                            <>
+                                <div
+                                    ref={listRef}
+                                    aria-live="polite"
+                                    className="flex-1 space-y-3 overflow-y-auto px-4 py-3"
+                                >
+                                    {messages.length === 0 && (
+                                        <p className="mr-auto max-w-[85%] rounded-2xl rounded-bl-sm bg-neutral-100 px-3 py-2 text-sm text-neutral-800">
+                                            {GREETING}
+                                        </p>
+                                    )}
+                                    {messages.map((m, i) => (
+                                        <div key={i} className="space-y-1.5">
+                                            <ChatMessageBubble {...m} />
+                                            {m.handoff && !(loading && i === messages.length - 1) && (
+                                                <button
+                                                    type="button"
+                                                    onClick={openHandoff}
+                                                    className="mr-auto flex items-center gap-1.5 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600/50"
+                                                >
+                                                    <UserRound className="size-3.5" />
+                                                    {handoffLabel}
+                                                </button>
+                                            )}
+                                        </div>
+                                    ))}
+                                    {loading && !streaming && <TypingIndicator />}
+                                </div>
+
+                                <div className="border-t border-neutral-200 px-3 pb-2 pt-3">
+                                    <div className="flex items-center gap-2">
+                                        <input
+                                            ref={inputRef}
+                                            type="text"
+                                            value={input}
+                                            onChange={(e) => setInput(e.target.value)}
+                                            onKeyDown={handleKeyDown}
+                                            disabled={loading}
+                                            maxLength={CHAT_MAX_MESSAGE_LENGTH}
+                                            aria-label="Your message"
+                                            placeholder="Type your message..."
+                                            className="flex-1 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-amber-600/50 disabled:opacity-50"
+                                        />
+                                        <Button
+                                            type="button"
+                                            size="icon"
+                                            onClick={sendMessage}
+                                            disabled={!input.trim() || loading}
+                                            aria-label="Send message"
+                                            className="rounded-xl bg-amber-600 hover:bg-amber-500"
+                                        >
+                                            <Send className="size-4" />
+                                        </Button>
+                                    </div>
+                                    <p className="mt-2 text-[11px] leading-snug text-neutral-500">
+                                        Please don&apos;t share passport numbers, payment or health details.
+                                        Answers are automated and based on{" "}
+                                        <Link href="/bhutan-travel-guide#faq" className="underline hover:text-neutral-800">
+                                            our FAQ
+                                        </Link>
+                                        .
+                                    </p>
+                                </div>
+                            </>
+                        )}
                     </motion.div>
                 )}
             </AnimatePresence>

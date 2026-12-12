@@ -37,7 +37,7 @@ export function FaqSection({ label, title, bgText, items, className, structuredD
     const leadWords = words.join(" ");
 
     return (
-        <section className={cn("py-24 md:py-40 bg-white relative overflow-hidden", className)}>
+        <section id="faq" className={cn("py-24 md:py-40 bg-white relative overflow-hidden scroll-mt-24", className)}>
             {structuredData && <JsonLd data={faqPageJsonLd(items)} />}
 
             {/* Decorative Background Text - Seamless Loop */}

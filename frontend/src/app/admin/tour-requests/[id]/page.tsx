@@ -15,6 +15,7 @@ import { QuoteSummary } from "./components/QuoteSummary";
 import { ContactDetails } from "./components/ContactDetails";
 import { PlanDetails } from "./components/PlanDetails";
 import { RequestMessage } from "./components/RequestMessage";
+import { ChatTranscriptView } from "./components/ChatTranscriptView";
 import { CustomItineraryView } from "./components/CustomItineraryView";
 import { PackageInquiryView } from "./components/PackageInquiryView";
 import { EmailDeliveryPanel } from "../components/email-delivery";
@@ -112,6 +113,8 @@ export default function TourRequestDetailPage({ params }: PageProps) {
                 <div className="lg:col-span-3 space-y-8">
                     {request.customItinerary && request.customItinerary.length > 0 ? (
                         <CustomItineraryView request={request} />
+                    ) : request.chatTranscript && request.chatTranscript.length > 0 ? (
+                        <ChatTranscriptView transcript={request.chatTranscript} />
                     ) : (
                         <PackageInquiryView tour={tour} />
                     )}

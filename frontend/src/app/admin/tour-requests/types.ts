@@ -69,6 +69,14 @@ export interface TourRequest {
     updatedAt: string;
     readAt?: string | null; // null/undefined => unread (notification bell)
     customItinerary?: DayItinerary[];
+    // The website chat conversation, when the visitor sent it with their
+    // enquiry ("Send this chat to our team"). Null for every other form.
+    chatTranscript?: ChatTranscriptEntry[] | null;
+}
+
+export interface ChatTranscriptEntry {
+    role: "user" | "model";
+    content: string;
 }
 
 export interface DayItinerary {
