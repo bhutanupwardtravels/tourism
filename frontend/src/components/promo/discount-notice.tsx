@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { validateCoupon } from "@/app/(portal)/plan-my-trip/actions";
 import { useTravellerLoyalty } from "@/hooks/use-traveller-loyalty";
@@ -54,6 +54,7 @@ export function DiscountNotice({
     const [couponPercent, setCouponPercent] = useState(0);
     const [couponError, setCouponError] = useState("");
     const [isChecking, setIsChecking] = useState(false);
+    const couponFieldId = useId();
 
     const applyCoupon = async () => {
         const code = couponInput.trim().toUpperCase();
@@ -123,7 +124,7 @@ export function DiscountNotice({
 
             {allowCoupon && (
                 <div className="space-y-3">
-                    <label className="text-[10px] font-bold uppercase tracking-[0.5em] text-gray-500 block">
+                    <label htmlFor={couponFieldId} className="text-[10px] font-bold uppercase tracking-[0.5em] text-gray-500 block">
                         Discount code <span className="normal-case tracking-normal font-light text-gray-500">(optional)</span>
                     </label>
 
@@ -133,7 +134,7 @@ export function DiscountNotice({
                             <button
                                 type="button"
                                 onClick={clearCoupon}
-                                className="text-[10px] uppercase tracking-widest text-gray-400 hover:text-black transition-colors"
+                                className="text-[10px] uppercase tracking-widest text-gray-500 hover:text-black transition-colors"
                             >
                                 Remove
                             </button>
@@ -142,14 +143,17 @@ export function DiscountNotice({
                         <>
                             <div className="flex items-center gap-3 border-b border-black/10 focus-within:border-amber-600 transition-all">
                                 <input
+                                    id={couponFieldId}
                                     type="text"
                                     value={couponInput}
+                                    aria-invalid={couponError ? true : undefined}
+                                    aria-describedby={couponError ? `${couponFieldId}-error` : undefined}
                                     onChange={(e) => {
                                         setCouponInput(e.target.value.toUpperCase());
                                         setCouponError("");
                                     }}
                                     placeholder="BHU-XXXXXX"
-                                    className="w-full bg-transparent py-3 font-mono text-base tracking-widest text-black placeholder:text-gray-500 focus:outline-none"
+                                    className="w-full bg-transparent py-3 font-mono text-base tracking-widest text-black placeholder:text-gray-500 outline-none"
                                 />
                                 <button
                                     type="button"
@@ -160,7 +164,11 @@ export function DiscountNotice({
                                     {isChecking ? <Loader2 className="w-3 h-3 animate-spin" /> : "Apply"}
                                 </button>
                             </div>
-                            {couponError && <p className="text-xs text-rose-600">{couponError}</p>}
+                            {couponError && (
+                                <p id={`${couponFieldId}-error`} role="alert" className="text-xs text-rose-600">
+                                    {couponError}
+                                </p>
+                            )}
                         </>
                     )}
                 </div>

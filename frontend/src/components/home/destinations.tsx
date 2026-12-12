@@ -11,6 +11,7 @@ import {
     CarouselNext,
     CarouselPrevious,
 } from "@/components/ui/carousel";
+import { CarouselAutoplayButton, useCarouselAutoplay } from "@/components/ui/carousel-autoplay";
 import Link from "next/link";
 import * as React from "react";
 import { Reveal } from "@/components/ui/reveal";
@@ -22,15 +23,7 @@ interface DestinationsProps {
 export function Destinations({ destinations }: DestinationsProps) {
     const [api, setApi] = React.useState<CarouselApi>();
 
-    React.useEffect(() => {
-        if (!api) return;
-
-        const interval = setInterval(() => {
-            api.scrollPrev();
-        }, 5000);
-
-        return () => clearInterval(interval);
-    }, [api]);
+    const autoplay = useCarouselAutoplay(api, { delay: 5000, direction: "prev" });
 
     // Guard against empty destinations
     if (!destinations || destinations.length === 0) {
@@ -88,6 +81,7 @@ export function Destinations({ destinations }: DestinationsProps) {
                         loop: true,
                     }}
                     setApi={setApi}
+                    {...autoplay.handlers}
                     className="w-full"
                 >
                     <CarouselContent className="-ml-8">
@@ -105,6 +99,7 @@ export function Destinations({ destinations }: DestinationsProps) {
 
                     {/* Navigation Buttons below the carousel */}
                     <div className="flex justify-end gap-4 mt-16">
+                        <CarouselAutoplayButton autoplay={autoplay} className="static translate-y-0 h-14 w-14 bg-transparent hover:bg-black/5 text-black rounded-none border border-black/10 hover:border-black/30 transition-all" />
                         <CarouselPrevious className="static translate-y-0 h-14 w-14 bg-transparent hover:bg-black/5 text-black rounded-none border border-black/10 hover:border-black/30 transition-all" />
                         <CarouselNext className="static translate-y-0 h-14 w-14 bg-transparent hover:bg-black/5 text-black rounded-none border border-black/10 hover:border-black/30 transition-all" />
                     </div>
