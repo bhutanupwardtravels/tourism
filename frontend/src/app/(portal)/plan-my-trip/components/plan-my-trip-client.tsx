@@ -7,7 +7,7 @@ import Link from "next/link";
 import { ArrowRight, Sparkles, Heart, MessageCircle, Clock, User } from "lucide-react";
 import { PackageSelection } from "./package-selection";
 import { CustomItineraryBuilder } from "./custom-itinerary-builder";
-import { TourRequestForm } from "./tour-request-form";
+import { TourRequestForm, type RequestDraft } from "./tour-request-form";
 import { PlanMyTripHero, type PlanningStep } from "./plan-my-trip-hero";
 import { readDraft } from "../draft";
 import { usePortalChrome } from "../../portal-chrome";
@@ -118,16 +118,33 @@ export default function PlanMyTripClient({
 }: PlanMyTripPageProps) {
     const searchParams = useSearchParams();
 
-    // A ?package= link should land straight on that package. Both the query and
-    // the package list are available on the first render, so this is seeded up
+    // A ?package= link (every tour page's quote button) already says which
+    // package the traveller wants, so it opens the enquiry form with that tour
+    // selected; the form lets them change it. Sending them to the picker first
+    // made them choose the same tour twice (T01). Both the query and the
+    // package list are available on the first render, so this is seeded up
     // front rather than corrected afterwards in an effect.
     const packagedTour =
         packages.find(p => p.slug === searchParams.get("package")) ?? null;
 
     const [step, setStep] = useState<PlanningStep>(
-        packagedTour ? "package_list" : "mode_selection"
+        packagedTour ? "inquiry_form" : "mode_selection"
     );
     const [selectedTour, setSelectedTour] = useState<Tour | null>(packagedTour);
+
+    // What the traveller has typed into the enquiry form. Browsing back to the
+    // full list unmounts the form, so a copy lives here and the form starts
+    // from it when it comes back (it only reads this on mount).
+    const [requestDraft, setRequestDraft] = useState<RequestDraft | undefined>(undefined);
+
+    // Keep ?package= in step with the chosen tour, so a refresh or a shared
+    // link reopens the form on the tour they actually picked.
+    const chooseTour = (tour: Tour) => {
+        setSelectedTour(tour);
+        const url = new URL(window.location.href);
+        url.searchParams.set("package", tour.slug);
+        window.history.replaceState(window.history.state, "", url);
+    };
 
     // A saved itinerary is worthless if a refresh drops the traveller back on
     // the mode picker with no sign of it, so resume into the builder directly.
@@ -145,7 +162,7 @@ export default function PlanMyTripClient({
     usePortalChrome(step === "custom_builder" ? "workspace" : "site");
 
     const handleTourSelect = (tour: Tour) => {
-        setSelectedTour(tour);
+        chooseTour(tour);
         setStep("inquiry_form");
     };
 
@@ -307,6 +324,10 @@ export default function PlanMyTripClient({
                             <motion.div key="inquiry-form" {...PANEL_MOTION} className={PANEL_SHELL}>
                                 <TourRequestForm
                                     selectedTour={selectedTour}
+                                    packages={packages}
+                                    onTourChange={chooseTour}
+                                    draft={requestDraft}
+                                    onDraftChange={setRequestDraft}
                                     onBack={() => setStep("package_list")}
                                 />
                             </motion.div>

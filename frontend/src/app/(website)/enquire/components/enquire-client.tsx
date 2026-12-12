@@ -44,6 +44,12 @@ export default function EnquireClient() {
     const [phoneError, setPhoneError] = useState("");
     const [company, setCompany] = useState(""); // honeypot — hidden from real users
     const [turnstileToken, setTurnstileToken] = useState("");
+    // Bumped after a failed send: the old token is spent, so get a fresh one.
+    const [turnstileReset, setTurnstileReset] = useState(0);
+    const refreshTurnstile = () => {
+        setTurnstileToken("");
+        setTurnstileReset((n) => n + 1);
+    };
 
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [isSubmitted, setIsSubmitted] = useState(false);
@@ -90,8 +96,10 @@ export default function EnquireClient() {
                 setIsSubmitted(true);
             } else {
                 toast.error(result.error || "Failed to submit enquiry. Please try again.");
+                refreshTurnstile();
             }
         } catch {
+            refreshTurnstile();
             toast.error("We couldn't confirm your enquiry was sent. Please send again — it won't be duplicated.");
         }
         setIsSubmitting(false);
@@ -393,6 +401,7 @@ Tell us roughly when you want to travel and who&apos;s coming. We&apos;ll come b
                                 <Turnstile
                                     onVerify={setTurnstileToken}
                                     onExpire={() => setTurnstileToken("")}
+                                    resetSignal={turnstileReset}
                                 />
                             </div>
 
