@@ -85,9 +85,27 @@ deployments share the live database unless a separate one is set up.
 - The conversation is stored in the `chat_transcript` column, added by migration
   `20261212000000_tour_request_chat_transcript.sql`. Until that migration runs,
   the conversation is added to the enquiry's message instead.
-- **[BUT to confirm]** The greeting, the "Automated assistant" label, the notice
-  and the button wording. All are placeholders in
+- **[BUT to confirm]** The "Automated assistant" label, the notice and the
+  button wording. They are placeholders in
   `frontend/src/components/chat/chat-widget.tsx`.
+
+### Greeting and an extra handoff link (Admin → Contact)
+
+Set in **Admin → Contact → Website Chat** (added 12 Dec, T06.4):
+
+| Field | What it does | While empty |
+|---|---|---|
+| Greeting | The first message visitors see when they open the chat (up to 300 characters; line breaks kept) | The built-in welcome line, which says the chat is automated and offers "send this chat to our team" |
+| Handoff label | Text of an extra link shown above the message box, e.g. WhatsApp (up to 40 characters) | No extra link; "Send this chat to our team" is always there |
+| Handoff link | Where that link goes: a WhatsApp or other `https://` address (opens in a new tab), `mailto:`, `tel:`, or a page on the site such as `/enquire` | No extra link |
+
+Label and link must be filled in together; anything other than those link
+kinds is refused when saving. Saving updates the live site straight away.
+A custom greeting should still say the chat is automated (C08).
+
+**[BUT to supply]** The approved greeting, and the extra link if wanted. To test
+a change first, use staging (T08.1) rather than the live admin.
+
 
 ## 7. Acceptance check
 

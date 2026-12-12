@@ -4,12 +4,13 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { Send, UserRound, XIcon } from "lucide-react";
+import { ArrowUpRight, Send, UserRound, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ContactContent } from "@/lib/data/contact";
 import type { ChatTranscriptEntry } from "@/app/admin/tour-requests/types";
 import { CHAT_MAX_HISTORY, CHAT_MAX_MESSAGE_LENGTH } from "@/app/api/chat/schema";
 import { stripHandoffMarker } from "@/lib/chat-transcript";
+import { isExternalHref, safeHandoffHref } from "@/lib/content/chat-settings";
 import { ChatBubbleButton } from "./chat-bubble-button";
 import { ChatMessage as ChatMessageBubble, TypingIndicator } from "./chat-message";
 import { ChatHandoffForm } from "./chat-handoff-form";
@@ -25,8 +26,9 @@ export interface ChatMessage {
 const RATE_LIMIT_MESSAGE = "You're sending messages too fast — please wait a moment and try again.";
 const GENERIC_ERROR_MESSAGE = "Something went wrong. Please try again in a moment.";
 
-// PLACEHOLDER wording — pending BUT approval (T06.4).
-const GREETING =
+// PLACEHOLDER wording — pending BUT approval (T06.4). Admin → Contact → Website
+// Chat can replace it without a code change.
+const DEFAULT_GREETING =
     "Kuzu Zangpo La! I'm an automated assistant, not a person. I answer from our FAQ and trip information. For anything about your own trip or a quote, send this chat to our team and a person will reply.";
 
 /**
@@ -42,6 +44,14 @@ function toTranscript(messages: ChatMessage[]): ChatTranscriptEntry[] {
 }
 
 export function ChatWidget({ contact = null }: { contact?: ContactContent | null }) {
+    // Greeting and an optional extra handoff link (e.g. WhatsApp) from
+    // Admin → Contact → Website Chat; empty fields keep the defaults.
+    const chat = contact?.chat;
+    const greeting = chat?.greeting?.trim() || DEFAULT_GREETING;
+    const linkLabel = chat?.handoffLabel?.trim() ?? "";
+    const linkHref = linkLabel ? safeHandoffHref(chat?.handoffUrl) : null;
+    const linkExternal = linkHref ? isExternalHref(linkHref) : false;
+
     const [open, setOpen] = useState(false);
     const [view, setView] = useState<"chat" | "handoff">("chat");
     const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -215,8 +225,8 @@ export function ChatWidget({ contact = null }: { contact?: ContactContent | null
                                     className="flex-1 space-y-3 overflow-y-auto px-4 py-3"
                                 >
                                     {messages.length === 0 && (
-                                        <p className="mr-auto max-w-[85%] rounded-2xl rounded-bl-sm bg-neutral-100 px-3 py-2 text-sm text-neutral-800">
-                                            {GREETING}
+                                        <p className="mr-auto max-w-[85%] whitespace-pre-line rounded-2xl rounded-bl-sm bg-neutral-100 px-3 py-2 text-sm text-neutral-800">
+                                            {greeting}
                                         </p>
                                     )}
                                     {messages.map((m, i) => (
@@ -236,6 +246,23 @@ export function ChatWidget({ contact = null }: { contact?: ContactContent | null
                                     ))}
                                     {loading && !streaming && <TypingIndicator />}
                                 </div>
+
+                                {linkHref && (
+                                    <div className="border-t border-neutral-200 px-4 py-2">
+                                        <a
+                                            href={linkHref}
+                                            {...(linkExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                                            onClick={() => {
+                                                if (!linkExternal) setOpen(false);
+                                            }}
+                                            className="inline-flex items-center gap-1 text-sm font-medium text-amber-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                                        >
+                                            {linkLabel}
+                                            <ArrowUpRight className="size-3.5" aria-hidden />
+                                            {linkExternal && <span className="sr-only"> (opens in a new tab)</span>}
+                                        </a>
+                                    </div>
+                                )}
 
                                 <div className="border-t border-neutral-200 px-3 pb-2 pt-3">
                                     <div className="flex items-center gap-2">
