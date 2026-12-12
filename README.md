@@ -76,6 +76,8 @@ in Vercel, **redeploy** for it to take effect.
 - The schema is the SQL files in `frontend/supabase/migrations/`, applied in
   filename order. For a new Supabase project, run each one in the Supabase SQL
   editor (or with the Supabase CLI).
+- Changes not yet applied to production are listed in
+  `docs/pending-database-changes.md`.
 - Migrations so far only add things. Keep it that way, so an older release can
   still run against a newer database (see `docs/backup-and-rollback.md`).
 - Admin users are Supabase Auth users with `app_metadata.role = "admin"`.
@@ -155,6 +157,7 @@ Operations notes in `docs/`:
 | `email-operations.md` | How enquiry email works and what to do when one is missed (T03.5) |
 | `chat-operations.md` | How the chat answers, and how to update and test it (T06.3) |
 | `seo-technical-check.md` | Dated technical search check (T05.2) |
+| `pending-database-changes.md` | Database changes built but not yet applied to production, and how to apply them |
 | `system-documentation.docx`, `user-documentation.docx` | Earlier system and editor guides (Aug 2026, partly out of date) |
 
 The content security policy currently runs in **report-only** mode
