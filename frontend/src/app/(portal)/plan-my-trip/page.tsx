@@ -17,7 +17,12 @@ export default async function PlanMyTripPage() {
     const data = await getPlanMyTripData();
 
     return (
-        <Suspense fallback={<div className="pb-20"><PlanMyTripHero /></div>}>
+        // The planner reads ?package= from the URL, so the static HTML carries
+        // only this fallback and the real content arrives after hydration. At
+        // hero height the footer sat on screen and jumped down when the content
+        // came in (CLS 0.14 on mobile Lighthouse, T04.2). A full-screen minimum
+        // keeps the footer below the fold until then.
+        <Suspense fallback={<div className="pb-20 min-h-svh"><PlanMyTripHero /></div>}>
             <PlanMyTripClient
                 packages={data.packages}
                 destinations={data.destinations}
