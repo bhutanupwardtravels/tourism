@@ -37,12 +37,12 @@ export function TierBadge({ tier, signatureStay, variant = "light", className }:
         <span
             title={meta.summary}
             className={cn(
-                "inline-flex items-center gap-2 border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] whitespace-nowrap",
+                "inline-flex max-w-full flex-wrap items-center gap-x-2 gap-y-0.5 border px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em]",
                 TIER_STYLES[tier][variant],
                 className
             )}
         >
-            {meta.label}
+            <span className="whitespace-nowrap">{meta.label}</span>
             {signatureStay && (
                 <span className="font-medium tracking-[0.08em] opacity-70">· {signatureStay}</span>
             )}
