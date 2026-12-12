@@ -27,6 +27,9 @@ const CSP_REPORT_ONLY = [
 const nextConfig: NextConfig = {
   // Don't advertise the framework version in responses.
   poweredByHeader: false,
+  // The Docker image (frontend/Dockerfile) sets NEXT_OUTPUT=standalone to get
+  // a self-contained server.js. Vercel builds are left as they are.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   transpilePackages: [
     "d3",
     "d3-array",

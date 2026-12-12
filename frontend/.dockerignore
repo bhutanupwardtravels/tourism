@@ -3,6 +3,9 @@ node_modules
 .vercel
 server.log
 .env
+# Every local env file (they hold live keys); the build gets them as a secret.
+.env*
+!.env.example
 .DS_Store
 yarn-error.log
 npm-debug.log
