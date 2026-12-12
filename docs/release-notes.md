@@ -119,6 +119,27 @@ the release identifiers in the code history.
   where answers come from, how to update and test them, and what happens to
   visitors' messages.
 
+### T06.4: Chat handoff and disclosure (built, not yet released)
+
+- The chat now says it is automated, warns visitors not to share passport,
+  payment or health details, and links to the FAQ it answers from.
+- **Send this chat to our team:** a short form in the chat panel (name, email,
+  phone, note) sends an enquiry through the same route as the Enquire page,
+  with the same reference and emails. The note is pre-filled with the visitor's
+  questions, and the whole conversation is attached for staff in the
+  operator email and in Admin → Tour Requests ("Chat Enquiry").
+- The chat offers that button itself when a visitor asks for a person, a quote
+  or anything about their own trip.
+- The chat's instructions now follow the letter's rules for visas, SDF, refunds,
+  guides and prices (no guarantees, ask nationality and age before an SDF
+  figure, an enquiry is not a booking).
+- A reply cut off by the AI service now says so instead of ending silently.
+- `npm run test:chat` asks the letter's 6 acceptance questions and writes a
+  report of the actual replies.
+- **Before release:** run migration
+  `20261212000000_tour_request_chat_transcript.sql`. Until it runs, chat
+  enquiries are still saved, with the conversation in the message.
+
 ### T07: Handover and security (12 Dec)
 
 - **Access inventory** (9930683): `docs/access-inventory.md` lists every
@@ -167,7 +188,7 @@ the release identifiers in the code history.
 | T05.1 | Company Google and Microsoft accounts for Search Console and Bing |
 | T05.3 | Approved page titles and descriptions |
 | T06.1, T06.2 | Verified Facebook address (or removal); confirmation of the phone, WhatsApp and email shown |
-| T06.4 | Chat greeting, human-handoff label and where it should lead |
+| T06.4 | Approval of the placeholder chat greeting, disclosure, notice and "Send this chat to our team" wording; how long sent chat conversations are kept |
 | T07.1, T07.2 | Company owner accounts and named admins for each service; who should own the GitHub organisation |
 | T07.3 | Supabase plan, enquiry retention period, approval for a restore demo |
 | T08.1 | Staging choice, and a named editor and staff member for the handover demo |

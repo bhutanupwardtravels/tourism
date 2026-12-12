@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "seed:dummy": "node scripts/seed-dummy-data.js",
-    "seed:admin": "node scripts/seed-admin-user.js"
+    "seed:admin": "node scripts/seed-admin-user.js",
+    "test:chat": "node scripts/chat-acceptance.mjs"
   },
   "dependencies": {
     "@google/genai": "^2.13.0",

@@ -2,6 +2,7 @@ import { TourRequest } from "@/app/admin/tour-requests/types";
 import { PromoLead } from "@/app/admin/promotions/leads/schema";
 import { PromoCampaign } from "@/app/admin/promotions/campaigns/schema";
 import { escapeHtml } from "@/lib/utils";
+import { CHAT_ROLE_LABEL } from "@/lib/chat-transcript";
 import { siteUrl } from "@/lib/site";
 import { countryName } from "@/lib/countries";
 import { ENQUIRY_CONFIRMATION } from "@/lib/content/enquiry-confirmation";
@@ -159,6 +160,24 @@ function quoteRows(data: TourRequest): { label: string; value: string }[] {
     return rows;
 }
 
+/** The website chat conversation the visitor sent with the enquiry, if any. */
+function chatTranscriptBox(data: TourRequest): string {
+    if (!data.chatTranscript?.length) return "";
+    const rows = data.chatTranscript
+        .map(
+            (m) => `
+                <p style="margin: 0 0 4px; font-family: ${MONO_STACK}; font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: ${m.role === "user" ? AMBER : "#78716c"};">${escapeHtml(CHAT_ROLE_LABEL[m.role])}</p>
+                <p style="margin: 0 0 16px; font-size: 14px; white-space: pre-wrap;">${escapeHtml(m.content)}</p>`
+        )
+        .join("");
+    return `
+            <div style="background-color: #f7f7f5; padding: 20px 24px; margin: 24px 0;">
+                <h3 style="margin: 0 0 4px; font-family: ${MONO_STACK}; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #78716c;">Chat conversation</h3>
+                <p style="margin: 0 0 16px; font-size: 12px; color: #78716c;">Sent by the visitor from the website chat. Replies were written by the automated assistant, not staff, so check them before relying on them.</p>
+                ${rows}
+            </div>`;
+}
+
 function ctaButton(label: string, href: string): string {
     return `
         <table role="presentation" cellpadding="0" cellspacing="0" style="margin: 28px 0;">
@@ -291,8 +310,10 @@ export const emailTemplates = {
 
             <div style="background-color: #f7f7f5; padding: 20px 24px; margin: 24px 0;">
                 <h3 style="margin: 0 0 12px; font-family: ${MONO_STACK}; font-size: 11px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #78716c;">Message</h3>
-                <p style="margin: 0; font-size: 14px;">${escapeHtml(data.message || "No message provided.")}</p>
+                <p style="margin: 0; font-size: 14px; white-space: pre-wrap;">${escapeHtml(data.message || "No message provided.")}</p>
             </div>
+
+            ${chatTranscriptBox(data)}
 
             ${
                 data._id
