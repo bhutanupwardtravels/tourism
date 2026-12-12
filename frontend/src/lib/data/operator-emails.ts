@@ -54,7 +54,7 @@ export async function updateOperatorEmailsContent(data: { emails: string[] }) {
 }
 
 // Resolves the operator recipient list used when sending mail: the
-// admin-managed list (Admin → Notifications) if set, otherwise OPERATOR_EMAIL.
+// admin-managed list (Admin → Notification Emails) if set, otherwise OPERATOR_EMAIL.
 //
 // Deliberately no hard-coded fallback. A guessed address (previously a .com
 // domain the company does not use) can silently swallow leads; an empty list
