@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Don't advertise the framework version in responses.
+  poweredByHeader: false,
   transpilePackages: [
     "d3",
     "d3-array",
@@ -80,6 +82,23 @@ const nextConfig: NextConfig = {
   // without hitting the origin on repeat visits, cutting Fast Origin Transfer.
   async headers() {
     return [
+      // Baseline security headers on every response (T07.4). Vercel already
+      // adds HSTS. A full Content-Security-Policy is deliberately not here yet:
+      // Turnstile, Supabase images, maps and analytics each need an allowance
+      // and it should be trialled in Report-Only mode on a preview first.
+      {
+        source: "/:path*",
+        headers: [
+          // Nothing should frame the site: stops clickjacking of the admin and forms.
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self'" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          // Other sites see only the origin, never enquiry or admin paths.
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // The site uses none of these device features.
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+        ],
+      },
       {
         source: "/videos/:path*",
         headers: [
