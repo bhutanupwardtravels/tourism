@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Check } from "lucide-react";
 import { SUBMIT_BUTTON, SUBMIT_SWEEP } from "@/components/common/submit-button";
@@ -30,23 +30,52 @@ const TRAVELER_OPTIONS = [
     { value: "9+", label: "9 or more travellers" },
 ];
 
+const EMPTY_FIELDS = {
+    firstName: "",
+    lastName: "",
+    email: "",
+    phone: "",
+    country: "", // ISO2 country code (analytics)
+    travelDate: "",
+    travelers: "",
+    message: "",
+};
+
+/** What the traveller has typed, kept by the parent so it survives the form unmounting. */
+export interface RequestDraft {
+    fields: typeof EMPTY_FIELDS;
+    phoneCountry: string;
+}
+
 interface TourRequestFormProps {
     selectedTour: Tour | null;
+    /** Every package, for changing the tour without leaving the form. */
+    packages?: Tour[];
+    onTourChange?: (tour: Tour) => void;
+    /** Read once, on mount. */
+    draft?: RequestDraft;
+    onDraftChange?: (draft: RequestDraft) => void;
     onBack: () => void;
 }
 
-export function TourRequestForm({ selectedTour, onBack }: TourRequestFormProps) {
-    const [formState, setFormState] = useState({
-        firstName: "",
-        lastName: "",
-        email: "",
-        phone: "",
-        country: "", // ISO2 country code (analytics)
-        travelDate: "",
-        travelers: "",
-        message: "",
-    });
-    const [phoneCountry, setPhoneCountry] = useState("");
+export function TourRequestForm({
+    selectedTour,
+    packages = [],
+    onTourChange,
+    draft,
+    onDraftChange,
+    onBack,
+}: TourRequestFormProps) {
+    const [formState, setFormState] = useState(draft?.fields ?? EMPTY_FIELDS);
+    const [phoneCountry, setPhoneCountry] = useState(draft?.phoneCountry ?? "");
+
+    // Hand a copy up on every change, so browsing back to the full list and
+    // returning doesn't wipe what they typed.
+    useEffect(() => {
+        onDraftChange?.({ fields: formState, phoneCountry });
+    }, [formState, phoneCountry, onDraftChange]);
+
+    const tourOptions = packages.map((p) => ({ value: p.slug, label: p.title }));
     const [phoneError, setPhoneError] = useState("");
 
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -181,8 +210,10 @@ export function TourRequestForm({ selectedTour, onBack }: TourRequestFormProps) 
             animate={{ opacity: 1, y: 0 }}
             className="w-full"
         >
-            <div className="flex justify-between items-end mb-24 border-b border-black/5 pb-12">
-                <div className="space-y-4">
+            {/* Stacks below sm: side by side, the heading and the back link
+                needed ~340px and pushed the link off a 320px screen (T01). */}
+            <div className="flex flex-col gap-6 sm:flex-row sm:justify-between sm:items-end mb-12 md:mb-24 border-b border-black/5 pb-8 md:pb-12">
+                <div className="space-y-4 min-w-0">
                     <span className="font-mono text-amber-600 text-xs uppercase tracking-[0.5em] font-bold block">
                         {"// finalization"}
                     </span>
@@ -191,11 +222,12 @@ export function TourRequestForm({ selectedTour, onBack }: TourRequestFormProps) 
                     </h2>
                 </div>
                 <button
+                    type="button"
                     onClick={onBack}
-                    className="group flex items-center gap-4 text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400 hover:text-amber-500 transition-colors"
+                    className="group flex shrink-0 self-start sm:self-auto items-center gap-4 text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500 hover:text-amber-600 transition-colors"
                 >
-                    <span className="w-8 h-px bg-gray-200 group-hover:w-12 group-hover:bg-amber-500 transition-all" />
-                    Back to Selection
+                    <span className="w-8 h-px bg-gray-300 group-hover:w-12 group-hover:bg-amber-500 transition-all" />
+                    Browse all itineraries
                 </button>
             </div>
 
@@ -263,6 +295,31 @@ export function TourRequestForm({ selectedTour, onBack }: TourRequestFormProps) 
 
                 <div className="lg:col-span-8">
                     <form onSubmit={handleSubmit} className="space-y-16">
+                        {/* The tour arrives pre-selected from the quote button; it can be
+                            changed right here, without going back or retyping (T01). */}
+                        {selectedTour && onTourChange && tourOptions.length > 1 && (
+                            <div className="space-y-4 group">
+                                <label id="request-tour-label" className="block text-[10px] font-bold uppercase tracking-[0.3em] text-black group-focus-within:text-amber-600 transition-colors">
+                                    Your itinerary
+                                </label>
+                                <div className="border-b border-black/10 focus-within:border-amber-600 transition-all">
+                                    <OptionSelect
+                                        value={selectedTour.slug}
+                                        onChange={(slug) => {
+                                            const tour = packages.find((p) => p.slug === slug);
+                                            if (tour) onTourChange(tour);
+                                        }}
+                                        options={tourOptions}
+                                        placeholder="Choose an itinerary"
+                                        ariaLabelledBy="request-tour-label"
+                                    />
+                                </div>
+                                <p className="text-sm text-gray-500 font-light">
+                                    Want a different trip? Change it here. Anything you&apos;ve typed below stays.
+                                </p>
+                            </div>
+                        )}
+
                         {/* Personal Name Grid */}
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-12">
                             <FormInput
