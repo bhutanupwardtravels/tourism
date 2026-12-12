@@ -1,5 +1,6 @@
 import { supabaseAdmin } from "../supabase/admin";
 import { omit } from "@/lib/utils";
+import { emptyChatSettings, type ChatSettings } from "@/lib/content/chat-settings";
 
 const TABLE = "site_contact";
 
@@ -18,6 +19,8 @@ export interface ContactContent {
     whatsapp: string;
     address: string;
     socials: SocialLinks;
+    /** Chat greeting and human handoff (T06.4). */
+    chat: ChatSettings;
     updatedAt?: string;
 }
 
@@ -35,6 +38,7 @@ function defaultContactContent(): ContactContent {
             tiktok: "",
             reddit: "",
         },
+        chat: emptyChatSettings(),
     };
 }
 
@@ -54,6 +58,7 @@ export async function getContactContent(): Promise<ContactContent> {
         ...defaults,
         ...doc,
         socials: { ...defaults.socials, ...doc.socials },
+        chat: { ...defaults.chat, ...doc.chat },
         updatedAt: row.updated_at,
     };
 }
