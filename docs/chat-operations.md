@@ -59,28 +59,58 @@ deployments share the live database unless a separate one is set up.
 ## 5. Sensitive information
 
 - Messages go to Google to generate the reply. The site does **not** save chat
-  conversations, and staff can't see them.
+  conversations unless the visitor sends one to staff (section 6).
 - Each message is limited to 2,000 characters, and only the last 20 messages are
   sent with each request. Each visitor's IP address is limited to 20 messages
   every 10 minutes.
-- Visitors shouldn't type passport numbers, payment details or health
-  information. **[BUT to confirm]** Wording for a short notice under the chat box
-  saying so.
+- A notice under the chat box asks visitors not to share passport numbers,
+  payment or health details, and the chat is told never to ask for them.
+  **[BUT to confirm]** The notice wording.
 
 ## 6. Handing off to staff
 
-The chat can't pass a live conversation to a person. Instead it can show a
-handoff link, set in **Admin → Contact → Website Chat** (added 12 Dec, T06.4):
+- The panel shows **"Send this chat to our team"** from the moment it opens
+  ("Talk to our team" before any message). The chat also offers the button
+  itself when a visitor asks for a person, a quote or anything about their own
+  trip.
+- It opens a short form: name, email, phone and a note. The note starts with
+  the questions the visitor asked, and they can edit it. Sending goes through the
+  same route as the Enquire page: bot check, rate limit, an enquiry reference,
+  the visitor's confirmation email and the staff notification.
+- Staff see it in **Admin → Tour Requests** as a "Chat Enquiry", with the full
+  conversation. The staff email includes the conversation too. The assistant's
+  replies are labelled as automated.
+- A sent conversation is stored with the enquiry, so it follows the enquiry
+  retention period (T07.3). **[BUT to confirm]** That retention period.
+- The conversation is stored in the `chat_transcript` column, added by migration
+  `20261212000000_tour_request_chat_transcript.sql`. Until that migration runs,
+  the conversation is added to the enquiry's message instead.
+- **[BUT to confirm]** The "Automated assistant" label, the notice and the
+  button wording. They are placeholders in
+  `frontend/src/components/chat/chat-widget.tsx`.
+
+### Greeting and an extra handoff link (Admin → Contact)
+
+Set in **Admin → Contact → Website Chat** (added 12 Dec, T06.4):
 
 | Field | What it does | While empty |
 |---|---|---|
-| Greeting | The first message visitors see when they open the chat (up to 300 characters; line breaks kept) | The built-in welcome line ("Kuzu Zangpo La! Ask me anything about touring Bhutan…") |
-| Handoff label | Text of a link shown at the bottom of the chat panel at all times, so it is also there after an error (up to 40 characters) | No link |
-| Handoff link | Where that link goes: a WhatsApp or other `https://` address (opens in a new tab), `mailto:`, `tel:`, or a page on the site such as `/enquire` | No link |
+| Greeting | The first message visitors see when they open the chat (up to 300 characters; line breaks kept) | The built-in welcome line, which says the chat is automated and offers "send this chat to our team" |
+| Handoff label | Text of an extra link shown above the message box, e.g. WhatsApp (up to 40 characters) | No extra link; "Send this chat to our team" is always there |
+| Handoff link | Where that link goes: a WhatsApp or other `https://` address (opens in a new tab), `mailto:`, `tel:`, or a page on the site such as `/enquire` | No extra link |
 
 Label and link must be filled in together; anything other than those link
 kinds is refused when saving. Saving updates the live site straight away.
+A custom greeting should still say the chat is automated (C08).
 
-**[BUT to supply]** The approved greeting, the handoff label and where it
-leads. Nothing is filled in yet, so the live chat is unchanged. To test a
-change first, use staging (T08.1) rather than the live admin.
+**[BUT to supply]** The approved greeting, and the extra link if wanted. To test
+a change first, use staging (T08.1) rather than the live admin.
+
+
+## 7. Acceptance check
+
+From `frontend/`, with the site running, `npm run test:chat` asks the six
+acceptance questions from BUT's corrections letter and writes a dated report
+(`docs/chat-acceptance-<date>.md`) with each actual reply next to the expected
+behaviour. Set `CHAT_BASE_URL` to check a preview deployment. Replies come from
+Admin → FAQ, so run it again after FAQ changes.

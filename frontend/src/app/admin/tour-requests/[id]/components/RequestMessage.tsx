@@ -14,7 +14,7 @@ export function RequestMessage({ message }: RequestMessageProps) {
             </h3>
             <div className="relative">
                 <span className="absolute -top-4 -left-2 text-4xl font-serif text-gray-100 italic select-none">&quot;</span>
-                <p className="text-sm text-gray-500 leading-relaxed italic relative z-10 pl-4">{message}</p>
+                <p className="whitespace-pre-wrap text-sm text-gray-500 leading-relaxed italic relative z-10 pl-4">{message}</p>
             </div>
         </div>
     );

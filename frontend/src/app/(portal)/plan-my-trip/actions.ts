@@ -93,6 +93,8 @@ import { claimCouponSchema } from "@/app/admin/promotions/leads/schema";
 import { CONSENT_TEXT, CONSENT_VERSION } from "@/lib/promotions/consent";
 import { verifyTurnstile } from "@/lib/security/turnstile";
 import { getOperatorEmails } from "@/lib/data/operator-emails";
+import { chatTranscriptSchema } from "@/app/api/chat/schema";
+import { formatChatTranscript } from "@/lib/chat-transcript";
 
 // Max public submissions per IP within the window before we start rejecting.
 const RATE_LIMIT = 5;
@@ -168,11 +170,18 @@ export async function submitTourRequest(
                 ? data.customItinerary
                 : undefined;
 
+        // The website chat's "Send this chat to our team" attaches the
+        // conversation. Same caps as the chat API's own history; anything that
+        // doesn't fit is dropped rather than stored, like the itinerary above.
+        const transcript = chatTranscriptSchema.safeParse(data.chatTranscript);
+        const chatTranscript = transcript.success ? transcript.data : undefined;
+
         const doc: Omit<TourRequest, "_id" | "createdAt" | "updatedAt" | "status"> = {
             ...parsed.data,
             tourId: typeof data.tourId === "string" ? data.tourId.slice(0, 100) : undefined,
             tourName: typeof data.tourName === "string" ? data.tourName.slice(0, 200) : undefined,
             customItinerary,
+            chatTranscript,
         };
 
         // 5b. Resolve the discount from the database. Whatever percentage the
@@ -237,6 +246,20 @@ export async function submitTourRequest(
                 result = await tourRequestDb.createTourRequest(doc);
             } catch (error) {
                 const detail = error as { code?: string; message?: string };
+                // Deployed before the 20261212 migration ran: no chat_transcript
+                // column yet. Keep the conversation by folding it into the
+                // message, then retry with everything else intact.
+                if (
+                    (detail?.code === "PGRST204" || detail?.code === "42703") &&
+                    String(detail.message ?? "").includes("chat_transcript") &&
+                    doc.chatTranscript
+                ) {
+                    console.error("tour_requests is missing chat_transcript — run migration 20261212000000");
+                    doc.message = [doc.message, formatChatTranscript(doc.chatTranscript)].filter(Boolean).join("\n\n");
+                    delete doc.chatTranscript;
+                    attempt--;
+                    continue;
+                }
                 // Deployed before the 20261206 migration ran: the new columns
                 // don't exist yet. Never lose the lead over that — save it
                 // without a reference and let the operator know via the logs.

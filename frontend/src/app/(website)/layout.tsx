@@ -78,7 +78,7 @@ export default async function SiteLayout({
           <PageTransition>{children}</PageTransition>
         </main>
         <Footer contact={contact} />
-        <ChatWidget chat={contact?.chat} />
+        <ChatWidget contact={contact} />
         <PromoBanner campaign={campaign} />
       </MotionProvider>
     </>

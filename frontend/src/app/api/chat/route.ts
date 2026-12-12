@@ -7,6 +7,9 @@ import { checkRateLimit } from "@/lib/security/rate-limit";
 const RATE_LIMIT = 20;
 const RATE_WINDOW_SECONDS = 600; // 10 minutes
 
+const STREAM_CUT_OFF_NOTE =
+    "\n\n_This reply was cut off. Please ask again, or send this chat to our team._";
+
 function getClientIp(request: NextRequest): string {
     const forwarded = request.headers.get("x-forwarded-for");
     if (forwarded) return forwarded.split(",")[0].trim();
@@ -57,7 +60,10 @@ export async function POST(request: NextRequest) {
                     controller.enqueue(encoder.encode(chunk));
                 }
             } catch (error) {
+                // The model already sent part of a reply. Say so rather than end
+                // silently, so a half answer about fees or visas isn't taken as whole.
                 console.error("Chat stream aborted mid-response:", error);
+                controller.enqueue(encoder.encode(STREAM_CUT_OFF_NOTE));
             } finally {
                 controller.close();
             }

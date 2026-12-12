@@ -33,6 +33,7 @@ const COLUMNS = [
     "prior_trip_count",
     "reference",
     "submission_id",
+    "chat_transcript",
 ];
 
 type EmailSlot = "customer" | "operator";

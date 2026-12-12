@@ -123,6 +123,27 @@ the release identifiers in the code history.
   email, phone or a page such as the enquiry form). Nothing is filled in yet,
   so the live chat is unchanged until BUT enters the approved wording.
 
+### T06.4: Chat handoff and disclosure (built, not yet released)
+
+- The chat now says it is automated, warns visitors not to share passport,
+  payment or health details, and links to the FAQ it answers from.
+- **Send this chat to our team:** a short form in the chat panel (name, email,
+  phone, note) sends an enquiry through the same route as the Enquire page,
+  with the same reference and emails. The note is pre-filled with the visitor's
+  questions, and the whole conversation is attached for staff in the
+  operator email and in Admin → Tour Requests ("Chat Enquiry").
+- The chat offers that button itself when a visitor asks for a person, a quote
+  or anything about their own trip.
+- The chat's instructions now follow the letter's rules for visas, SDF, refunds,
+  guides and prices (no guarantees, ask nationality and age before an SDF
+  figure, an enquiry is not a booking).
+- A reply cut off by the AI service now says so instead of ending silently.
+- `npm run test:chat` asks the letter's 6 acceptance questions and writes a
+  report of the actual replies.
+- **Before release:** run migration
+  `20261212000000_tour_request_chat_transcript.sql`. Until it runs, chat
+  enquiries are still saved, with the conversation in the message.
+
 ### T07: Handover and security (12 Dec)
 
 - **Access inventory** (9930683): `docs/access-inventory.md` lists every
@@ -162,7 +183,7 @@ the release identifiers in the code history.
   person"), so nothing changes on the live site until BUT enters the approved
   values. Price sorting on /tours now compares only like with like (same
   currency and basis) and lists tours without a price last. **Needs a
-  database change** (migration `20261212000000_tour_price_terms`) before the
+  database change** (migration `20261212000001_tour_price_terms`) before the
   new fields can be saved; until then saving a tour works exactly as before,
   and choosing a currency gives a message saying the change is needed.
 
@@ -182,7 +203,7 @@ the release identifiers in the code history.
 | T05.1 | Company Google and Microsoft accounts for Search Console and Bing |
 | T05.3 | Approved page titles and descriptions |
 | T06.1, T06.2 | Verified Facebook address (or removal); confirmation of the phone, WhatsApp and email shown |
-| T06.4 | Chat greeting, human-handoff label and where it should lead, to enter in Admin → Contact |
+| T06.4 | Approval of the placeholder chat greeting, disclosure, notice and "Send this chat to our team" wording; how long sent chat conversations are kept |
 | T09.3 | Approved price, currency and basis (per person or per group) for each tour, to enter in Admin → Tours once the database change is applied |
 | T07.1, T07.2 | Company owner accounts and named admins for each service; who should own the GitHub organisation |
 | T07.3 | Supabase plan, enquiry retention period, approval for a restore demo |

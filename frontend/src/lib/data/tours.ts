@@ -18,7 +18,7 @@ const COLUMNS = [
     "highlights",
     "days",
     "selected_cost_ids",
-    // T09.3 (migration 20261212000000_tour_price_terms). Only written when the
+    // T09.3 (migration 20261212000001_tour_price_terms). Only written when the
     // admin has set them, so saves keep working before that migration runs.
     "price_currency",
     "price_basis",
@@ -38,7 +38,7 @@ function explainWriteError(error: { code?: string; message?: string }): Error {
 export class PriceTermsMigrationMissingError extends Error {
     constructor() {
         super(
-            "Price currency and basis can't be saved yet: apply the database migration 20261212000000_tour_price_terms first."
+            "Price currency and basis can't be saved yet: apply the database migration 20261212000001_tour_price_terms first."
         );
         this.name = "PriceTermsMigrationMissingError";
     }
