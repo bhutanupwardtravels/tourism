@@ -7,8 +7,8 @@ import { sendMail, senders } from "@/lib/mail";
 import { emailTemplates } from "@/lib/email/templates";
 import { getOperatorEmails } from "@/lib/data/operator-emails";
 
-export async function getTourRequests(page = 1, pageSize = 10, status?: RequestStatus | RequestStatus[], search?: string, unread?: boolean) {
-    const result = await tourRequestDb.getAllTourRequests(page, pageSize, status, search, unread);
+export async function getTourRequests(page = 1, pageSize = 10, status?: RequestStatus | RequestStatus[], search?: string, unread?: boolean, manualQuote?: boolean) {
+    const result = await tourRequestDb.getAllTourRequests(page, pageSize, status, search, unread, manualQuote);
     return {
         items: await tourRequestDb.withEarlierRequests(result.items),
         page: result.page,

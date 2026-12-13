@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { formatTravelDate } from "@/lib/travel-date";
-import { RequestStatus, TourRequest } from "../types";
+import { MANUAL_QUOTE_LABELS, RequestStatus, TourRequest } from "../types";
 import { DataTableRowActions } from "./data-table-row-actions";
 import { RepeatBadge } from "./repeat-notice";
 import { EmailProblemIcon } from "./email-delivery";
@@ -39,6 +39,14 @@ export const columns: ColumnDef<TourRequest>[] = [
                     {unread && (
                         <span className="rounded-none bg-amber-500 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-white">
                             New
+                        </span>
+                    )}
+                    {row.original.manualQuoteReason && (
+                        <span
+                            className="rounded-none bg-sky-600 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-widest text-white"
+                            title={MANUAL_QUOTE_LABELS[row.original.manualQuoteReason]}
+                        >
+                            Manual quote
                         </span>
                     )}
                     <EmailProblemIcon request={row.original} />

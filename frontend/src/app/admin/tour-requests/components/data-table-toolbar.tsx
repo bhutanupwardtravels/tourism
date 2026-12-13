@@ -1,7 +1,7 @@
 "use client";
 
 import { Table } from "@tanstack/react-table";
-import { X, CheckCircle, Circle, Archive, Ban, List, LayoutGrid, Bell } from "lucide-react";
+import { X, CheckCircle, Circle, Archive, Ban, List, LayoutGrid, Bell, Calculator } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,17 @@ export function DataTableToolbar<TData>({
     const unreadActive = table
         .getState()
         .columnFilters.some((f) => f.id === "unread" && f.value === "true");
+
+    const manualActive = table
+        .getState()
+        .columnFilters.some((f) => f.id === "manual" && f.value === "true");
+
+    const toggleManual = () => {
+        table.setColumnFilters((prev) => {
+            const others = prev.filter((f) => f.id !== "manual");
+            return manualActive ? others : [...others, { id: "manual", value: "true" }];
+        });
+    };
 
     const toggleUnread = () => {
         table.setColumnFilters((prev) => {
@@ -71,6 +82,20 @@ export function DataTableToolbar<TData>({
                 >
                     <Bell className="mr-2 h-4 w-4" />
                     Unread only
+                </Button>
+                <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={toggleManual}
+                    className={cn(
+                        "h-9 rounded-none border-dashed",
+                        manualActive
+                            ? "bg-sky-600 text-white border-sky-600 hover:bg-sky-700 hover:text-white"
+                            : "text-black"
+                    )}
+                >
+                    <Calculator className="mr-2 h-4 w-4" />
+                    Manual quote only
                 </Button>
                 {isFiltered && (
                     <Button

@@ -6,6 +6,24 @@ Updated 13 Dec 2026.
 database. This page stays as the record and as the checklist for the next
 change.
 
+## Applied 13 Dec 2026 (evening): manual-quote flag (T02.5)
+
+File: `frontend/supabase/migrations/20261214000002_tour_request_manual_quote.sql`,
+run whole in the Supabase SQL Editor of project `pcncvchytbcwcedihlnf` with BUT's
+yes. It reported "Success. No rows returned." No full export was taken first,
+because it only adds one nullable column and an index and touches no existing
+data.
+
+Checked afterwards: `tour_requests.manual_quote_reason` exists, type text,
+nullable. Existing rows keep NULL. The release that uses it is merged to main.
+
+To undo:
+
+```sql
+drop index if exists tour_requests_manual_quote_idx;
+alter table tour_requests drop column if exists manual_quote_reason;
+```
+
 ## Applied 13 Dec 2026: rules register (T10)
 
 File: `frontend/supabase/migrations/20261214000000_rules_register.sql`, run
