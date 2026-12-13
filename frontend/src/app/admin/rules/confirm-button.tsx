@@ -43,13 +43,13 @@ export function ConfirmButton({ label, title, description, confirmLabel, onConfi
                 {label}
             </Button>
             <AlertDialog open={open} onOpenChange={setOpen}>
-                <AlertDialogContent className="rounded-none">
+                <AlertDialogContent className="rounded-none bg-white text-black">
                     <AlertDialogHeader>
-                        <AlertDialogTitle>{title}</AlertDialogTitle>
+                        <AlertDialogTitle className="text-black">{title}</AlertDialogTitle>
                         <AlertDialogDescription>{description}</AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel className="rounded-none">Cancel</AlertDialogCancel>
+                        <AlertDialogCancel className="rounded-none text-black">Cancel</AlertDialogCancel>
                         <AlertDialogAction
                             className={cn("rounded-none", destructive ? "bg-red-600 hover:bg-red-700" : "bg-amber-600 hover:bg-amber-700")}
                             onClick={() => {

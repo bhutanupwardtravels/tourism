@@ -43,7 +43,7 @@ export default async function RulesPage() {
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div className="flex flex-col items-start gap-4">
                 <div className="flex flex-col gap-1 max-w-2xl">
                     <h2 className="text-2xl font-semibold tracking-tight text-black">Rules</h2>
                     <p className="text-sm text-neutral-500">
@@ -52,7 +52,9 @@ export default async function RulesPage() {
                         change is a draft until someone approves it, and can be scheduled or rolled back.
                     </p>
                 </div>
-                <NewRuleForm />
+                <div className="w-full max-w-3xl">
+                    <NewRuleForm />
+                </div>
             </div>
 
             {setupNeeded ? (
