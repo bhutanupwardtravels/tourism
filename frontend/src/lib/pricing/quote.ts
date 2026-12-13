@@ -14,8 +14,10 @@ import { DayItinerary } from "@/app/admin/tour-requests/types";
 /**
  * Currency of every figure the builder produces. The fees, hotel and
  * experience prices come from tables with a single number each and no currency
- * column, and the admin forms enter them in US dollars, so the estimate is
- * stated in USD. One place, so a different approved currency is a one-line change.
+ * column, so USD is the working assumption (the fee form is labelled USD)
+ * until BUT approves a currency and basis for hotels and experiences
+ * (docs/release-notes.md, "Hotel and experience prices"). One place, so a
+ * different approved currency is a one-line change.
  */
 export const QUOTE_CURRENCY = "USD";
 

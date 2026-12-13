@@ -403,9 +403,23 @@ needs to look at them.
 Why it is held: none of the 7 live tours has a currency or basis, and this
 branch shows "Request an itemised quote" for any tour missing an amount, a
 currency or a basis. Live `main` still falls back to "USD per person" for an
-unset tour, so terms entered BEFORE the merge are safe: the live site shows the
-same amount with the entered currency and basis, and nothing flips to the quote
-wording when the branch is merged.
+unset tour, so terms entered BEFORE the merge show on the live site as the same
+amount with the entered currency and basis, and nothing flips when the branch is
+merged.
+
+**Warning about the live Admin.** On `main`, Admin → Tours replaces the price
+with the itinerary total whenever a tour with an unset or USD per person
+currency and basis is opened and saved. An approved amount that differs from
+the itinerary total would be silently overwritten. This branch fixes it (a
+price with both currency and basis set is kept as typed), so choose one order:
+
+- **(a) Enter first, then merge.** Enter the terms with the script, make NO
+  edit to any tour in Admin until the merge is deployed, then merge. Nothing
+  shows the quote wording at any point.
+- **(b) Merge first, then enter.** Merge, then enter the terms in Admin at
+  once. Every tour shows "Request an itemised quote" until its terms are in.
+
+Steps:
 
 1. **Get the approved terms** from BUT for each tour: amount, currency (USD, EUR,
    GBP, INR or BTN) and basis (per person or per group). Nobody fills these in
@@ -414,30 +428,30 @@ wording when the branch is merged.
    `cd frontend && npm run set:price-terms` prints each tour's stored price,
    currency, basis, what the live site shows now and what it will show after
    release. Today all 7 show the quote wording after release.
-3. **Enter the terms**, either way:
-   - Admin → Tours → each tour: set the amount, "Price currency" and "Price
-     basis", save. This refreshes the public pages. Needs migration
-     `20261214000001` for the editorial fields, and `20261212000001` for the
-     price terms (both are applied to production).
-   - or the script, from a JSON file BUT approved, kept outside the repository:
-     `[{ "slug": "<tour slug>", "price": <approved amount>, "currency": "<code>", "basis": "per_person" | "per_group" }]`
-     (whole amounts only; unknown slugs, unknown keys, repeated slugs and
-     other currencies or bases are refused).
-     `npm run set:price-terms -- --input <file>` is a dry run that prints
-     before and after. Then, with the owner's yes:
-     `npm run set:price-terms -- --input <file> --apply --backup <file outside the repo>`.
-     It writes only `price`, `price_currency` and `price_basis`, refuses to
-     overwrite an existing backup, and skips a tour edited since it was read.
-     It does not refresh cached pages (step 5).
-4. **Verify**: run `npm run set:price-terms` again. Every tour that should show
-   a price must read "From ... " in the last column, and none may read "Request
-   an itemised quote" by accident. Tours BUT has not approved stay on the quote
-   wording on purpose.
-5. **Merge** `feat/t02-3-price-basis-release-prep` into `main` and deploy. The
-   deploy rebuilds the cached pages. (A script write alone is not pushed to the
-   cache: tour pages and `llms.txt` refresh on their own within about 15
-   minutes, /tours and the sitemap within an hour, or at once on a deploy or a
-   tour save in Admin.)
+3. **Enter the terms.** Script (order (a)), from a JSON file BUT approved, kept
+   outside the repository:
+   `[{ "slug": "<tour slug>", "price": <approved amount>, "currency": "<code>", "basis": "per_person" | "per_group" }]`
+   (whole amounts only; unknown slugs, unknown keys, repeated slugs and other
+   currencies or bases are refused).
+   `npm run set:price-terms -- --input <file>` is a dry run that prints before
+   and after. Then, with the owner's yes:
+   `npm run set:price-terms -- --input <file> --apply --backup <file outside the repo>`.
+   It writes only `price`, `price_currency` and `price_basis`, refuses to
+   overwrite an existing backup, and skips a tour edited since it was read.
+   Or Admin → Tours → each tour (order (b), after the merge): set the amount,
+   "Price currency" and "Price basis", save; this also refreshes the public
+   pages.
+4. **Verify.** Run `npm run set:price-terms` again: every tour that should show
+   a price reads "From ..." in the last column, and none reads "Request an
+   itemised quote" by accident (tours BUT has not approved stay on the quote
+   wording on purpose). Then run `npm run set:price-terms -- --input <same
+   file>` once more: every line must say "already set to these values,
+   skipped". Anything else means a price was changed after it was entered.
+5. **Merge** `feat/t02-3-price-basis-release-prep` into `main` and deploy (order
+   (a)). The deploy rebuilds the cached pages. A script write alone is not
+   pushed to the cache: tour pages and `llms.txt` refresh on their own within
+   about 15 minutes, /tours and the sitemap within an hour, or at once on a
+   deploy or a tour save in Admin.
 6. **Check live**: /tours, one tour page, the mobile booking bar, /plan-my-trip
    with that tour, `/llms.txt`, and the tour's `Offer` in the page source (it
    must carry `price` and `priceCurrency` only for tours with terms).
