@@ -274,6 +274,17 @@ export function CustomItineraryBuilder({
     const quoteSubtotal = calculateTotalCost();
     const discounted = applyDiscount(quoteSubtotal, discountPercent);
 
+    // Who the total was worked out for. The builder does not yet say per person
+    // or per group (fees follow the party; hotels and experiences are counted
+    // once, T02.4), so it states the party instead of guessing a basis.
+    const partyLabel = [
+        ageBandCount("adult", userDetails.adults),
+        userDetails.children_6_12 > 0 ? ageBandCount("child_6_12", userDetails.children_6_12) : null,
+        userDetails.children_under_6 > 0 ? ageBandCount("child_under_6", userDetails.children_under_6) : null,
+    ]
+        .filter(Boolean)
+        .join(", ");
+
     // --- Builder Logic ---
 
     const addDay = () => {
@@ -777,8 +788,12 @@ export function CustomItineraryBuilder({
                                             {/* Currency stated (T02). No per-person/group basis yet: fees
                                                 scale with the party but hotels and experiences are counted
                                                 once, so neither label would be true until BUT approves the
-                                                basis (tracker T02.4). */}
-                                            <span className="text-white/60 text-xs uppercase tracking-widest font-mono">{"// Total (USD)"}</span>
+                                                basis (tracker T02.4). The party it was worked out for is
+                                                stated instead. */}
+                                            <div className="min-w-0 pr-3">
+                                                <span className="block text-white/60 text-xs uppercase tracking-widest font-mono">{"// Total (USD)"}</span>
+                                                <span className="mt-2 block text-[11px] leading-snug text-white/50">For {partyLabel}</span>
+                                            </div>
                                             <div className="flex items-baseline gap-3">
                                                 {discountPercent > 0 && (
                                                     <span className="text-lg font-light text-white/30 line-through">
@@ -1175,7 +1190,10 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                         </>
                                     )}
                                     <div className="flex justify-between items-end">
-                                        <span className="text-white/60 text-xs uppercase tracking-widest font-mono">{"// Estimated total (USD)"}</span>
+                                        <div className="min-w-0 pr-3">
+                                            <span className="block text-white/60 text-xs uppercase tracking-widest font-mono">{"// Estimated total (USD)"}</span>
+                                            <span className="mt-2 block text-[11px] leading-snug text-white/50">For {partyLabel}</span>
+                                        </div>
                                         <div className="flex items-baseline gap-3">
                                             {discountPercent > 0 && (
                                                 <span className="text-base font-light text-white/30 line-through">
