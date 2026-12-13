@@ -86,7 +86,7 @@ export function QuoteSummary({ request }: QuoteSummaryProps) {
                 ) : (
                     <p className="text-xs text-zinc-500 leading-relaxed">
                         No itinerary was priced for this enquiry — apply the discount below when you
-                        build the quote.
+                        build the quote, to our own charges only (not the SDF or the visa fee).
                     </p>
                 )}
 

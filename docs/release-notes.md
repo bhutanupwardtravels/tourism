@@ -142,7 +142,7 @@ Effect on what already exists:
   is stored in the existing text column `manual_quote_reason`.
 
 Tests: `npm run test:pricing` (from `frontend/`) runs 46 cases against the live
-fee rows, read-only: 36 MATCH, 10 OPEN (Q3, Q4), 0 MISMATCH. Type check, lint
+fee rows, read-only: 37 MATCH, 9 OPEN (Q3, Q4), 0 MISMATCH. Type check, lint
 and build pass.
 
 To revert: while the branch is unmerged there is nothing to undo; delete or

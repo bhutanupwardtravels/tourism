@@ -160,7 +160,7 @@ function quoteRows(data: TourRequest): { label: string; value: string }[] {
             value: money(data.quoteTotal ?? data.quoteSubtotal, data.quoteCurrency),
         });
     } else if (percent > 0) {
-        rows.push({ label: "Discount applied", value: `${discountLabel} — ${percent}%` });
+        rows.push({ label: "Discount applied", value: `${discountLabel} — ${percent}%, on our own charges (not the SDF or visa fee)` });
     }
 
     return rows;

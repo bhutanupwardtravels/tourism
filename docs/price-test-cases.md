@@ -26,9 +26,11 @@ Prepared 13 Dec 2026. Rules approved the same day.
 - The harness also renders the customer and staff emails from the figures the
   server would store, and checks each shows the expected total and the
   discount line (92 emails, all correct).
-- Result on 13 Dec 2026, live fee rows: **36 MATCH, 10 OPEN, 0 MISMATCH.** The 10
+- Result on 13 Dec 2026, live fee rows: **37 MATCH, 9 OPEN, 0 MISMATCH.** The 9
   OPEN cases agree with their expected value but depend on Q3 or Q4, which BUT
-  has not answered: N1, N5, N6 (Q4), O1, O2, OC1 to OC4, P1 (Q3).
+  has not answered: N1, N5, N6 (Q4), O1, O2, OC1 to OC4 (Q3). P1 uses the sample
+  hotel line, but its approved value (USD 2,673) is a decision about the
+  discount only, so it counts as MATCH.
 
 Status meaning:
 
@@ -125,7 +127,6 @@ values, except those marked provisional.
 > tsx scripts/price-cases.ts --md
 
 | ID | Case | Party · nationality | Dates; days built | Nights | SDF adult | SDF child | Visa | Guide | Hotels | Exp. | Subtotal | Discount | ACTUAL total | EXPECTED total | Status | Open |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | A1 | 1 international adult, 5 days / 4 nights | 1 adult · US | 2027-03-01 to 2027-03-05 (4 n); 5 days built | 4 | 400 | 0 | 40 | 180 | 0 | 0 | 620 | 0 | $620 | $620 | MATCH | - |
 | A2 | 1 international adult, 7 days / 6 nights | 1 adult · US | 2027-03-01 to 2027-03-07 (6 n); 7 days built | 6 | 600 | 0 | 40 | 270 | 0 | 0 | 910 | 0 | $910 | $910 | MATCH | - |
 | A3 | Child aged 5 (under 6, no SDF) | 2 adults + 1 under 6 · US | 2027-03-01 to 2027-03-07 (6 n); 7 days built | 6 | 1,200 | 0 | 120 | 270 | 0 | 0 | 1,590 | 0 | $1,590 | $1,590 | MATCH | - |
@@ -163,7 +164,7 @@ values, except those marked provisional.
 | OC2 | Double room, 2 adults, sample hotel 6 nights | 2 adults · US | 2027-03-01 to 2027-03-07 (6 n); 7 days built | 6 | 1,200 | 0 | 80 | 270 | 900 | 0 | 2,450 | 0 | $2,450 | $2,450 (provisional, Q3) | OPEN | Q3 |
 | OC3 | Triple/twin, 3 adults, sample hotel 6 nights | 3 adults · US | 2027-03-01 to 2027-03-07 (6 n); 7 days built | 6 | 1,800 | 0 | 120 | 270 | 900 | 0 | 3,090 | 0 | $3,090 | $3,090 (provisional, Q3) | OPEN | Q3 |
 | OC4 | Family room, 2 adults + 2 children, sample hotel 6 nights | 2 adults + 2 child 6-11 · US | 2027-03-01 to 2027-03-07 (6 n); 7 days built | 6 | 1,200 | 600 | 160 | 270 | 900 | 0 | 3,130 | 0 | $3,130 | $3,130 (provisional, Q3) | OPEN | Q3 |
-| P1 | 2 adults + 1 child, 6 nights, sample hotel, 10% discount | 2 adults + 1 child 6-11 · US | 2027-03-01 to 2027-03-07 (6 n); 7 days built | 6 | 1,200 | 300 | 120 | 270 | 900 | 0 | 2,790 | 117 | $2,673 | $2,673 (provisional, Q3) | OPEN | Q3 |
+| P1 | 2 adults + 1 child, 6 nights, sample hotel, 10% discount | 2 adults + 1 child 6-11 · US | 2027-03-01 to 2027-03-07 (6 n); 7 days built | 6 | 1,200 | 300 | 120 | 270 | 900 | 0 | 2,790 | 117 | $2,673 | $2,673 | MATCH | - |
 | P2 | 1 adult, 4 nights, 7% discount (rounding) | 1 adult · US | 2027-03-01 to 2027-03-05 (4 n); 5 days built | 4 | 400 | 0 | 40 | 180 | 0 | 0 | 620 | 13 | $607 | $607 | MATCH | - |
 | P3 | 2 adults + 1 child, 6 nights, 10% discount, no hotel | 2 adults + 1 child 6-11 · US | 2027-03-01 to 2027-03-07 (6 n); 7 days built | 6 | 1,200 | 300 | 120 | 270 | 0 | 0 | 1,890 | 27 | $1,863 | $1,863 | MATCH | - |
 | P4 | 1 adult, 4 nights, 100% discount | 1 adult · US | 2027-03-01 to 2027-03-05 (4 n); 5 days built | 4 | 400 | 0 | 40 | 180 | 0 | 0 | 620 | 180 | $440 | $440 | MATCH | - |
@@ -177,14 +178,14 @@ Email check: 92 emails rendered from the stored figures; each shows the expected
 
 ### Cases whose result changed with the approved rules
 
-| Case | Before (13 Dec, unreleased site) | Now | Why |
+| Case | Before (live site) | Now | Why |
 |---|---|---|---|
 | A7b | USD 2,190 (child typed as adult) | USD 1,890 | Q1: the child is 11 on arrival, so counted 6 to 11. The old input was a wrong entry under the rule. The site cannot detect it. |
 | B1b | USD 1,890 (child typed as 6 to 11) | USD 1,590 | Q1: aged 5 on arrival, so counted under 6. Same note. |
 | D1 | USD 910 (7 days built, 6 nights) | USD 620 | Q2: dates cover 4 nights, so 4 nights are charged. |
 | D2 | USD 620 | USD 910 | Q2: dates cover 6 nights. |
 | DC4 | USD 620 | USD 910 | Q2: moving the dates after building changes the estimate. |
-| P1 | USD 2,511 | USD 2,673 | Q8: 10% of guide 270 + hotel 900 = 117 off, not 279 off the whole 2,790. |
+| P1 | USD 2,511 | USD 2,673 | Q8: 10% of guide 270 + hotel 900 = 117 off, not 279 off the whole 2,790. The hotel line is the sample amount (Q3 is separate). |
 | P2 | USD 577 | USD 607 | Q8: 7% of the guide 180 = 12.60, rounded to 13 off. |
 | M1 | USD 185 (1 night charged) | Manual quote (zero_nights) | Q9: no night spent. |
 
@@ -224,7 +225,7 @@ affected are in brackets.
    still matches what is charged (the SDF is per night of the stay).
 
 3. **Q3. Hotel and experience basis: NOT answered, not in this change.** [O1,
-   O2, OC1 to OC4, P1] Another piece of work handles the labels. Those cases stay
+   O2, OC1 to OC4] Another piece of work handles the labels. Those cases stay
    OPEN with provisional expected values (sample prices, once per placement).
 
 4. **Q4. Indian rates in INR: NOT answered, not in this change.** [N1, N5, N6]
@@ -282,7 +283,9 @@ made.
   recognise them and word the discount line accordingly.
 - **Fee row titles.** The government/own split reads the title ("SDF",
   "Sustainable Development", "Visa"). A new fee row for a government charge
-  without one of those words would be discounted.
+  without one of those words would be discounted. The harness treats every live
+  row except the guide as a government fee, so it fails (on purpose) when a new
+  own-charge fee row is added; update `classificationProblems()` then.
 - **Age checks.** Staff should confirm ages when they confirm the quote.
 
 ## 7. How to re-run

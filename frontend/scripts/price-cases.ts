@@ -218,8 +218,8 @@ const CASES: Case[] = [
 
     // --- Discount (Q8: only our own charges; SDF and visa fee are not discounted) ---
     {
-        id: "P1", label: "2 adults + 1 child, 6 nights, sample hotel, 10% discount", country: "US", adults: 2, kids: 1, infants: 0, ...dates(6), daysBuilt: 7, hotelDays: 6, discountPercent: 10, open: ["Q3"],
-        note: "Discount base = guide 270 + hotel 900 = 1,170, so 117 off (was 279 off the whole 2,790).",
+        id: "P1", label: "2 adults + 1 child, 6 nights, sample hotel, 10% discount", country: "US", adults: 2, kids: 1, infants: 0, ...dates(6), daysBuilt: 7, hotelDays: 6, discountPercent: 10,
+        note: "Approved: 2,673. Discount base = guide 270 + hotel 900 = 1,170, so 117 off (was 279 off the whole 2,790). The hotel line is the sample once-per-placement amount (Q3 is separate).",
     },
     {
         id: "P2", label: "1 adult, 4 nights, 7% discount (rounding)", country: "US", adults: 1, kids: 0, infants: 0, ...dates(4), daysBuilt: 5, discountPercent: 7,
