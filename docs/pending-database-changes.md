@@ -1,12 +1,12 @@
 # Pending database changes
 
-Updated 14 Dec 2026.
+Updated 13 Dec 2026.
 
 **Nothing is waiting.** Every change below has been applied to the production
 database. This page stays as the record and as the checklist for the next
 change.
 
-## Applied 14 Dec 2026: rules register (T10)
+## Applied 13 Dec 2026: rules register (T10)
 
 File: `frontend/supabase/migrations/20261214000000_rules_register.sql`, run
 whole in the Supabase SQL Editor of project `pcncvchytbcwcedihlnf` with BUT's

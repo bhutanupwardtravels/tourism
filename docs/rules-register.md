@@ -1,6 +1,6 @@
 # Rules register (T10)
 
-Updated 14 Dec 2026. Covers Admin → Site Settings → **Rules**.
+Updated 13 Dec 2026. Covers Admin → Site Settings → **Rules**.
 
 ## What it is
 
@@ -50,7 +50,7 @@ stays on record.
 ## Who can approve
 
 Anyone with an admin sign-in can write and approve, the same as the rest of the
-admin. **Decision (14 Dec 2026): one approver is enough**, so a second person is
+admin. **Decision (13 Dec 2026): one approver is enough**, so a second person is
 not required and the setting is off. If that changes, set the environment
 variable `RULES_REQUIRE_SECOND_APPROVER=true` in Vercel: the person who wrote or
 sent a version can then no longer approve it (needs at least two admin
