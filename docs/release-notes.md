@@ -73,6 +73,10 @@ the release identifiers in the code history.
   send button were hidden). On phones the chat panel now fits the space above
   the keyboard, and opening the chat or the form no longer raises the keyboard
   by itself. On computers the message box is still focused on open, as before.
+- **Empty date fields on iPhone (T01.8, 13 Dec):** in the trip builder, an
+  empty arrival or departure date showed as a blank line on iPhone Safari, so
+  nothing said it could be tapped. It now reads "Select a date" until a date is
+  chosen. Computers already show their own date hint and are unchanged.
 
 ### T02: Trip estimator (6 and 12 Dec, f2cd9e3, 010ba30) — needs retest
 

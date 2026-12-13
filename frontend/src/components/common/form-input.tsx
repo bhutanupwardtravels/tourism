@@ -45,22 +45,34 @@ export function FormInput({
                     </span>
                 )}
             </label>
-            <input
-                id={id}
-                name={name}
-                required={required}
-                aria-invalid={error ? true : undefined}
-                aria-describedby={error ? errorId : undefined}
-                className={cn(
-                    "w-full border-b py-4 text-lg font-light text-black bg-transparent rounded-none transition-all",
-                    "placeholder:text-gray-500",
-                    "focus:outline-none focus:border-amber-600",
-                    "focus:shadow-[0_1px_0_0_var(--color-amber-600)]",
-                    error ? "border-rose-500" : "border-black/10",
-                    className
+            <div className="relative">
+                <input
+                    id={id}
+                    name={name}
+                    required={required}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? errorId : undefined}
+                    className={cn(
+                        "w-full border-b py-4 text-lg font-light text-black bg-transparent rounded-none transition-all",
+                        "placeholder:text-gray-500",
+                        "focus:outline-none focus:border-amber-600",
+                        "focus:shadow-[0_1px_0_0_var(--color-amber-600)]",
+                        error ? "border-rose-500" : "border-black/10",
+                        className
+                    )}
+                    {...rest}
+                />
+                {/* iPhone Safari draws an empty date field as a blank line, so nothing
+                    says it can be tapped. Computers already show a dd/mm/yyyy hint. */}
+                {rest.type === "date" && !rest.value && (
+                    <span
+                        aria-hidden
+                        className="pointer-events-none absolute inset-x-0 top-0 hidden py-4 text-lg font-light text-gray-500 [@media(pointer:coarse)]:block"
+                    >
+                        Select a date
+                    </span>
                 )}
-                {...rest}
-            />
+            </div>
             {error && (
                 <p id={errorId} role="alert" className="text-[11px] font-medium text-rose-600">
                     {error}
