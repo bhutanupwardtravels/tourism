@@ -14,6 +14,7 @@ import { isExternalHref, safeHandoffHref } from "@/lib/content/chat-settings";
 import { ChatBubbleButton } from "./chat-bubble-button";
 import { ChatMessage as ChatMessageBubble, TypingIndicator } from "./chat-message";
 import { ChatHandoffForm } from "./chat-handoff-form";
+import { isTouchPrimary, useKeyboardViewport } from "@/hooks/use-keyboard-viewport";
 
 export interface ChatMessage {
     role: "user" | "model";
@@ -65,6 +66,8 @@ export function ChatWidget({ contact = null }: { contact?: ContactContent | null
     const inputRef = useRef<HTMLInputElement>(null);
     const bubbleRef = useRef<HTMLButtonElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
+    // On a phone, fit the panel into the space above the on-screen keyboard.
+    const keyboardBox = useKeyboardViewport(open);
 
     // Closing removes the panel, and with it whatever had focus; hand focus
     // back to the button that opens it so keyboard users aren't dropped at
@@ -91,7 +94,12 @@ export function ChatWidget({ contact = null }: { contact?: ContactContent | null
     }, [messages, loading, view]);
 
     useEffect(() => {
-        if (open && view === "chat") {
+        if (!open) return;
+        if (isTouchPrimary()) {
+            // Focusing a text box here would raise the keyboard before the
+            // visitor has read anything. Put focus on the panel instead.
+            panelRef.current?.focus({ preventScroll: true });
+        } else if (view === "chat") {
             inputRef.current?.focus();
         }
     }, [open, view]);
@@ -188,7 +196,13 @@ export function ChatWidget({ contact = null }: { contact?: ContactContent | null
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.95 }}
                         transition={{ duration: 0.2, ease: "easeOut" }}
-                        className="fixed bottom-[calc(6rem+var(--mobile-action-bar-h,0px))] right-6 z-50 flex h-[34rem] max-h-[75vh] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl shadow-black/20"
+                        tabIndex={-1}
+                        style={
+                            keyboardBox
+                                ? { top: keyboardBox.top + 8, bottom: "auto", height: keyboardBox.height - 16, maxHeight: "none" }
+                                : undefined
+                        }
+                        className="fixed bottom-[calc(6rem+var(--mobile-action-bar-h,0px))] right-6 z-50 outline-none flex h-[34rem] max-h-[75vh] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-2xl shadow-black/20"
                     >
                         <div className="border-b border-neutral-200 bg-neutral-50 px-4 py-3">
                             <div className="flex items-center justify-between gap-2">

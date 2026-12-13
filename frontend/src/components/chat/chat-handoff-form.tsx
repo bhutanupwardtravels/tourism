@@ -12,6 +12,7 @@ import type { ContactContent } from "@/lib/data/contact";
 import { COUNTRIES } from "@/lib/countries";
 import { joinPhone, validatePhoneNumber } from "@/lib/validation/phone";
 import { buildChatNote } from "@/lib/chat-transcript";
+import { isTouchPrimary } from "@/hooks/use-keyboard-viewport";
 
 /** tourName on the saved request, so staff can tell chat enquiries apart. */
 export const CHAT_ENQUIRY_NAME = "Chat Enquiry";
@@ -60,7 +61,7 @@ export function ChatHandoffForm({ transcript, contact, reference, onSent, onBack
     const sent = reference !== undefined;
     useEffect(() => {
         if (sent) confirmationRef.current?.focus();
-        else firstFieldRef.current?.focus();
+        else if (!isTouchPrimary()) firstFieldRef.current?.focus();
     }, [sent]);
 
     const update = (field: "firstName" | "lastName" | "email") => (e: React.ChangeEvent<HTMLInputElement>) =>
