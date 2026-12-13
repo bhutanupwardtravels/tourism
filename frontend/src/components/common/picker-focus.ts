@@ -16,5 +16,8 @@ export function focusListOnTouch(event: Event) {
     if (!root) return;
     event.preventDefault();
     root.tabIndex = -1;
+    // The highlighted row already shows where the keyboard is; Safari would
+    // otherwise draw a blue box around the whole list.
+    root.style.outline = "none";
     root.focus({ preventScroll: true });
 }
