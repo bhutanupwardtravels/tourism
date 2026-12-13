@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import Link from "next/link";
 import { Loader2, Save, Plus, Trash2, GripVertical } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getFaqContentAction, updateFaqContentAction } from "./actions";
+import { listRuleOptionsAction, type RuleOption } from "../rules/actions";
 import { FaqContent, FaqEntry } from "@/lib/data/faq";
 
 const emptyContent: FaqContent = { items: [] };
@@ -24,6 +26,12 @@ export default function FaqPage() {
     const [isLoading, setIsLoading] = useState(true);
     const [isSaving, setIsSaving] = useState(false);
     const [formData, setFormData] = useState<FaqContent>(emptyContent);
+    const [ruleOptions, setRuleOptions] = useState<RuleOption[]>([]);
+
+    useEffect(() => {
+        // Rules an item can follow. Empty if the rules tables are not set up yet.
+        listRuleOptionsAction().then(setRuleOptions).catch(() => setRuleOptions([]));
+    }, []);
 
     useEffect(() => {
         const loadContent = async () => {
@@ -134,8 +142,18 @@ export default function FaqPage() {
                                             className="rounded-none text-black"
                                         />
                                     </div>
+                                    {(ruleOptions.length > 0 || item.ruleKey) && (
+                                        <RuleLink
+                                            index={index}
+                                            item={item}
+                                            options={ruleOptions}
+                                            onChange={(ruleKey) => updateItem(index, { ruleKey })}
+                                        />
+                                    )}
                                     <div className="space-y-2">
-                                        <Label className="text-black">Answer</Label>
+                                        <Label className="text-black">
+                                            {item.ruleKey ? "Fallback answer (shown only while the rule has nothing live)" : "Answer"}
+                                        </Label>
                                         <Textarea
                                             value={item.answer}
                                             onChange={(e) => updateItem(index, { answer: e.target.value })}
@@ -179,5 +197,58 @@ export default function FaqPage() {
                 </Button>
             </div>
         </form>
+    );
+}
+
+function RuleLink({
+    index,
+    item,
+    options,
+    onChange,
+}: {
+    index: number;
+    item: FaqEntry;
+    options: RuleOption[];
+    onChange: (ruleKey: string | undefined) => void;
+}) {
+    const linked = options.find((o) => o.key === item.ruleKey);
+    const id = `rule-link-${index}`;
+    return (
+        <div className="space-y-2 border border-dashed border-black/20 p-3">
+            <Label htmlFor={id} className="text-black">Follow a rule</Label>
+            <select
+                id={id}
+                value={item.ruleKey ?? ""}
+                onChange={(e) => onChange(e.target.value || undefined)}
+                className="h-9 w-full border border-input bg-transparent px-3 py-1 text-sm text-black rounded-none shadow-xs outline-none focus-visible:border-amber-600 focus-visible:ring-2 focus-visible:ring-amber-600/40"
+            >
+                <option value="">No, use the answer below</option>
+                {options.map((o) => (
+                    <option key={o.key} value={o.key}>
+                        {o.title}
+                    </option>
+                ))}
+                {item.ruleKey && !linked && <option value={item.ruleKey}>{item.ruleKey} (not found)</option>}
+            </select>
+            {item.ruleKey && (
+                <p className="text-xs text-neutral-600">
+                    {linked ? (
+                        linked.liveVersion ? (
+                            <>
+                                Visitors and the chat see the live wording of this rule (version {linked.liveVersion}), not the
+                                text below.{" "}
+                            </>
+                        ) : (
+                            <>This rule has no live wording yet, so the text below is still what visitors see. </>
+                        )
+                    ) : (
+                        <>No rule with this name exists, so the text below is what visitors see. </>
+                    )}
+                    <Link href="/admin/rules" className="text-amber-700 underline-offset-2 hover:underline">
+                        Open Rules
+                    </Link>
+                </p>
+            )}
+        </div>
     );
 }

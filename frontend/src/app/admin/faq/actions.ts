@@ -1,12 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getFaqContent, updateFaqContent, FaqContent } from "@/lib/data/faq";
+import { getRawFaqContent, updateFaqContent, FaqContent } from "@/lib/data/faq";
+import { revalidateFaqPages } from "@/lib/revalidate-faq";
 import { getAdminUser as auth } from "@/lib/supabase/server";
 
 export async function getFaqContentAction(): Promise<FaqContent> {
     try {
-        const content = await getFaqContent();
+        // Raw, not resolved: the editor shows each item's own stored answer.
+        const content = await getRawFaqContent();
         return JSON.parse(JSON.stringify(content));
     } catch {
         throw new Error("Failed to fetch FAQ content");
@@ -21,13 +23,7 @@ export async function updateFaqContentAction(data: FaqContent) {
         await updateFaqContent(data);
 
         revalidatePath("/admin/faq");
-        revalidatePath("/");
-        revalidatePath("/bhutan-travel-guide");
-        revalidatePath("/llms.txt");
-        // Every tour page renders the FAQ too. They're pre-built, so without
-        // this an edit (e.g. a new SDF date) stayed stale there until the next
-        // deploy while the homepage and chat already showed the new answer.
-        revalidatePath("/tours/[slug]", "page");
+        revalidateFaqPages();
 
         return { success: true, message: "FAQ content updated successfully" };
     } catch {

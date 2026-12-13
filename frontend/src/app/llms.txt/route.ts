@@ -11,7 +11,7 @@ function priceLine(tour: { price?: number; priceCurrency?: string | null; priceB
     return `from ${formatTourPrice(tour.price, terms.currency)} ${terms.currency} ${priceBasisWords(terms.basis)}`;
 }
 
-export const revalidate = 3600;
+export const revalidate = 900;
 
 interface TourSummary {
     title: string;

@@ -16,6 +16,13 @@ export const metadata: Metadata = buildMetadata({
     path: "/bhutan-travel-guide",
 });
 
+/**
+ * Re-render at most every 15 minutes. FAQ answers can follow a rule that goes
+ * live at a scheduled time (Admin → Rules); without this the page would only
+ * change when someone saved something or a release went out.
+ */
+export const revalidate = 900;
+
 export default async function BhutanTravelGuidePage() {
     const faqContent = await getFaqContent();
 
