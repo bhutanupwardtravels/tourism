@@ -2,21 +2,20 @@
 
 Updated 13 Dec 2026.
 
-**One change is waiting** (the manual-quote flag below). Every other change
-has been applied to the production database. This page stays as the record and
-as the checklist for the next change.
+**Nothing is waiting.** Every change below has been applied to the production
+database. This page stays as the record and as the checklist for the next
+change.
 
-## Waiting: manual-quote flag (T02.5)
+## Applied 13 Dec 2026 (evening): manual-quote flag (T02.5)
 
-File: `frontend/supabase/migrations/20261214000002_tour_request_manual_quote.sql`.
-Adds one nullable text column, `manual_quote_reason`, and a partial index to
-`tour_requests`. Additive: existing rows keep NULL and nothing reads the column
-until the code that uses it is released. **Not yet run.**
+File: `frontend/supabase/migrations/20261214000002_tour_request_manual_quote.sql`,
+run whole in the Supabase SQL Editor of project `pcncvchytbcwcedihlnf` with BUT's
+yes. It reported "Success. No rows returned." No full export was taken first,
+because it only adds one nullable column and an index and touches no existing
+data.
 
-Safe in either order: if the code is released first, a submission that hits the
-missing column is saved without the flag and the "[Manual quote needed: ...]"
-note stays at the top of the message, so no enquiry is lost. Admin → Tour
-Requests only queries the column when "Manual quote only" is switched on.
+Checked afterwards: `tour_requests.manual_quote_reason` exists, type text,
+nullable. Existing rows keep NULL. The release that uses it is merged to main.
 
 To undo:
 

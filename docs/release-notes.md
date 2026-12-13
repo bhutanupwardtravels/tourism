@@ -78,7 +78,7 @@ the release identifiers in the code history.
   nothing said it could be tapped. It now reads "Select a date" until a date is
   chosen. Computers already show their own date hint and are unchanged.
 
-### T02.5: Manual-quote flag (13 Dec, branch `feat/t02-5-manual-quote-flag`, not yet released)
+### T02.5: Manual-quote flag (13 Dec evening, migration applied)
 
 - When a bespoke trip is not priced (more than one nationality, a nationality we
   do not price, or none given), the enquiry now also carries a
@@ -222,7 +222,7 @@ the release identifiers in the code history.
   email, phone or a page such as the enquiry form). Nothing is filled in yet,
   so the live chat is unchanged until BUT enters the approved wording.
 
-### T06.4: Chat handoff and disclosure (built, not yet released)
+### T06.4: Chat handoff and disclosure (built, released)
 
 - The chat now says it is automated, warns visitors not to share passport,
   payment or health details, and links to the FAQ it answers from.
