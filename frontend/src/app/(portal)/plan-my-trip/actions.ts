@@ -83,7 +83,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 import { emailTemplates } from "@/lib/email/templates";
 import { publicTourRequestSchema } from "./schema";
 import { checkRateLimit } from "@/lib/security/rate-limit";
-import { buildQuote, applyDiscount, PricedItem } from "@/lib/pricing/quote";
+import { buildQuote, applyDiscount, manualQuoteReason, PricedItem, type ManualQuoteReason } from "@/lib/pricing/quote";
 import { resolveDiscount, checkCoupon, generateCouponCode } from "@/lib/promotions/coupon";
 import { getPromoSettings } from "@/lib/data/promotions";
 import { countPriorTrips, resolveLoyaltyTier } from "@/lib/data/loyalty";
@@ -206,16 +206,21 @@ export async function submitTourRequest(
         //     A group with more than one nationality is not priced: one
         //     nationality would price everyone (T02.5). Staff are told in the
         //     message, and the traveller was shown no estimate.
-        const manualQuote = data.mixedNationality === true;
-        if (manualQuote) {
-            doc.message = [
-                "[Manual quote needed: the group has more than one nationality, so no estimate was shown.]",
-                doc.message,
-            ]
+        const manualReason = manualQuoteReason({
+            country: parsed.data.country,
+            mixedNationality: data.mixedNationality === true,
+        });
+        if (customItinerary && manualReason) {
+            const why: Record<ManualQuoteReason, string> = {
+                mixed: "the group has more than one nationality",
+                unpriced_nationality: "this nationality is not priced automatically",
+                no_nationality: "no nationality was given",
+            };
+            doc.message = [`[Manual quote needed: ${why[manualReason]}, so no estimate was shown.]`, doc.message]
                 .filter(Boolean)
                 .join("\n\n");
         }
-        if (customItinerary && !manualQuote) {
+        if (customItinerary && !manualReason) {
             try {
                 const [costs, allExperiences, allHotels] = await Promise.all([
                     settingsDb.getAllCosts(),

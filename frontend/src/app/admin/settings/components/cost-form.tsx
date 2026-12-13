@@ -340,16 +340,16 @@ export function CostForm({ initialData, action, title: pageTitle }: CostFormProp
                                     variant="outline"
                                     className="bg-white text-xs border-amber-200 hover:bg-amber-100 hover:text-amber-900 justify-start h-auto py-3 px-4 flex flex-col items-start gap-1"
                                     onClick={() => {
-                                        form.setValue("title", "SDF - Child (6-12)");
+                                        form.setValue("title", "SDF - Child (6-11)");
                                         form.setValue("price", 50);
                                         form.setValue("type", "daily");
                                         form.setValue("appliesTo", "international");
                                         form.setValue("chargeBasis", "per_person");
                                         form.setValue("travelerCategory", "child_6_12");
-                                        form.setValue("description", "Sustainable Development Fee for children aged 6-12 ($50/night)");
+                                        form.setValue("description", "Sustainable Development Fee for children aged 6 to under 12 ($50/night)");
                                     }}
                                 >
-                                    <span className="font-bold">Child (Age 6-12)</span>
+                                    <span className="font-bold">Child (Age 6-11)</span>
                                     <span className="text-[10px] opacity-70 italic">$50 USD per person / night</span>
                                 </Button>
                                 <Button

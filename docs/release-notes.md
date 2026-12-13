@@ -84,9 +84,11 @@ the release identifiers in the code history.
   night, not per day: a 7-day custom trip no longer pays for 7 nights. The SDF
   end date is updated to 31 Dec 2029, following the Department of Tourism
   announcement of 1 Nov 2026.
-- Age bands read "Children 6–12" and "Adults 13+" everywhere: builder,
+- Age bands read "Children 6–11" and "Adults 12+" everywhere: builder,
   summary, emails and admin. Before, both bands claimed age 12. The
-  calculation is unchanged.
+  calculation is unchanged. (13 Dec: corrected from "6–12 / 13+" to the
+  Department of Tourism's wording, "aged between 6 years and who have not yet
+  turned 12", so a 12-year-old is an adult.)
 - One step count only ("Step n of 4"); the conflicting "Step 1 of 2" is gone.
 - Package price reads "Price from $2,425, USD per person" (was "Investment
   $2,425"), and is no longer cut off on mid-size screens.
@@ -94,7 +96,7 @@ the release identifiers in the code history.
   fees scale with the party, but hotels and experiences are added once, so
   the basis needs BUT's approval first.
 - Builder totals now also say who they were worked out for (13 Dec), for
-  example "For 2 Adults (13+), 1 Child (6–12)", under the total in the price
+  example "For 2 Adults (12+), 1 Child (6–11)", under the total in the price
   box and on the details step. It is read from the traveller counts, so it
   changes when they do. It states the party, not a per-person or per-group
   basis, which is still BUT's call.
@@ -113,6 +115,15 @@ the release identifiers in the code history.
   party (the same two travellers were quoted USD 438 or 1,550). No database
   change: a proper "manual quote" field in the admin would need a migration.
   Other cases still need BUT's list (question 2 and the rest of the sheet).
+- More cases go to a manual quote (13 Dec): Bangladeshi and Maldivian
+  nationals (their rates are not set out on the official pages and sources
+  disagree) and any estimate with no nationality chosen, which used to be
+  priced as international. The SDF and the visa fee are charged per person by
+  passport, so the mixed-group rule above matches the official basis.
+- Waiting for approval: a database change (see
+  `docs/pending-database-changes.md`) to rename the child fee rows to "6–11"
+  and to charge children the USD 40 visa fee that every visitor pays. The
+  quoting code needs no change for it.
 - A table of 16 test cases with the site's actual totals is in the tracker
   ("Price tests") for BUT to fill in the expected figures. It lists six
   questions about cases the calculator does not handle yet.
