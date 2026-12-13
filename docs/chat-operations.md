@@ -83,8 +83,9 @@ deployments share the live database unless a separate one is set up.
 - A sent conversation is stored with the enquiry, so it follows the enquiry
   retention period (T07.3). **[BUT to confirm]** That retention period.
 - The conversation is stored in the `chat_transcript` column, added by migration
-  `20261212000000_tour_request_chat_transcript.sql`. Until that migration runs,
-  the conversation is added to the enquiry's message instead.
+  `20261212000000_tour_request_chat_transcript.sql` (applied to production on
+  13 Dec 2026). If the column were ever missing, the conversation would be
+  added to the enquiry's message instead.
 - **[BUT to confirm]** The "Automated assistant" label, the notice and the
   button wording. They are placeholders in
   `frontend/src/components/chat/chat-widget.tsx`.

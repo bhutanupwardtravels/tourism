@@ -140,9 +140,9 @@ the release identifiers in the code history.
 - A reply cut off by the AI service now says so instead of ending silently.
 - `npm run test:chat` asks the letter's 6 acceptance questions and writes a
   report of the actual replies.
-- **Before release:** run migration
-  `20261212000000_tour_request_chat_transcript.sql`. Until it runs, chat
-  enquiries are still saved, with the conversation in the message.
+- Migration `20261212000000_tour_request_chat_transcript.sql` was applied
+  to production on 13 Dec, so sent chats are stored as their own
+  conversation.
 
 ### T07: Handover and security (12 Dec)
 
@@ -182,10 +182,9 @@ the release identifiers in the code history.
   currency and basis. A tour with neither set keeps today's wording ("USD per
   person"), so nothing changes on the live site until BUT enters the approved
   values. Price sorting on /tours now compares only like with like (same
-  currency and basis) and lists tours without a price last. **Needs a
-  database change** (migration `20261212000001_tour_price_terms`) before the
-  new fields can be saved; until then saving a tour works exactly as before,
-  and choosing a currency gives a message saying the change is needed.
+  currency and basis) and lists tours without a price last. The database
+  change it needs (migration `20261212000001_tour_price_terms`) was applied
+  to production on 13 Dec, so the new fields can be saved.
 
 ### T10: FAQ (12 Dec, 842cd79)
 
