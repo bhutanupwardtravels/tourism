@@ -13,9 +13,10 @@ import {
     CommandList,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
+import { FLEXIBLE_TRAVEL_DATE } from "@/lib/travel-date";
 
 interface MonthSelectProps {
-    value: string; // stored as "March 2027" (year kept internally so it stays unambiguous), displayed as just "March"
+    value: string; // "March 2027" (year kept so it stays unambiguous, displayed as just "March"), or FLEXIBLE_TRAVEL_DATE
     onChange: (value: string) => void;
     placeholder?: string;
     monthsAhead?: number; // how many upcoming months to list, starting this month
@@ -37,7 +38,7 @@ export function MonthSelect({ value, onChange, placeholder = "Select month", mon
         });
     }, [monthsAhead]);
 
-    const displayLabel = value ? value.split(" ")[0] : "";
+    const displayLabel = !value ? "" : value === FLEXIBLE_TRAVEL_DATE ? FLEXIBLE_TRAVEL_DATE : value.split(" ")[0];
 
     return (
         <Popover open={open} onOpenChange={setOpen}>
@@ -64,6 +65,24 @@ export function MonthSelect({ value, onChange, placeholder = "Select month", mon
                     <CommandList className="max-h-72">
                         <CommandEmpty>No month found.</CommandEmpty>
                         <CommandGroup>
+                            <CommandItem
+                                value={FLEXIBLE_TRAVEL_DATE}
+                                onSelect={() => {
+                                    onChange(FLEXIBLE_TRAVEL_DATE);
+                                    setOpen(false);
+                                }}
+                                className="rounded-none"
+                            >
+                                <Check
+                                    className={cn(
+                                        "size-4",
+                                        value === FLEXIBLE_TRAVEL_DATE ? "opacity-100" : "opacity-0"
+                                    )}
+                                />
+                                {FLEXIBLE_TRAVEL_DATE}
+                            </CommandItem>
+                        </CommandGroup>
+                        <CommandGroup heading="Or choose a month">
                             {months.map((month) => (
                                 <CommandItem
                                     key={month.full}

@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 // Button and DropdownMenu components removed as they are unused
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { formatTravelDate } from "@/lib/travel-date";
 import { RequestStatus, TourRequest } from "../types";
 import { DataTableRowActions } from "./data-table-row-actions";
 import { EmailProblemIcon } from "./email-delivery";
@@ -73,9 +74,9 @@ export const columns: ColumnDef<TourRequest>[] = [
         cell: ({ row }) => (
             <div className="flex flex-col">
                 <span className="text-xs font-bold text-zinc-700">
-                    {formatDateSafe(row.original.travelDate, "MMM d, yyyy")}
+                    {formatTravelDate(row.original)}
                 </span>
-                <span className="text-[10px] text-zinc-400 uppercase font-medium tracking-tight">Proposed Date</span>
+                <span className="text-[10px] text-zinc-400 uppercase font-medium tracking-tight">Requested</span>
             </div>
         )
     },

@@ -6,6 +6,7 @@ import { Mail, Calendar, Users, Eye, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
+import { formatTravelDate } from "@/lib/travel-date";
 import { TourRequest, RequestStatus } from "../types";
 import { format, isValid } from "date-fns";
 
@@ -110,7 +111,7 @@ export function TourRequestCard({ request, isMobile }: TourRequestCardProps) {
                             <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-500">Travel Date</div>
                             <div className="flex items-center gap-2 text-xs font-medium text-slate-700">
                                 <Calendar className="w-4 h-4 text-zinc-400" />
-                                <span>{formatDate(request.travelDate, "MMM d, yyyy")}</span>
+                                <span>{formatTravelDate(request)}</span>
                             </div>
                         </div>
                         <div className="space-y-1.5">
