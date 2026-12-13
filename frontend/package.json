@@ -9,6 +9,7 @@
     "lint": "eslint",
     "seed:dummy": "node scripts/seed-dummy-data.js",
     "seed:admin": "node scripts/seed-admin-user.js",
+    "export:storage": "tsx scripts/export-storage.ts",
     "test:chat": "node scripts/chat-acceptance.mjs"
   },
   "dependencies": {
