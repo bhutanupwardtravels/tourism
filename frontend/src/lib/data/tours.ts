@@ -22,25 +22,32 @@ const COLUMNS = [
     // admin has set them, so saves keep working before that migration runs.
     "price_currency",
     "price_basis",
+    "route_summary",
+    "hotel_status",
+    "seo_title",
+    "seo_description",
 ];
 
 /**
  * PostgREST's error when a write names a column the table doesn't have. Here
- * that means the price-terms migration hasn't been applied yet.
+ * that means an optional tour field's migration hasn't been applied yet.
  */
 function explainWriteError(error: { code?: string; message?: string }): Error {
-    if (error.code === "PGRST204" && /price_(currency|basis)/.test(error.message ?? "")) {
-        return new PriceTermsMigrationMissingError();
+    if (error.code === "PGRST204") {
+        if (/price_(currency|basis)/.test(error.message ?? "")) {
+            return new TourMigrationMissingError("20261212000001_tour_price_terms");
+        }
+        if (/route_summary|hotel_status|seo_title|seo_description/.test(error.message ?? "")) {
+            return new TourMigrationMissingError("20261214000001_tour_editorial_details");
+        }
     }
     return error as Error;
 }
 
-export class PriceTermsMigrationMissingError extends Error {
-    constructor() {
-        super(
-            "Price currency and basis can't be saved yet: apply the database migration 20261212000001_tour_price_terms first."
-        );
-        this.name = "PriceTermsMigrationMissingError";
+export class TourMigrationMissingError extends Error {
+    constructor(migration: string) {
+        super(`Tour details cannot be saved until database migration ${migration} is applied.`);
+        this.name = "TourMigrationMissingError";
     }
 }
 

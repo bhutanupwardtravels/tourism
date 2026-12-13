@@ -169,6 +169,10 @@ export function TourForm({ initialData, action, title: pageTitle, allCosts = [] 
             description: "",
             image: "",
             duration: "",
+            routeSummary: "",
+            hotelStatus: "",
+            seoTitle: "",
+            seoDescription: "",
             price: 0,
             priority: 0,
             category: "",
@@ -187,10 +191,10 @@ export function TourForm({ initialData, action, title: pageTitle, allCosts = [] 
         [rawSelectedCostIds]
     );
 
-    // ── Auto-slug ────────────────────────────────────────────────────────────
+    // Generate the public URL for new tours and preserve it after creation.
     React.useEffect(() => {
-        if (watchedTitle) setValue("slug", generateSlug(watchedTitle));
-    }, [watchedTitle, setValue]);
+        if (!initialData && watchedTitle) setValue("slug", generateSlug(watchedTitle));
+    }, [initialData, watchedTitle, setValue]);
 
     // ── Auto-duration ────────────────────────────────────────────────────────
     React.useEffect(() => {
@@ -485,6 +489,10 @@ export function TourForm({ initialData, action, title: pageTitle, allCosts = [] 
         // saves the same columns as before T09.3.
         if (priceCurrency || initialCurrency) formData.append("priceCurrency", priceCurrency);
         if (priceBasis || initialBasis) formData.append("priceBasis", priceBasis);
+        if (data.routeSummary || initialData?.routeSummary) formData.append("routeSummary", data.routeSummary ?? "");
+        if (data.hotelStatus || initialData?.hotelStatus) formData.append("hotelStatus", data.hotelStatus ?? "");
+        if (data.seoTitle || initialData?.seoTitle) formData.append("seoTitle", data.seoTitle ?? "");
+        if (data.seoDescription || initialData?.seoDescription) formData.append("seoDescription", data.seoDescription ?? "");
         formData.append("priority", String(data.priority));
         formData.append("highlights", JSON.stringify(data.highlights || []));
         formData.append("days", JSON.stringify(days));
@@ -575,12 +583,35 @@ export function TourForm({ initialData, action, title: pageTitle, allCosts = [] 
                         />
                         <p className="text-[10px] text-zinc-500 italic">These costs factor into the auto-calculated price.</p>
                     </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="tour-route-summary" className="text-black font-medium">Route or suitability</Label>
+                        <Input id="tour-route-summary" {...register("routeSummary")} maxLength={120} className="bg-white border-gray-200 text-black" />
+                        {errors.routeSummary && <p className="text-xs text-red-500">{errors.routeSummary.message}</p>}
+                    </div>
+
+                    <div className="space-y-2">
+                        <Label htmlFor="tour-hotel-status" className="text-black font-medium">Named hotel status</Label>
+                        <Input id="tour-hotel-status" {...register("hotelStatus")} maxLength={80} className="bg-white border-gray-200 text-black" />
+                        {errors.hotelStatus && <p className="text-xs text-red-500">{errors.hotelStatus.message}</p>}
+                    </div>
                 </div>
 
                 <div className="space-y-2">
                     <Label className="text-black font-medium">Description *</Label>
                     <Textarea {...register("description")} placeholder="Describe the tour..." className="min-h-[120px] bg-white border-gray-200 text-black resize-none" />
                     {errors.description && <p className="text-xs text-red-500">{errors.description.message}</p>}
+                </div>
+
+                <div className="grid gap-6 md:grid-cols-2">
+                    <div className="space-y-2">
+                        <Label htmlFor="tour-seo-title" className="text-black font-medium">Search title</Label>
+                        <Input id="tour-seo-title" {...register("seoTitle")} className="bg-white border-gray-200 text-black" />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="tour-seo-description" className="text-black font-medium">Search description</Label>
+                        <Textarea id="tour-seo-description" {...register("seoDescription")} className="bg-white border-gray-200 text-black" />
+                    </div>
                 </div>
 
                 <ImageUpload
@@ -914,7 +945,7 @@ export function TourForm({ initialData, action, title: pageTitle, allCosts = [] 
                                     onChange={(e) => setPriceCurrency(e.target.value)}
                                     className="h-9 w-full border border-gray-200 bg-white px-2 text-sm text-black"
                                 >
-                                    <option value="">Not set (shows USD)</option>
+                                    <option value="">Not set</option>
                                     {currencyOptions.map((code) => (
                                         <option key={code} value={code}>{code}</option>
                                     ))}
@@ -928,14 +959,14 @@ export function TourForm({ initialData, action, title: pageTitle, allCosts = [] 
                                     onChange={(e) => setPriceBasis(e.target.value)}
                                     className="h-9 w-full border border-gray-200 bg-white px-2 text-sm text-black"
                                 >
-                                    <option value="">Not set (shows per person)</option>
+                                    <option value="">Not set</option>
                                     <option value="per_person">Per person</option>
                                     <option value="per_group">Per group</option>
                                 </select>
                             </div>
                         </div>
                         <p className="text-xs text-neutral-500">
-                            Set both to the approved currency and basis; the website shows them with the price.
+                            Enter an approved amount, currency and basis to display a starting price. Otherwise, the website shows “Request an itemised quote.”
                             {autoPrice
                                 ? " The price is calculated from the itinerary in USD per person."
                                 : " The itinerary total is in USD per person, so it is not used: enter the approved price by hand."}

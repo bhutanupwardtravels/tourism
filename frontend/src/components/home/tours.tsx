@@ -55,8 +55,7 @@ export function FeaturedItinerary({ itineraries }: FeaturedItineraryProps) {
                             Trips You Can <span className="italic font-serif normal-case text-amber-600">Book</span>
                         </h2>
                         <p className="mt-4 text-gray-500 font-light leading-relaxed">
-                            Fully guided itineraries with everything priced up front — hotels, guide,
-                            transport and the Sustainable Development Fee included.
+                            Fully guided itineraries with hotels, transport and the Sustainable Development Fee included.
                         </p>
                     </Reveal>
 

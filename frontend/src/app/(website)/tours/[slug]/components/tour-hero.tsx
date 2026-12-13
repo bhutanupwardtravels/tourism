@@ -6,7 +6,7 @@ import { motion } from "framer-motion";
 import { Clock, Tag, BedDouble } from "lucide-react";
 import { TierBadge } from "@/components/common/tier-badge";
 import { TIER_META, type TourPricing } from "@/lib/pricing/tour-tier";
-import { QUOTE_FALLBACK, formatTourPrice, hasApprovedPrice, priceBasisWords, tourLengthLabel, tourPriceTerms, type TourPriceFields } from "@/lib/pricing/tour-display";
+import { QUOTE_FALLBACK, formatTourPrice, priceBasisWords, publishedTourPrice, tourHotelLabel, tourLengthLabel, type TourPriceFields } from "@/lib/pricing/tour-display";
 
 interface TourHeroProps {
     title: string;
@@ -17,6 +17,8 @@ interface TourHeroProps {
     /** Currency and basis of the price (T09.3). */
     priceTerms?: TourPriceFields;
     pricing?: TourPricing;
+    routeSummary?: string | null;
+    hotelStatus?: string | null;
 }
 
 
@@ -27,14 +29,16 @@ export function TourHero({
     duration,
     price,
     priceTerms,
-    pricing
+    pricing,
+    routeSummary,
+    hotelStatus,
 }: TourHeroProps) {
     // Same details and wording as the tour card (T09.5): "7 days · 6 nights",
     // the price with its currency and basis, or the itemised-quote fallback when
     // there is no approved price (0 used to show as "$0").
     const lengthLabel = tourLengthLabel(pricing, duration);
-    const hasPrice = hasApprovedPrice(price);
-    const terms = tourPriceTerms(priceTerms);
+    const publishedPrice = publishedTourPrice(price, priceTerms);
+    const hotelLabel = tourHotelLabel(pricing?.signatureStay, hotelStatus);
 
     return (
         <div className="relative flex min-h-[90vh] w-full flex-col items-center justify-center overflow-hidden bg-white px-6 pb-28 pt-36 md:pt-44">
@@ -89,6 +93,8 @@ export function TourHero({
                         ))}
                     </h1>
 
+                    {routeSummary && <p className="max-w-2xl wrap-break-word text-base text-white/90">{routeSummary}</p>}
+
                     {/* Hairline gaps over a tinted wrapper, rather than free-standing
                         vertical rules: dividers drawn as siblings dangle in the wrong
                         place the moment the row wraps. */}
@@ -111,13 +117,13 @@ export function TourHero({
                                         <Tag className="w-6 h-6 text-amber-500" />
                                     </div>
                                     <div className="min-w-0 text-left">
-                                        {hasPrice ? (
+                                        {publishedPrice ? (
                                             <>
                                                 <span className="block font-mono text-xs text-gray-400 uppercase tracking-widest mb-1">Pricing From</span>
-                                                <span className="font-light tracking-widest text-lg md:text-xl uppercase text-white">{formatTourPrice(price, terms.currency)}</span>
+                                                <span className="font-light tracking-widest text-lg md:text-xl uppercase text-white">{formatTourPrice(publishedPrice.amount, publishedPrice.currency)}</span>
                                                 <span className="block font-mono text-[12px] text-gray-300 tracking-normal mt-1 normal-case">
-                                                    {terms.currency} {priceBasisWords(terms.basis)} · SDF included
-                                                    {terms.basis === "per_person" && " · group rates available"}
+                                                    {publishedPrice.currency} {priceBasisWords(publishedPrice.basis)} · SDF included
+                                                    {publishedPrice.basis === "per_person" && " · group rates available"}
                                                 </span>
                                             </>
                                         ) : (
@@ -139,7 +145,7 @@ export function TourHero({
                                     </div>
                                     <div className="min-w-0 text-left">
                                         <span className="block font-mono text-xs text-gray-400 uppercase tracking-widest mb-1">Accommodation</span>
-                                        <TierBadge tier={pricing.tier} signatureStay={pricing.signatureStay} variant="dark" />
+                                        <TierBadge tier={pricing.tier} signatureStay={hotelLabel} variant="dark" />
                                         <span className="block font-mono text-[12px] text-gray-300 tracking-normal mt-1 normal-case">{TIER_META[pricing.tier].summary}</span>
                                     </div>
                                 </div>

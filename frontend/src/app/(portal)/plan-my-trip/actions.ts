@@ -36,7 +36,7 @@ export async function getPlanMyTripData(): Promise<PlanMyTripData> {
             destinationDb.getAllDestinations(),
             experienceDb.getAllExperiences(),
             hotelDb.getAllHotels(),
-            settingsDb.getAllCosts()
+            settingsDb.getEstimatorCosts()
         ]);
 
         // Every tour is offered here, featured ones first.
@@ -223,7 +223,7 @@ export async function submitTourRequest(
         if (customItinerary && !manualReason) {
             try {
                 const [costs, allExperiences, allHotels] = await Promise.all([
-                    settingsDb.getAllCosts(),
+                    settingsDb.getEstimatorCosts(),
                     experienceDb.getAllExperiences(),
                     hotelDb.getAllHotels(),
                 ]);

@@ -21,7 +21,7 @@ import { OptionSelect } from "@/components/common/option-select";
 import { COUNTRIES } from "@/lib/countries";
 import { applyDiscount } from "@/lib/pricing/quote";
 import { TIER_META } from "@/lib/pricing/tour-tier";
-import { QUOTE_FALLBACK, formatTourPrice, hasApprovedPrice, priceBasisLabel, tourLengthLabel, tourPriceTerms } from "@/lib/pricing/tour-display";
+import { QUOTE_FALLBACK, formatTourPrice, priceBasisLabel, publishedTourPrice, tourHotelLabel, tourLengthLabel } from "@/lib/pricing/tour-display";
 import { joinPhone, validatePhoneNumber } from "@/lib/validation/phone";
 
 const TRAVELER_OPTIONS = [
@@ -105,18 +105,12 @@ export function TourRequestForm({
         couponCode: "",
     });
 
-    // The card price is the per-person headline for the package. Showing the
-    // struck-through original next to the discounted figure is the whole point
-    // of resolving the discount this early — advisory, like everything else here.
-    const listPrice = selectedTour?.price ?? 0;
-    const hasPrice = hasApprovedPrice(listPrice);
-    const priceTerms = tourPriceTerms(selectedTour);
-    const discountedPrice = applyDiscount(listPrice, discount.percent);
-    const showsDiscountedPrice = discount.percent > 0 && hasPrice;
+    const price = publishedTourPrice(selectedTour?.price, selectedTour);
+    const discountedPrice = price && discount.percent > 0 ? applyDiscount(price.amount, discount.percent) : null;
     // The same details the tour card shows (T09.5): length, accommodation style
     // and named hotel, and the price with its basis or the quote fallback.
     const tier = selectedTour?.pricing?.tier ?? null;
-    const signatureStay = selectedTour?.pricing?.signatureStay ?? null;
+    const hotelLabel = tourHotelLabel(selectedTour?.pricing?.signatureStay, selectedTour?.hotelStatus);
     const lengthLabel = tourLengthLabel(selectedTour?.pricing, selectedTour?.duration);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -282,40 +276,39 @@ export function TourRequestForm({
                                 <p className="text-white/60 text-sm font-light italic mb-6 line-clamp-2">
                                     &quot;{selectedTour?.description}&quot;
                                 </p>
+                                {selectedTour?.routeSummary && (
+                                    <p className="mb-4 wrap-break-word text-sm text-white/80">{selectedTour.routeSummary}</p>
+                                )}
                                 {tier && (
                                     <p title={TIER_META[tier].summary} className="mb-4 flex items-start gap-2 text-[13px] text-white/80">
                                         <BedDouble className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden />
-                                        <span className="min-w-0">
+                                        <span className="min-w-0 wrap-break-word">
                                             <span className="font-medium text-white">{TIER_META[tier].label}</span> accommodation
-                                            {signatureStay && <span className="text-white/70"> · {signatureStay}</span>}
+                                            {hotelLabel && <span className="text-white/70"> · {hotelLabel}</span>}
                                         </span>
                                     </p>
                                 )}
                                 <div className="border-t border-white/20 pt-6 flex justify-between items-end">
                                     <div>
-                                        {/* Was "Investment $2,425" with no currency or basis (T02). The
-                                            package price is the per-person figure for one international
-                                            adult (see the admin tour form), the same "from ... /person"
-                                            the tour cards show. */}
-                                        <span className="block text-[8px] uppercase tracking-widest text-white/50 mb-1">{hasPrice ? "Price from" : "Price"}</span>
-                                        {!hasPrice ? (
+                                        <span className="block text-[8px] uppercase tracking-widest text-white/50 mb-1">{price ? "Price from" : "Price"}</span>
+                                        {!price ? (
                                             <p className="font-mono text-sm text-amber-500">{QUOTE_FALLBACK}</p>
-                                        ) : showsDiscountedPrice ? (
+                                        ) : discountedPrice ? (
                                             <div className="flex items-baseline gap-2">
                                                 <p className="font-mono text-sm text-white/40 line-through">
-                                                    {formatTourPrice(listPrice, priceTerms.currency)}
+                                                    {formatTourPrice(price.amount, price.currency)}
                                                 </p>
                                                 <p className="font-mono text-lg text-amber-500">
-                                                    {formatTourPrice(discountedPrice.total, priceTerms.currency)}
+                                                    {formatTourPrice(discountedPrice.total, price.currency)}
                                                 </p>
                                             </div>
                                         ) : (
                                             <p className="font-mono text-lg text-amber-500">
-                                                {formatTourPrice(listPrice, priceTerms.currency)}
+                                                {formatTourPrice(price.amount, price.currency)}
                                             </p>
                                         )}
-                                        {hasPrice && <span className="block text-[10px] text-white/70 mt-1">{priceBasisLabel(priceTerms)}</span>}
-                                        {showsDiscountedPrice && (
+                                        {price && <span className="block text-[10px] text-white/70 mt-1">{priceBasisLabel(price)}</span>}
+                                        {discountedPrice && (
                                             <span className="block text-[8px] uppercase tracking-widest text-amber-500/70 mt-1">
                                                 {discount.percent}% {discount.kind === "loyalty" ? "membership" : "code"} discount
                                             </span>
@@ -332,7 +325,7 @@ export function TourRequestForm({
                 </div>
 
                 <div className="lg:col-span-8">
-                    <form onSubmit={handleSubmit} className="space-y-16">
+                    <form method="post" onSubmit={handleSubmit} className="space-y-16">
                         {/* The tour arrives pre-selected from the quote button; it can be
                             changed right here, without going back or retyping (T01). */}
                         {selectedTour && onTourChange && tourOptions.length > 1 && (

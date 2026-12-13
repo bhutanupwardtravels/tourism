@@ -2,7 +2,7 @@
 
 import * as tourDb from "@/lib/data/tours";
 import { isCurrencyCode, isPriceBasis } from "@/lib/pricing/tour-display";
-import { Tour, PaginatedTours } from "./schema";
+import { Tour, PaginatedTours, tourEditorialDetailsSchema } from "./schema";
 import { revalidatePath } from "next/cache";
 import { uploadImage } from "@/lib/upload";
 import { getAdminUser as auth } from "@/lib/supabase/server";
@@ -95,7 +95,24 @@ function readPriceTerms(formData: FormData): { value: Pick<Tour, "priceCurrency"
 }
 
 function saveErrorMessage(error: unknown, fallback: string): string {
-    return error instanceof tourDb.PriceTermsMigrationMissingError ? error.message : fallback;
+    return error instanceof tourDb.TourMigrationMissingError ? error.message : fallback;
+}
+
+function readEditorialDetails(formData: FormData) {
+    return tourEditorialDetailsSchema.safeParse({
+        routeSummary: formData.get("routeSummary") ?? undefined,
+        hotelStatus: formData.get("hotelStatus") ?? undefined,
+        seoTitle: formData.get("seoTitle") ?? undefined,
+        seoDescription: formData.get("seoDescription") ?? undefined,
+    });
+}
+
+function revalidatePublicTourPages() {
+    revalidatePath("/");
+    revalidatePath("/tours");
+    revalidatePath("/tours/[slug]", "page");
+    revalidatePath("/plan-my-trip");
+    revalidatePath("/llms.txt");
 }
 
 export async function createTourAction(prevState: ActionState, formData: FormData) {
@@ -103,6 +120,11 @@ export async function createTourAction(prevState: ActionState, formData: FormDat
     if (!session) return { success: false, message: "Unauthorized" };
 
     try {
+        const priceTerms = readPriceTerms(formData);
+        if ("error" in priceTerms) return { success: false, message: priceTerms.error };
+        const details = readEditorialDetails(formData);
+        if (!details.success) return { success: false, message: "Check the tour details and search metadata fields." };
+
         const title = formData.get("title") as string;
         const slug = formData.get("slug") as string;
         const category = formData.get("category") as string;
@@ -138,9 +160,6 @@ export async function createTourAction(prevState: ActionState, formData: FormDat
         const selectedCostIdsStr = formData.get("selectedCostIds") as string;
         const selectedCostIds = JSON.parse(selectedCostIdsStr || "[]");
 
-        const priceTerms = readPriceTerms(formData);
-        if ("error" in priceTerms) return { success: false, message: priceTerms.error };
-
         const tourData: Partial<Tour> = {
             title,
             slug,
@@ -154,12 +173,12 @@ export async function createTourAction(prevState: ActionState, formData: FormDat
             selectedCostIds,
             image: imageUrl,
             ...priceTerms.value,
+            ...details.data,
         };
 
         const id = await tourDb.createTour(tourData);
         revalidatePath("/admin/tours");
-        revalidatePath("/tours");
-        revalidatePath("/plan-my-trip");
+        revalidatePublicTourPages();
         return { success: true, message: "Tour created successfully", id: String(id) };
     } catch (error) {
         return { success: false, message: saveErrorMessage(error, "Failed to create tour") };
@@ -171,8 +190,12 @@ export async function updateTourAction(id: string, prevState: ActionState, formD
     if (!session) return { success: false, message: "Unauthorized" };
 
     try {
+        const priceTerms = readPriceTerms(formData);
+        if ("error" in priceTerms) return { success: false, message: priceTerms.error };
+        const details = readEditorialDetails(formData);
+        if (!details.success) return { success: false, message: "Check the tour details and search metadata fields." };
+
         const title = formData.get("title") as string;
-        const slug = formData.get("slug") as string;
         const category = formData.get("category") as string;
         const description = formData.get("description") as string;
         const duration = formData.get("duration") as string;
@@ -206,12 +229,9 @@ export async function updateTourAction(id: string, prevState: ActionState, formD
         const selectedCostIdsStr = formData.get("selectedCostIds") as string;
         const selectedCostIds = JSON.parse(selectedCostIdsStr || "[]");
 
-        const priceTerms = readPriceTerms(formData);
-        if ("error" in priceTerms) return { success: false, message: priceTerms.error };
-
+        // An edit must preserve the URL travellers and search engines already use.
         const tourData: Partial<Tour> = {
             title,
-            slug,
             category,
             description,
             duration,
@@ -222,15 +242,14 @@ export async function updateTourAction(id: string, prevState: ActionState, formD
             selectedCostIds,
             image: imageUrl,
             ...priceTerms.value,
+            ...details.data,
         };
 
         await tourDb.updateTour(id, tourData);
         revalidatePath("/admin/tours");
         revalidatePath(`/admin/tours/${id}`);
         revalidatePath(`/admin/tours/${id}/edit`);
-        revalidatePath("/tours");
-        revalidatePath("/plan-my-trip");
-        revalidatePath(`/tours/${slug}`);
+        revalidatePublicTourPages();
         return { success: true, message: "Tour updated successfully" };
     } catch (error) {
         return { success: false, message: saveErrorMessage(error, "Failed to update tour") };
@@ -242,12 +261,9 @@ export async function deleteTourAction(id: string) {
     if (!session) throw new Error("Unauthorized");
 
     try {
-        const tour = await tourDb.getTourById(id);
         await tourDb.deleteTour(id);
         revalidatePath("/admin/tours");
-        revalidatePath("/tours");
-        revalidatePath("/plan-my-trip");
-        if (tour?.slug) revalidatePath(`/tours/${tour.slug}`);
+        revalidatePublicTourPages();
         return { success: true, message: "Tour deleted successfully" };
     } catch {
         return { success: false, message: "Failed to delete tour" };

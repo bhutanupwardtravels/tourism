@@ -266,6 +266,7 @@ Tell us roughly when you want to travel and who&apos;s coming. We&apos;ll come b
                     {/* Main Form Form */}
                     <div className="lg:col-span-8">
                         <Reveal as="form" y={0} x={20} duration={1}
+                            method="post"
                             onSubmit={handleSubmit}
                             className="space-y-16">
                             {/* Personal Name Grid */}

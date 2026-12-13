@@ -160,7 +160,7 @@ export default async function RuleDetailPage({ params }: PageProps) {
                         <CardDescription>Private. Nothing on the site changes until it is approved.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <DraftEditor ruleId={rule.id} version={open} today={today} me={user?.email || user?.username || ""} />
+                        <DraftEditor ruleId={rule.id} ruleKey={rule.key} version={open} today={today} me={user?.email || user?.username || ""} />
                     </CardContent>
                 </Card>
             )}
@@ -206,8 +206,8 @@ export default async function RuleDetailPage({ params }: PageProps) {
                     <CardHeader>
                         <CardTitle className="text-black">Figures against the fee rows</CardTitle>
                         <CardDescription>
-                            The estimator charges the amounts in Admin → Fee Settings. This compares them with the figures
-                            in {open ? `the open version ${open.version}` : `live version ${live?.version}`}.
+                            This compares {open ? `open version ${open.version}` : `live version ${live?.version}`} with the defaults in Admin → Fee Settings.
+                            Selected figures replace the matching defaults once their approved version takes effect.
                         </CardDescription>
                     </CardHeader>
                     <CardContent>

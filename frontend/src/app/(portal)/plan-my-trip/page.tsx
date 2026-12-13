@@ -13,6 +13,9 @@ export const metadata: Metadata = buildMetadata({
     path: "/plan-my-trip",
 });
 
+// A scheduled rule can become active without another admin save.
+export const revalidate = 900;
+
 export default async function PlanMyTripPage() {
     const data = await getPlanMyTripData();
 

@@ -2,13 +2,14 @@ import { guides } from "@/lib/content/guides";
 import { siteUrl, SITE_NAME } from "@/lib/site";
 import { getAllTours } from "@/lib/data/tours";
 import { getFaqContent } from "@/lib/data/faq";
-import { formatTourPrice, hasApprovedPrice, priceBasisWords, tourPriceTerms } from "@/lib/pricing/tour-display";
+import { QUOTE_FALLBACK, formatTourPrice, priceBasisWords, publishedTourPrice } from "@/lib/pricing/tour-display";
 
 /** "from $2,425 USD per person", in the tour's own currency and basis (T09.3). */
-function priceLine(tour: { price?: number; priceCurrency?: string | null; priceBasis?: string | null }): string | null {
-    if (!hasApprovedPrice(tour.price)) return null;
-    const terms = tourPriceTerms(tour);
-    return `from ${formatTourPrice(tour.price, terms.currency)} ${terms.currency} ${priceBasisWords(terms.basis)}`;
+function priceLine(tour: TourSummary): string {
+    const price = publishedTourPrice(tour.price, tour);
+    return price
+        ? `from ${formatTourPrice(price.amount, price.currency)} ${price.currency} ${priceBasisWords(price.basis)}`
+        : QUOTE_FALLBACK;
 }
 
 export const revalidate = 900;

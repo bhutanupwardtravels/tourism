@@ -1,5 +1,5 @@
 import { z } from "@/lib/zod";
-import { RULE_TOPICS } from "./logic";
+import { estimatorFactAmount, RULE_TOPICS } from "./logic";
 
 /** A calendar date typed as YYYY-MM-DD that is a real day. Empty becomes null. */
 const day = z
@@ -22,6 +22,9 @@ export const factSchema = z.object({
         .regex(/^[a-z0-9_]{1,40}$/, "Use lower-case letters, numbers and underscores"),
     label: z.string().trim().min(1, "Give each figure a label").max(120),
     value: z.string().trim().min(1, "Give each figure a value").max(120),
+    useInEstimator: z.boolean().optional(),
+}).refine((fact) => !fact.useInEstimator || estimatorFactAmount(fact.value) !== null, {
+    path: ["value"], message: "Use a non-negative USD amount with at most two decimal places.",
 });
 
 export const draftSchema = z.object({

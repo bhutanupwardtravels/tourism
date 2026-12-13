@@ -1,6 +1,6 @@
 import { siteUrl, SITE_NAME } from "@/lib/site";
 import type { ContactContent } from "@/lib/data/contact";
-import { hasApprovedPrice, tourPriceTerms } from "@/lib/pricing/tour-display";
+import { publishedTourPrice } from "@/lib/pricing/tour-display";
 
 function abs(path: string): string {
     if (/^https?:\/\//.test(path)) return path;
@@ -183,6 +183,7 @@ interface TourLike {
 
 export function tourJsonLd(tour: TourLike) {
     const url = abs(`/tours/${tour.slug}`);
+    const price = publishedTourPrice(tour.price, tour);
     return {
         "@context": "https://schema.org",
         "@type": "TouristTrip",
@@ -203,12 +204,12 @@ export function tourJsonLd(tour: TourLike) {
                 })),
         },
         // Only with an approved price, in the currency the page shows (T09.3).
-        ...(hasApprovedPrice(tour.price)
+        ...(price
             ? {
                   offers: {
                       "@type": "Offer",
-                      price: tour.price,
-                      priceCurrency: tourPriceTerms(tour).currency,
+                      price: price.amount,
+                      priceCurrency: price.currency,
                       availability: "https://schema.org/InStock",
                       url,
                   },

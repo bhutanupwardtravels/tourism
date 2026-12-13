@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { formatTourPrice, hasApprovedPrice, priceBasisWords, tourPriceTerms, type TourPriceFields } from "@/lib/pricing/tour-display";
+import { QUOTE_FALLBACK, formatTourPrice, priceBasisWords, publishedTourPrice, type TourPriceFields } from "@/lib/pricing/tour-display";
 
 /**
  * Published on <html> so the other two bottom-anchored elements — the chat
@@ -57,9 +57,10 @@ export function TourActionBar({ slug, title, duration, price, priceTerms }: Tour
         };
     }, [visible]);
 
-    // No price line at all without an approved price (a 0 used to read "$0 pp").
-    const terms = tourPriceTerms(priceTerms);
-    const formattedPrice = hasApprovedPrice(price) ? formatTourPrice(price, terms.currency) : null;
+    const publishedPrice = publishedTourPrice(price, priceTerms);
+    const priceLabel = publishedPrice
+        ? `from ${formatTourPrice(publishedPrice.amount, publishedPrice.currency)} ${publishedPrice.currency} ${priceBasisWords(publishedPrice.basis, true)} · SDF included`
+        : QUOTE_FALLBACK;
 
     return (
         <div
@@ -73,8 +74,7 @@ export function TourActionBar({ slug, title, duration, price, priceTerms }: Tour
                 <div className="min-w-0 flex-1">
                     <p className="truncate text-[13px] font-medium text-white">{title}</p>
                     <p className="text-[11px] text-white/60">
-                        {duration}
-                        {formattedPrice && ` · from ${formattedPrice} ${priceBasisWords(terms.basis, true)} · SDF included`}
+                        {duration && `${duration} · `}{priceLabel}
                     </p>
                 </div>
                 <Link

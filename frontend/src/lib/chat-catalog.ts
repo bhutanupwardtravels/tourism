@@ -2,17 +2,17 @@ import { getAllTours } from "@/lib/data/tours";
 import { getAllDestinations } from "@/lib/data/destinations";
 import { getAllExperiences } from "@/lib/data/experiences";
 import { getAllHotels } from "@/lib/data/hotels";
-import { getAllCosts } from "@/lib/data/settings";
+import { getEstimatorCosts } from "@/lib/data/settings";
 import { getAboutContent } from "@/lib/data/about";
 import { getContactContent } from "@/lib/data/contact";
 import { costAppliesTo } from "@/lib/pricing/quote";
-import { formatTourPrice, hasApprovedPrice, priceBasisWords, tourPriceTerms } from "./pricing/tour-display";
+import { formatTourPrice, priceBasisWords, publishedTourPrice } from "./pricing/tour-display";
 
 /** A tour's price for the assistant, in its own currency and basis (T09.3). */
 function chatPrice(t: { price?: number; priceCurrency?: string | null; priceBasis?: string | null }): string {
-    if (!hasApprovedPrice(t.price)) return "no published price (offer an itemised quote)";
-    const terms = tourPriceTerms(t);
-    return `from ${formatTourPrice(t.price, terms.currency)} ${terms.currency} ${priceBasisWords(terms.basis)}`;
+    const price = publishedTourPrice(t.price, t);
+    if (!price) return "no published price (offer an itemised quote)";
+    return `from ${formatTourPrice(price.amount, price.currency)} ${price.currency} ${priceBasisWords(price.basis)}`;
 }
 
 // SECURITY BOUNDARY: this file is the entire set of data the chatbot can see.
@@ -69,7 +69,7 @@ export async function getCatalogContext(): Promise<string> {
             getAllDestinations(),
             getAllExperiences(),
             getAllHotels(),
-            getAllCosts(),
+            getEstimatorCosts(),
             getAboutContent().catch(() => null),
             getContactContent().catch(() => null),
         ]);

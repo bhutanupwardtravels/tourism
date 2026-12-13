@@ -7,7 +7,7 @@ import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { filterChip } from "@/components/common/filter-chip";
 import { TIER_META, TIER_ORDER, tripDays, type TourTier } from "@/lib/pricing/tour-tier";
-import { hasApprovedPrice, tourPriceTerms } from "@/lib/pricing/tour-display";
+import { publishedTourPrice } from "@/lib/pricing/tour-display";
 
 /**
  * Price sort (T09.3). Prices are only compared within the same currency and
@@ -20,16 +20,14 @@ function comparePrices(
     b: { price: number; priceCurrency?: string | null; priceBasis?: string | null },
     descending: boolean
 ): number {
-    const aPriced = hasApprovedPrice(a.price);
-    const bPriced = hasApprovedPrice(b.price);
-    if (aPriced !== bPriced) return aPriced ? -1 : 1;
-    if (!aPriced) return 0;
-    const ta = tourPriceTerms(a);
-    const tb = tourPriceTerms(b);
+    const ta = publishedTourPrice(a.price, a);
+    const tb = publishedTourPrice(b.price, b);
+    if (!ta) return tb ? 1 : 0;
+    if (!tb) return -1;
     const ka = `${ta.currency}|${ta.basis}`;
     const kb = `${tb.currency}|${tb.basis}`;
     if (ka !== kb) return ka < kb ? -1 : 1;
-    return descending ? b.price - a.price : a.price - b.price;
+    return descending ? tb.amount - ta.amount : ta.amount - tb.amount;
 }
 
 /** Recommended order uses the operator's own priority/featured flags. */
