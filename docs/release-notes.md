@@ -78,6 +78,17 @@ the release identifiers in the code history.
   nothing said it could be tapped. It now reads "Select a date" until a date is
   chosen. Computers already show their own date hint and are unchanged.
 
+### T02.5: Manual-quote flag (13 Dec evening, migration applied)
+
+- When a bespoke trip is not priced (more than one nationality, a nationality we
+  do not price, or none given), the enquiry now also carries a
+  `manual_quote_reason` instead of only a note in the message text.
+- Admin → Tour Requests: a blue "Manual quote" badge on the row, the reason at
+  the top of the request, and a "Manual quote only" filter next to "Unread only".
+- The note at the top of the message and the emails to staff are unchanged.
+- Needs the migration `20261214000002_tour_request_manual_quote.sql`; see
+  `docs/pending-database-changes.md`. Checked: type check, lint and build pass.
+
 ### T02: Trip estimator (6 and 12 Dec, f2cd9e3, 010ba30) — needs retest
 
 - Daily fees (including the Sustainable Development Fee) are charged per
@@ -193,6 +204,11 @@ the release identifiers in the code history.
   copy, T05.3), and all 7 tour images hosted on outside sites.
 - Checked again 13 Dec: `www` still redirects with a 307. Changing it to a
   308 is a Vercel Domains setting on BUT's account.
+- **Fixed 13 Dec (a Vercel setting, no release):** `www.bhutanupwardtravels.bt`
+  was not a domain on the Vercel project, so Vercel answered with a default
+  307. It is now added as a redirect to `bhutanupwardtravels.bt`, type 308
+  Permanent; the main domain was not changed. Checked: `www` gives 308 to
+  `https://bhutanupwardtravels.bt/`, the main domain gives 200.
 
 ### T06: Chat (12 Dec, bdbec96, f2cd9e3)
 
@@ -206,7 +222,7 @@ the release identifiers in the code history.
   email, phone or a page such as the enquiry form). Nothing is filled in yet,
   so the live chat is unchanged until BUT enters the approved wording.
 
-### T06.4: Chat handoff and disclosure (built, not yet released)
+### T06.4: Chat handoff and disclosure (built, released)
 
 - The chat now says it is automated, warns visitors not to share passport,
   payment or health details, and links to the FAQ it answers from.
@@ -244,6 +260,16 @@ the release identifiers in the code history.
   `.env.example`. Whether to make the repository private and move it into a
   company-owned organisation is BUT's decision.
 - **Backups and rollback** (5fd58cf): `docs/backup-and-rollback.md`.
+- **Restore demonstration** (T07.3, c9cd8b3, 13 Dec): `scripts/export-database.mjs`
+  exports every content and settings table to JSON (enquiries and promotion
+  leads are left out unless asked for), and `scripts/restore-check.sh` rebuilds
+  a throwaway local database from the migrations, loads the export and compares
+  row counts. Run on 13 Dec against production: 16 tables exported and all 16
+  matched after the restore. No customer records were read or written, and no
+  paid plan is needed. Details in `docs/backup-and-rollback.md`.
+- **Hosting limit seen 13 Dec:** the Vercel project is on the free Hobby plan
+  and shows "Exceeded free resources" (deployment storage 14.74 GB of 10 GB).
+  Old preview deployments are the likely cause. BUT should review the plan.
 - **Security** (b0e7667, b9ca549): the site now sends the standard protective
   headers (only HSTS was sent before; it now also sends X-Frame-Options,
   nosniff, Referrer-Policy and Permissions-Policy); four dependency advisories patched (0

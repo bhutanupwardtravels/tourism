@@ -211,6 +211,7 @@ export async function submitTourRequest(
             mixedNationality: data.mixedNationality === true,
         });
         if (customItinerary && manualReason) {
+            doc.manualQuoteReason = manualReason;
             const why: Record<ManualQuoteReason, string> = {
                 mixed: "the group has more than one nationality",
                 unpriced_nationality: "this nationality is not priced automatically",
@@ -274,6 +275,19 @@ export async function submitTourRequest(
                     console.error("tour_requests is missing chat_transcript — run migration 20261212000000");
                     doc.message = [doc.message, formatChatTranscript(doc.chatTranscript)].filter(Boolean).join("\n\n");
                     delete doc.chatTranscript;
+                    attempt--;
+                    continue;
+                }
+                // Deployed before the 20261214000002 migration ran: no
+                // manual_quote_reason column yet. The note at the top of the
+                // message already says it, so drop the flag and retry.
+                if (
+                    (detail?.code === "PGRST204" || detail?.code === "42703") &&
+                    String(detail.message ?? "").includes("manual_quote_reason") &&
+                    doc.manualQuoteReason
+                ) {
+                    console.error("tour_requests is missing manual_quote_reason — run migration 20261214000002");
+                    delete doc.manualQuoteReason;
                     attempt--;
                     continue;
                 }

@@ -1,3 +1,5 @@
+import type { ManualQuoteReason } from "@/lib/pricing/quote";
+
 export enum RequestStatus {
     PENDING = "pending",
     APPROVED = "approved",
@@ -75,7 +77,17 @@ export interface TourRequest {
     // The website chat conversation, when the visitor sent it with their
     // enquiry ("Send this chat to our team"). Null for every other form.
     chatTranscript?: ChatTranscriptEntry[] | null;
+    // Why a bespoke itinerary was not priced (see lib/pricing/quote
+    // manualQuoteReason). Null/undefined when it was priced or is not bespoke.
+    manualQuoteReason?: ManualQuoteReason | null;
 }
+
+/** Wording for staff, shown next to the manual-quote flag. */
+export const MANUAL_QUOTE_LABELS: Record<ManualQuoteReason, string> = {
+    mixed: "More than one nationality in the group",
+    unpriced_nationality: "Nationality is not priced automatically",
+    no_nationality: "No nationality was given",
+};
 
 export interface ChatTranscriptEntry {
     role: "user" | "model";

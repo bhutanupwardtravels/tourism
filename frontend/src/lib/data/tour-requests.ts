@@ -35,6 +35,7 @@ const COLUMNS = [
     "reference",
     "submission_id",
     "chat_transcript",
+    "manual_quote_reason",
 ];
 
 type EmailSlot = "customer" | "operator";
@@ -51,7 +52,7 @@ const WEBHOOK_TRANSITIONS: Record<string, { status: EmailDeliveryStatus; from: E
 };
 
 export const tourRequestDb = {
-    async getAllTourRequests(page = 1, limit = 10, status?: RequestStatus | RequestStatus[], search?: string, unreadOnly?: boolean) {
+    async getAllTourRequests(page = 1, limit = 10, status?: RequestStatus | RequestStatus[], search?: string, unreadOnly?: boolean, manualQuoteOnly?: boolean) {
         const supabase = supabaseAdmin();
 
         // `estimated` returns an exact count for small tables and a fast planner
@@ -67,6 +68,9 @@ export const tourRequestDb = {
         }
         if (unreadOnly) {
             query = query.is("read_at", null);
+        }
+        if (manualQuoteOnly) {
+            query = query.not("manual_quote_reason", "is", null);
         }
 
         const [from, to] = pageRange(page, limit);

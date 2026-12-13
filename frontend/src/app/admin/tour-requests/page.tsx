@@ -12,6 +12,7 @@ interface TourRequestsPageProps {
         status?: string;
         email?: string;
         unread?: string;
+        manual?: string;
     }>;
 }
 
@@ -22,8 +23,9 @@ export default async function TourRequestsPage({ searchParams }: TourRequestsPag
     const status = params.status ? (params.status.split(",") as RequestStatus[]) : undefined;
     const email = params.email || undefined;
     const unread = params.unread === "true";
+    const manualQuote = params.manual === "true";
 
-    const data = await getTourRequests(page, pageSize, status, email, unread);
+    const data = await getTourRequests(page, pageSize, status, email, unread, manualQuote);
 
     return (
         <div className="space-y-6">
