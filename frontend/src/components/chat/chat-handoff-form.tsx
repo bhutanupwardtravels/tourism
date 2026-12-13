@@ -134,7 +134,7 @@ export function ChatHandoffForm({ transcript, contact, reference, onSent, onBack
     const whatsappDigits = contact?.whatsapp?.replace(/[^0-9]/g, "");
 
     return (
-        <form onSubmit={handleSubmit} className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
+        <form method="post" onSubmit={handleSubmit} className="flex-1 space-y-3 overflow-y-auto px-4 py-3">
             <button
                 type="button"
                 onClick={onBack}

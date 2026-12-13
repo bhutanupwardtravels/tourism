@@ -30,7 +30,7 @@ export async function proxy(request: NextRequest) {
         data: { user },
     } = await supabase.auth.getUser();
 
-    const role = (user?.app_metadata?.role as string) ?? (user?.user_metadata?.role as string);
+    const role = user?.app_metadata?.role;
 
     if (!user || role !== "admin") {
         const callbackUrl = `${request.nextUrl.pathname}${request.nextUrl.search}`;
