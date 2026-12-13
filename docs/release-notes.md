@@ -338,7 +338,7 @@ needs to look at them.
 | T04.3 | Acceptance of the slightly deeper brand orange |
 | T05.1 | Company Google and Microsoft accounts for Search Console and Bing |
 | T10.2, T06.3 | Approve (or change) the FAQ and guide corrections in `docs/faq-corrections-for-approval.md`; the chat repeats whatever the FAQ says |
-| T10.1, T10.3 | Review and approve the five starting rules in Admin → Rules; who approves rule changes, and whether a second person must (`RULES_REQUIRE_SECOND_APPROVER`); how often to check against the official pages (30 days to start) |
+| T10.1, T10.3 | Review and approve the five starting rules in Admin → Rules; who approves rule changes (BUT decided on 14 Dec that one approver is enough); how often to check against the official pages (30 days to start) |
 | T05.3 | Approved page titles and descriptions |
 | T06.1, T06.2 | Verified Facebook address (or removal); confirmation of the phone, WhatsApp and email shown |
 | T06.4 | Approval of the placeholder chat greeting, disclosure, notice and "Send this chat to our team" wording; how long sent chat conversations are kept |
