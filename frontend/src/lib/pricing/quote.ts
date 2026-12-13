@@ -68,6 +68,33 @@ export function costAppliesTo(cost: Cost): "everyone" | "indian" | "internationa
     return cost.isIndianNational ? "indian" : "international";
 }
 
+/** Whole nights between two YYYY-MM-DD dates (0 when either is missing or invalid). */
+export function nightsBetween(arrivalDate?: string, departureDate?: string): number {
+    if (!arrivalDate || !departureDate) return 0;
+    const start = new Date(arrivalDate);
+    const end = new Date(departureDate);
+    const nights = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+    return Number.isFinite(nights) ? nights : 0;
+}
+
+/**
+ * Daily fees follow the days built, not the travel dates (T02.4, D1/D2). When
+ * the two disagree this says by how much, so the builder can tell the traveller
+ * which one the estimate used. Returns null when they agree or there is nothing
+ * to compare yet.
+ */
+export function dateNightsMismatch({
+    arrivalDate,
+    departureDate,
+    customItinerary,
+}: Pick<FeesInput, "arrivalDate" | "departureDate" | "customItinerary">): { dateNights: number; builtNights: number } | null {
+    const built = customItinerary?.length ?? 0;
+    const dateNights = nightsBetween(arrivalDate, departureDate);
+    if (built < 1 || dateNights < 1) return null;
+    const builtNights = Math.max(1, built - 1);
+    return dateNights === builtNights ? null : { dateNights, builtNights };
+}
+
 /**
  * Government / operator fees from `global_costs`.
  *
@@ -104,9 +131,7 @@ export function computeFees({
     if (itineraryDays > 0) {
         nightsCount = itineraryDays - 1;
     } else {
-        const start = new Date(arrivalDate as string);
-        const end = new Date(departureDate as string);
-        nightsCount = Math.ceil((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+        nightsCount = nightsBetween(arrivalDate as string, departureDate as string);
     }
     nightsCount = Math.max(1, nightsCount);
 

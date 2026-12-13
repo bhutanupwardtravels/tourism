@@ -27,7 +27,7 @@ import { CountrySelect } from "@/components/common/country-select";
 import { COUNTRIES } from "@/lib/countries";
 import { joinPhone, validatePhoneNumber } from "@/lib/validation/phone";
 import { useTravellerLoyalty } from "@/hooks/use-traveller-loyalty";
-import { buildQuote, computeFees, applyDiscount } from "@/lib/pricing/quote";
+import { buildQuote, computeFees, applyDiscount, dateNightsMismatch } from "@/lib/pricing/quote";
 import { readDraft, writeDraft, clearDraft } from "../draft";
 import { EnquiryReference } from "@/components/common/enquiry-reference";
 import { PickerPanel } from "./builder/picker-panel";
@@ -277,6 +277,14 @@ export function CustomItineraryBuilder({
     // Who the total was worked out for. The builder does not yet say per person
     // or per group (fees follow the party; hotels and experiences are counted
     // once, T02.4), so it states the party instead of guessing a basis.
+    // The estimate follows the days built. When the travel dates cover a
+    // different number of nights, say so instead of quoting silently (T02.4).
+    // Shown on the details step only: on the builder step the days are still
+    // being added, so a mismatch there is expected.
+    const nightsMismatch = dateNightsMismatch(quoteInput);
+    const nightsNotice = nightsMismatch
+        ? `Your dates cover ${nightsMismatch.dateNights} ${nightsMismatch.dateNights === 1 ? "night" : "nights"}, but you have built ${nightsMismatch.builtNights} ${nightsMismatch.builtNights === 1 ? "night" : "nights"}. Daily fees in this estimate use the ${nightsMismatch.builtNights} you built. Add or remove days, or change your dates, so they match.`
+        : null;
     const partyLabel = [
         ageBandCount("adult", userDetails.adults),
         userDetails.children_6_12 > 0 ? ageBandCount("child_6_12", userDetails.children_6_12) : null,
@@ -1206,6 +1214,12 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                         </div>
                                     </div>
                                 </div>
+
+                                {nightsNotice && (
+                                    <p role="status" className="border border-amber-500/40 bg-amber-500/10 p-4 text-xs leading-relaxed text-amber-200">
+                                        {nightsNotice}
+                                    </p>
+                                )}
 
                                 <button
                                     type="button"
