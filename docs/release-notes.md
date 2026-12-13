@@ -98,6 +98,12 @@ the release identifiers in the code history.
   box and on the details step. It is read from the traveller counts, so it
   changes when they do. It states the party, not a per-person or per-group
   basis, which is still BUT's call.
+- When the travel dates cover a different number of nights from the days
+  built (13 Dec), the details step now says so, for example "Your dates cover
+  7 nights, but you have built 4 nights. Daily fees in this estimate use the 4
+  you built." The estimate itself is unchanged: daily fees still follow the
+  days built. Which one should win, or whether to block the mismatch, is
+  question 4 for BUT.
 - A table of 16 test cases with the site's actual totals is in the tracker
   ("Price tests") for BUT to fill in the expected figures. It lists six
   questions about cases the calculator does not handle yet.
