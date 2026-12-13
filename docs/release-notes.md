@@ -41,6 +41,11 @@ the release identifiers in the code history.
   as the traveller chose it, and builder requests show their arrival →
   departure days. The wording is a placeholder for BUT to approve. The trip
   builder still asks for exact arrival and departure days.
+- **Phone optional (T01.6, 13 Dec, confirmed by BUT):** the package form,
+  enquiry page, trip builder, chat handoff and coupon dialog no longer require
+  a phone number; the field is labelled "(optional)". A number that is typed
+  must still be valid. With no number, nothing is stored for it (not a bare
+  dial code) and the staff email says "Phone: Not provided".
 
 ### T02: Trip estimator (6 and 12 Dec, f2cd9e3, 010ba30) — needs retest
 

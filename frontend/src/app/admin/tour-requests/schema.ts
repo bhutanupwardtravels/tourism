@@ -6,7 +6,7 @@ export const tourRequestSchema = z.object({
     firstName: z.string().min(1, "First name is required"),
     lastName: z.string().min(1, "Last name is required"),
     email: z.string().email("Invalid email address"),
-    phone: z.string().min(1, "Phone number is required"),
+    phone: z.string(), // optional on the public forms (T01.6); "" when not given
     destination: z.string().optional(),
     travelDate: z.string().min(1, "Travel date is required"),
     travelers: z.string().min(1, "Number of travelers is required"),

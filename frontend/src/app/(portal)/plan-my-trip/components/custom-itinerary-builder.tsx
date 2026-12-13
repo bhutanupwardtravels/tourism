@@ -25,7 +25,7 @@ import { PhoneField } from "@/components/common/phone-field";
 import { ReturningTravellerHint } from "@/components/promo/returning-traveller-hint";
 import { CountrySelect } from "@/components/common/country-select";
 import { COUNTRIES } from "@/lib/countries";
-import { validatePhoneNumber } from "@/lib/validation/phone";
+import { joinPhone, validatePhoneNumber } from "@/lib/validation/phone";
 import { useTravellerLoyalty } from "@/hooks/use-traveller-loyalty";
 import { buildQuote, computeFees, applyDiscount } from "@/lib/pricing/quote";
 import { readDraft, writeDraft, clearDraft } from "../draft";
@@ -421,7 +421,7 @@ export function CustomItineraryBuilder({
 
         const payload = {
             ...userDetails,
-            phone: `${dialCode} ${userDetails.phone}`.trim(),
+            phone: joinPhone(dialCode, userDetails.phone),
             company, // honeypot
             turnstileToken,
             tourName: "Custom Bespoke Itinerary",

@@ -46,7 +46,7 @@ export function PhoneField({
     onChange,
     error,
     label = "Phone",
-    required = true,
+    required = false,
     variant = "default",
     className,
     selectContentClassName,
@@ -66,7 +66,11 @@ export function PhoneField({
                 )}
             >
                 {label}
-                {required && !compact && <span aria-hidden className="text-amber-600"> *</span>}
+                {required ? (
+                    !compact && <span aria-hidden className="text-amber-600"> *</span>
+                ) : (
+                    <span className="ml-2 font-normal normal-case tracking-normal text-gray-500">(optional)</span>
+                )}
             </label>
             <div
                 className={cn(
