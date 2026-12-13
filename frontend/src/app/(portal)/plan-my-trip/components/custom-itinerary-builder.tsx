@@ -1138,7 +1138,7 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                                         setCouponError("");
                                                     }}
                                                     placeholder="BHU-XXXXXX"
-                                                    className="flex-1 bg-transparent border border-white/20 px-3 py-2 text-xs font-mono tracking-wider text-white placeholder:text-white/30 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                                                    className="flex-1 bg-transparent border border-white/20 px-3 py-2 text-base md:text-xs font-mono tracking-wider text-white placeholder:text-white/30 focus:border-amber-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
                                                 />
                                                 <button
                                                     type="button"

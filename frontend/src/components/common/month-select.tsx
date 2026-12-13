@@ -13,6 +13,7 @@ import {
     CommandList,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
+import { focusListOnTouch } from "./picker-focus";
 import { FLEXIBLE_TRAVEL_DATE } from "@/lib/travel-date";
 
 interface MonthSelectProps {
@@ -54,7 +55,9 @@ export function MonthSelect({ value, onChange, placeholder = "Select month", mon
                     <ChevronDown className="w-4 h-4 shrink-0 text-gray-400" />
                 </button>
             </PopoverTrigger>
-            <PopoverContent align="start" className="w-72 rounded-none p-0">
+            <PopoverContent align="start" className="w-72 rounded-none p-0"
+                onOpenAutoFocus={focusListOnTouch}
+            >
                 <Command
                     filter={(itemValue, search) =>
                         itemValue.toLowerCase().includes(search.toLowerCase()) ? 1 : 0

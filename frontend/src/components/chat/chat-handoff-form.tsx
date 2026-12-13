@@ -17,7 +17,7 @@ import { buildChatNote } from "@/lib/chat-transcript";
 export const CHAT_ENQUIRY_NAME = "Chat Enquiry";
 
 const INPUT_CLASS =
-    "w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-amber-600/50";
+    "w-full rounded-xl border border-neutral-200 bg-white px-3 py-2 text-base md:text-sm text-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-amber-600/50";
 const LABEL_CLASS = "mb-1 block text-xs font-medium text-neutral-700";
 
 interface ChatHandoffFormProps {

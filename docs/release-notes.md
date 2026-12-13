@@ -55,6 +55,17 @@ the release identifiers in the code history.
   with "Possible repeat: same email as BUT-…, sent 3 hours earlier", and
   Admin → Tour Requests shows a "Repeat" tag and a notice linking to the
   earlier enquiry.
+- **Pickers on iPhone (T01.8, 13 Dec):** found in real Mobile Safari (iOS
+  26 simulator). Opening the month, group-size, country or phone-code picker
+  raised the on-screen keyboard at once, and the keyboard covered most of the
+  list (only "Flexible" and two months stayed visible). On touch screens the
+  list now opens without the keyboard; tapping the search box still brings it
+  up. Computers are unchanged (the search box is focused, typing and arrow
+  keys work as before). Also, any field smaller than 16 px made Safari zoom
+  the page when tapped; the picker search boxes, the chat message and
+  handoff fields, the builder's discount code and origin/destination menus,
+  and the /tours sort menu are now 16 px on phones and unchanged from tablet
+  width up.
 
 ### T02: Trip estimator (6 and 12 Dec, f2cd9e3, 010ba30) — needs retest
 

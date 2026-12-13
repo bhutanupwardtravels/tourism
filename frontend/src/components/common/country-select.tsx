@@ -12,6 +12,7 @@ import {
     CommandList,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
+import { focusListOnTouch } from "./picker-focus";
 import { COUNTRIES, countryFlagEmoji } from "@/lib/countries";
 
 interface CountrySelectProps {
@@ -49,7 +50,9 @@ export function CountrySelect({
                     <ChevronDown className="w-4 h-4 shrink-0 text-gray-400" />
                 </button>
             </PopoverTrigger>
-            <PopoverContent align="start" className={cn("w-72 rounded-none p-0", contentClassName)}>
+            <PopoverContent align="start" className={cn("w-72 rounded-none p-0", contentClassName)}
+                onOpenAutoFocus={focusListOnTouch}
+            >
                 <Command
                     filter={(itemValue, search) =>
                         itemValue.toLowerCase().includes(search.toLowerCase()) ? 1 : 0
