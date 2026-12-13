@@ -130,8 +130,10 @@ export function CustomItineraryBuilder({
     };
     const [company, setCompany] = useState(""); // honeypot
     const [reference, setReference] = useState<string | undefined>();
-    // One id per builder session so a retried submit isn't duplicated server-side.
-    const [submissionId] = useState(() => crypto.randomUUID());
+    // One id per itinerary so a retried submit isn't duplicated server-side.
+    // Saved with the draft: after a lost response the traveller may reload,
+    // and the restored draft must resend with the same id, not a new one.
+    const [submissionId, setSubmissionId] = useState(() => crypto.randomUUID());
 
     // Returning-traveller discount, resolved from the email typed on the CONTACT
     // step. Display only — the server recomputes it at submit.
@@ -175,6 +177,7 @@ export function CustomItineraryBuilder({
             if (draft.days?.length) setDays(draft.days);
             if (draft.userDetails) setUserDetails((prev) => ({ ...prev, ...draft.userDetails }));
             if (draft.phoneCountry) setPhoneCountry(draft.phoneCountry);
+            if (draft.submissionId) setSubmissionId(draft.submissionId);
             if (dest) setActiveDestination(dest);
             if (draft.step && draft.step !== "SUCCESS" && (!resumable || dest)) {
                 setStep(draft.step);
@@ -195,8 +198,9 @@ export function CustomItineraryBuilder({
             userDetails,
             phoneCountry,
             activeDestinationId: activeDestination?._id || activeDestination?.slug || null,
+            submissionId,
         });
-    }, [draftLoaded, step, days, userDetails, phoneCountry, activeDestination]);
+    }, [draftLoaded, step, days, userDetails, phoneCountry, activeDestination, submissionId]);
 
     const clearError = (field: string) =>
         setErrors((prev) => {
@@ -557,6 +561,9 @@ export function CustomItineraryBuilder({
                             });
                             setPhoneCountry("");
                             setErrors({});
+                            // A different trip is a different request: a new id, so it
+                            // can't resolve to one sent earlier from this draft.
+                            setSubmissionId(crypto.randomUUID());
                             setStep("BASICS");
                         }}
                         className="shrink-0 text-[11px] font-bold uppercase tracking-[0.2em] text-amber-700 underline underline-offset-4 hover:text-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"

@@ -288,6 +288,8 @@ export async function submitTourRequest(
         //    missed notification shows up in the admin instead of only in logs.
         const reference = result.reference ?? "";
         const operatorEmails = await getOperatorEmails();
+        // A repeat send from a fresh form is kept, but staff are told (T01).
+        const [notified] = await tourRequestDb.withEarlierRequests([result]);
 
         const [customerMail, operatorMail] = await Promise.all([
             sendMailWithRetry({
@@ -308,7 +310,7 @@ export async function submitTourRequest(
                 : sendMailWithRetry({
                       to: operatorEmails,
                       subject: `[${reference}] ${parsed.data.firstName} ${parsed.data.lastName} — ${result.tourName || "Custom Trip"}`,
-                      html: emailTemplates.operatorNotification(result),
+                      html: emailTemplates.operatorNotification(notified),
                       from: senders.operatorNotification(),
                       // Lets the operator hit "reply" and email the customer directly.
                       replyTo: parsed.data.email,

@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "../supabase/admin";
 import { rowToDoc, rowsToDocs, docToRow, pageRange } from "../supabase/mapping";
 import { EmailDeliveryStatus, RequestStatus, TourRequest } from "@/app/admin/tour-requests/types";
+import { findEarlierRequest, repeatWindowStart, type RepeatCandidate } from "@/lib/repeat-enquiry";
 
 const TABLE = "tour_requests";
 
@@ -110,6 +111,46 @@ export const tourRequestDb = {
             .eq("submission_id", submissionId)
             .maybeSingle();
         return rowToDoc<TourRequest>(data);
+    },
+
+    /** Requests from these emails created since `sinceIso` (repeat check). */
+    async getRecentByEmails(emails: string[], sinceIso: string): Promise<RepeatCandidate[]> {
+        // Exact and lower-case forms: emails are stored as typed.
+        const variants = [...new Set(emails.flatMap((e) => [e.trim(), e.trim().toLowerCase()]).filter(Boolean))];
+        if (variants.length === 0) return [];
+        const supabase = supabaseAdmin();
+        const { data, error } = await supabase
+            .from(TABLE)
+            .select("id, email, reference, created_at")
+            .in("email", variants)
+            .gte("created_at", sinceIso)
+            .order("created_at", { ascending: false })
+            .limit(500);
+        if (error) throw error;
+        return (data ?? []).map((r) => ({
+            id: String(r.id),
+            email: String(r.email ?? ""),
+            reference: (r.reference as string | null) ?? null,
+            createdAt: String(r.created_at),
+        }));
+    },
+
+    /**
+     * Adds `earlierRequest` to each request. Best effort: a failed lookup
+     * leaves the requests as they are rather than breaking the admin.
+     */
+    async withEarlierRequests<T extends TourRequest>(requests: T[]): Promise<T[]> {
+        if (requests.length === 0) return requests;
+        try {
+            const candidates = await this.getRecentByEmails(
+                requests.map((r) => r.email),
+                repeatWindowStart(requests.map((r) => r.createdAt))
+            );
+            return requests.map((r) => ({ ...r, earlierRequest: findEarlierRequest(r, candidates) }));
+        } catch (error) {
+            console.error("Repeat-enquiry lookup failed:", error);
+            return requests;
+        }
     },
 
     /** Store the outcome of the two notification sends on the request. */

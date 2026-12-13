@@ -59,6 +59,9 @@ export interface TourRequest {
     reference?: string | null;
     // Per-form id from the browser; a retried submit with the same id is not duplicated.
     submissionId?: string | null;
+    // Derived when loaded, not a column: an earlier request from the same email
+    // within lib/repeat-enquiry's window, so staff notice a repeat send.
+    earlierRequest?: import("@/lib/repeat-enquiry").EarlierRequest | null;
     // Delivery tracking. Ids are Resend message ids; statuses are updated by the Resend webhook.
     customerEmailId?: string | null;
     customerEmailStatus?: EmailDeliveryStatus | null;

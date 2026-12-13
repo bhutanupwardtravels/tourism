@@ -19,6 +19,7 @@ import { ChatTranscriptView } from "./components/ChatTranscriptView";
 import { CustomItineraryView } from "./components/CustomItineraryView";
 import { PackageInquiryView } from "./components/PackageInquiryView";
 import { EmailDeliveryPanel } from "../components/email-delivery";
+import { RepeatNotice } from "../components/repeat-notice";
 
 interface PageProps {
     params: Promise<{ id: string }>;
@@ -98,6 +99,8 @@ export default function TourRequestDetailPage({ params }: PageProps) {
                 onStatusUpdate={onStatusUpdate}
                 onDeleteClick={() => setShowDeleteDialog(true)}
             />
+
+            <RepeatNotice request={request} />
 
             <div className="grid grid-cols-1 lg:grid-cols-4 gap-12">
                 {/* Information Column */}
