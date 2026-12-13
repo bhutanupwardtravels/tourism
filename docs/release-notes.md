@@ -78,6 +78,17 @@ the release identifiers in the code history.
   nothing said it could be tapped. It now reads "Select a date" until a date is
   chosen. Computers already show their own date hint and are unchanged.
 
+### T02.5: Manual-quote flag (13 Dec, branch `feat/t02-5-manual-quote-flag`, not yet released)
+
+- When a bespoke trip is not priced (more than one nationality, a nationality we
+  do not price, or none given), the enquiry now also carries a
+  `manual_quote_reason` instead of only a note in the message text.
+- Admin → Tour Requests: a blue "Manual quote" badge on the row, the reason at
+  the top of the request, and a "Manual quote only" filter next to "Unread only".
+- The note at the top of the message and the emails to staff are unchanged.
+- Needs the migration `20261214000002_tour_request_manual_quote.sql`; see
+  `docs/pending-database-changes.md`. Checked: type check, lint and build pass.
+
 ### T02: Trip estimator (6 and 12 Dec, f2cd9e3, 010ba30) — needs retest
 
 - Daily fees (including the Sustainable Development Fee) are charged per

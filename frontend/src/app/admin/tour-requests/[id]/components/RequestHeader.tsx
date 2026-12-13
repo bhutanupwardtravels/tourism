@@ -4,7 +4,7 @@ import { ArrowLeft, CheckCircle2, XCircle, Archive, Trash2 } from "lucide-react"
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { RequestStatus, TourRequest } from "../../types";
+import { MANUAL_QUOTE_LABELS, RequestStatus, TourRequest } from "../../types";
 import { cn } from "@/lib/utils";
 
 interface RequestHeaderProps {
@@ -51,6 +51,11 @@ export function RequestHeader({ request, onStatusUpdate, onDeleteClick }: Reques
                         </Badge>
                     </div>
                     <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest mt-1">Requested By</p>
+                    {request.manualQuoteReason && (
+                        <p className="mt-2 text-xs font-semibold text-sky-700">
+                            Manual quote needed: {MANUAL_QUOTE_LABELS[request.manualQuoteReason]}. No estimate was shown to the traveller.
+                        </p>
+                    )}
                 </div>
             </div>
 

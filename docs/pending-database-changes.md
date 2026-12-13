@@ -2,9 +2,28 @@
 
 Updated 13 Dec 2026.
 
-**Nothing is waiting.** Every change below has been applied to the production
-database. This page stays as the record and as the checklist for the next
-change.
+**One change is waiting** (the manual-quote flag below). Every other change
+has been applied to the production database. This page stays as the record and
+as the checklist for the next change.
+
+## Waiting: manual-quote flag (T02.5)
+
+File: `frontend/supabase/migrations/20261214000002_tour_request_manual_quote.sql`.
+Adds one nullable text column, `manual_quote_reason`, and a partial index to
+`tour_requests`. Additive: existing rows keep NULL and nothing reads the column
+until the code that uses it is released. **Not yet run.**
+
+Safe in either order: if the code is released first, a submission that hits the
+missing column is saved without the flag and the "[Manual quote needed: ...]"
+note stays at the top of the message, so no enquiry is lost. Admin → Tour
+Requests only queries the column when "Manual quote only" is switched on.
+
+To undo:
+
+```sql
+drop index if exists tour_requests_manual_quote_idx;
+alter table tour_requests drop column if exists manual_quote_reason;
+```
 
 ## Applied 13 Dec 2026: rules register (T10)
 

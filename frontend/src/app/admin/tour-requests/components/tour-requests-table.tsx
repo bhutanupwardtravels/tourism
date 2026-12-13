@@ -12,6 +12,7 @@ const filterParams: DataTableFilterParam[] = [
     { id: "status", type: "array" },
     { id: "email" },
     { id: "unread" },
+    { id: "manual" },
 ];
 
 interface TourRequestsTableProps {
