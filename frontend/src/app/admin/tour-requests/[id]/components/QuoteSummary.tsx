@@ -2,15 +2,13 @@
 
 import { Sparkles } from "lucide-react";
 import { TourRequest } from "../../types";
+import { formatQuoteAmount } from "@/lib/pricing/tour-display";
 
 interface QuoteSummaryProps {
     request: TourRequest;
 }
 
-function money(amount: number, currency?: string | null) {
-    const symbol = (currency ?? "USD") === "USD" ? "$" : `${currency} `;
-    return `${symbol}${Math.round(amount).toLocaleString("en-US")}`;
-}
+const money = formatQuoteAmount;
 
 /**
  * What the traveller was actually shown at submit — the server-computed

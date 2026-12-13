@@ -8,6 +8,7 @@ import { siteUrl } from "@/lib/site";
 import { countryName } from "@/lib/countries";
 import { ENQUIRY_CONFIRMATION } from "@/lib/content/enquiry-confirmation";
 import { ageBandCount } from "@/lib/content/age-bands";
+import { formatQuoteAmount } from "@/lib/pricing/tour-display";
 
 const SANS_STACK =
     "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
@@ -123,10 +124,7 @@ function travelersRow(data: TourRequest): { label: string; value: string } {
     return { label: "Travelers", value: data.travelers || "Not specified" };
 }
 
-function money(amount: number, currency?: string | null): string {
-    const symbol = (currency ?? "USD") === "USD" ? "$" : `${currency} `;
-    return `${symbol}${Math.round(amount).toLocaleString("en-US")}`;
-}
+const money = formatQuoteAmount;
 
 /**
  * The stored quote snapshot. Only the bespoke builder produces a subtotal and

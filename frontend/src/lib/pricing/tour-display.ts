@@ -95,6 +95,16 @@ export function formatTourPrice(price: number, currency: string = LEGACY_CURRENC
     }).format(price);
 }
 
+/**
+ * An amount from a stored quote snapshot, in the currency stored with it: "$2,425 USD".
+ * A snapshot without a currency shows the bare figure rather than assuming one.
+ */
+export function formatQuoteAmount(amount: number, currency?: string | null): string {
+    const whole = Math.round(amount).toLocaleString("en-US");
+    if (!currency) return whole;
+    return currency === "USD" ? `$${whole} USD` : `${currency} ${whole}`;
+}
+
 // Non-breaking space between number and word, so a narrow column wraps
 // at the dot ("7 days ·" / "6 nights"), never "6" / "nights".
 const plural = (n: number, word: string) => `${n}\u00a0${word}${n === 1 ? "" : "s"}`;

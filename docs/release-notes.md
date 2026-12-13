@@ -367,6 +367,26 @@ needs to look at them.
   bar, planner, search markup, `llms.txt` and chat say "Request an itemised
   quote". Today none of the 7 live tours has terms set, so releasing this
   changes every price to the quote wording until an editor enters them.
+  Enter the terms first (see "Price terms release" below).
+- **Price wording audit (T02.3, `feat/t02-3-price-basis-release-prep`).**
+  Every place that shows or sends a price was checked. Changes:
+  - Admin → Tours: once a tour has both a currency and a basis, its price is
+    the approved figure and is no longer overwritten by the itinerary total
+    when the tour is opened or saved. Until both are set, the old behaviour
+    stays. "Re-sync Price" still replaces it with the itinerary total on
+    request. The price label says "currency and basis not set" instead of
+    assuming USD per person.
+  - Hotel rates are not published anywhere (hotel cards, hotel pages, the chat
+    assistant) until BUT approves their currency and basis; see "Hotel and
+    experience prices" below. **Releasing this branch therefore also removes
+    the "$x/night" figure from hotel cards and hotel pages.**
+  - The chat assistant no longer receives experience prices (the Admin field
+    is labelled "Cost Price (Internal Reference)"), and its instruction no
+    longer says tour prices are "per person": it quotes a tour's price with its
+    own currency and basis, or offers an itemised quote.
+  - Enquiry emails and Admin → Tour requests show the stored quote currency
+    ("$2,425 USD") and no longer assume USD when none is stored.
+  - The planner's USD currency comes from one constant (`QUOTE_CURRENCY`).
 - **Rules feed the estimator (T10.2).** An editor can opt a rule's SDF or visa
   fee fact into the estimator. Off by default, plain USD amounts only.
 - **Tour URL kept on edit.** Saving an existing tour no longer regenerates its
@@ -377,6 +397,92 @@ needs to look at them.
 - **Checks.** Type-check, lint and build pass. An isolated local rehearsal
   (throwaway database, captured email, nothing sent) passed the enquiry paths,
   a retry, a bounce and a restore.
+
+### Price terms release (T02.3, T09.3): one safe step once BUT approves
+
+Why it is held: none of the 7 live tours has a currency or basis, and this
+branch shows "Request an itemised quote" for any tour missing an amount, a
+currency or a basis. Live `main` still falls back to "USD per person" for an
+unset tour, so terms entered BEFORE the merge are safe: the live site shows the
+same amount with the entered currency and basis, and nothing flips to the quote
+wording when the branch is merged.
+
+1. **Get the approved terms** from BUT for each tour: amount, currency (USD, EUR,
+   GBP, INR or BTN) and basis (per person or per group). Nobody fills these in
+   on BUT's behalf, and the site never guesses them.
+2. **Look at today**, read-only:
+   `cd frontend && npm run set:price-terms` prints each tour's stored price,
+   currency, basis, what the live site shows now and what it will show after
+   release. Today all 7 show the quote wording after release.
+3. **Enter the terms**, either way:
+   - Admin → Tours → each tour: set the amount, "Price currency" and "Price
+     basis", save. This refreshes the public pages. Needs migration
+     `20261214000001` for the editorial fields, and `20261212000001` for the
+     price terms (both are applied to production).
+   - or the script, from a JSON file BUT approved, kept outside the repository:
+     `[{ "slug": "<tour slug>", "price": <approved amount>, "currency": "<code>", "basis": "per_person" | "per_group" }]`
+     (whole amounts only; unknown slugs, unknown keys, repeated slugs and
+     other currencies or bases are refused).
+     `npm run set:price-terms -- --input <file>` is a dry run that prints
+     before and after. Then, with the owner's yes:
+     `npm run set:price-terms -- --input <file> --apply --backup <file outside the repo>`.
+     It writes only `price`, `price_currency` and `price_basis`, refuses to
+     overwrite an existing backup, and skips a tour edited since it was read.
+     It does not refresh cached pages (step 5).
+4. **Verify**: run `npm run set:price-terms` again. Every tour that should show
+   a price must read "From ... " in the last column, and none may read "Request
+   an itemised quote" by accident. Tours BUT has not approved stay on the quote
+   wording on purpose.
+5. **Merge** `feat/t02-3-price-basis-release-prep` into `main` and deploy. The
+   deploy rebuilds the cached pages. (A script write alone is not pushed to the
+   cache: tour pages and `llms.txt` refresh on their own within about 15
+   minutes, /tours and the sitemap within an hour, or at once on a deploy or a
+   tour save in Admin.)
+6. **Check live**: /tours, one tour page, the mobile booking bar, /plan-my-trip
+   with that tour, `/llms.txt`, and the tour's `Offer` in the page source (it
+   must carry `price` and `priceCurrency` only for tours with terms).
+7. **Undo**: values entered by the script are put back with
+   `npm run set:price-terms -- --restore <backup file> --apply`. The code is
+   undone by reverting the merge commit (`git revert -m 1 <merge commit>`); the
+   database changes are additive and are left in place.
+
+### Hotel and experience prices (needs BUT's decision)
+
+What exists: `hotels.price` (one number, 22 to 1,800 across 105 hotels),
+`hotels.price_range` (a label), `hotels.rooms`; `experiences.price` (one number,
+75 to 570 across 91 experiences, labelled "Cost Price (Internal Reference)" in
+Admin); the fee table `global_costs.price` with `charge_basis` (per person or
+per group) and a type (daily or one-off). None of these has a currency column.
+Experiences have no basis column; hotels have none either.
+
+How they are used today: the planner adds each hotel and experience to the
+estimate once per placement, whatever the party size (T02.4), and the planner
+states the party the total is for. The Admin tour form adds the same numbers to
+a per-person package price (hotel per night, experience once). So the same
+hotel number is treated as per party in one place and per person in the other.
+Hotel cards and hotel pages showed it as "$x/night" in USD; that is now hidden
+because no field says USD, per room or per person. Experience prices were never
+shown on the public site.
+
+Missing fields, exactly: a currency and a basis for hotel `price`
+(per room per night, per person per night, per suite), and a currency and a
+basis for experience `price` (per person, per group). The fee table has the
+basis but no currency.
+
+Options for BUT:
+- **A. Per-record fields.** Add `rate_currency` and `rate_basis` to hotels and
+  `price_currency` and `price_basis` to experiences (a database change, then
+  Admin fields), and render each record from its own fields. Most accurate and
+  the most work.
+- **B. One site-wide statement.** BUT approves one sentence, for example
+  "hotel rates are USD per room per night; experiences are USD per group".
+  It is set once in `frontend/src/lib/pricing/hotel-display.ts`
+  (`APPROVED_HOTEL_RATE_TERMS`); hotel cards, hotel pages and the chat then
+  show the rate with that wording. The planner maths must match the sentence
+  (today it counts one hotel and one experience per placement).
+- **C. No hotel or experience figures.** Hotels show their price range label
+  only (today's behaviour on this branch), and the planner shows the fees plus
+  "Request an itemised quote" for anything built from hotels and experiences.
 
 ## 2. Waiting on BUT
 
@@ -392,7 +498,8 @@ needs to look at them.
 | T05.3 | Approved page titles and descriptions |
 | T06.1, T06.2 | Verified Facebook address (or removal); confirmation of the phone, WhatsApp and email shown |
 | T06.4 | Approval of the placeholder chat greeting, disclosure, notice and "Send this chat to our team" wording; how long sent chat conversations are kept |
-| T09.3 | Approved price, currency and basis (per person or per group) for each tour, to enter in Admin → Tours once the database change is applied |
+| T09.3 | Approved price, currency and basis (per person or per group) for each tour, to enter in Admin → Tours or with `npm run set:price-terms` (see "Price terms release") |
+| T02.3 | Which wording to use for hotel and experience prices (options A, B, C under "Hotel and experience prices"); whether "SDF included" and "group rates available", shown beside every approved tour price, are true for each tour |
 | T07.1, T07.2 | Company owner accounts and named admins for each service; who should own the GitHub organisation (today a personal account, public repository) |
 | T07.3 | Supabase plan, enquiry retention period, approval for a restore demo |
 | T08.1 | Staging choice, and a named editor and staff member for the handover demo |

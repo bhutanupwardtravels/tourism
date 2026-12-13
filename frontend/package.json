@@ -11,6 +11,7 @@
     "seed:admin": "node scripts/seed-admin-user.js",
     "export:storage": "tsx scripts/export-storage.ts",
     "migrate:images": "tsx scripts/migrate-external-images.ts",
+    "set:price-terms": "tsx scripts/set-tour-price-terms.ts",
     "test:chat": "node scripts/chat-acceptance.mjs"
   },
   "dependencies": {

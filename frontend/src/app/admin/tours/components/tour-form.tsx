@@ -148,8 +148,14 @@ export function TourForm({ initialData, action, title: pageTitle, allCosts = [] 
     );
     // The itinerary total is built from USD, per-person rates, so it can only
     // stand in for the price when that is the price's currency and basis.
-    const autoPrice =
+    const itineraryCompatible =
         (priceCurrency === "" || priceCurrency === "USD") && (priceBasis === "" || priceBasis === "per_person");
+    // Once BOTH currency and basis are set, the amount is the approved figure
+    // and is only changed by hand (or the Re-sync button). Otherwise opening a
+    // tour or saving any unrelated edit would overwrite an approved price with
+    // the itinerary total. While either is unset the old behaviour is kept.
+    const termsApproved = priceCurrency !== "" && priceBasis !== "";
+    const autoPrice = itineraryCompatible && !termsApproved;
 
     // ── React-hook-form (static fields only) ─────────────────────────────────
     const { register, handleSubmit, formState: { errors }, setValue, watch } = useForm<TourInput, unknown, Tour>({
@@ -338,7 +344,8 @@ export function TourForm({ initialData, action, title: pageTitle, allCosts = [] 
         return { nights, placed, balanced: placed === nights };
     }, [days]);
 
-    // Sync price when days or cost selection changes (USD per person only)
+    // Sync price when days or cost selection changes (USD per person only, and
+    // only while the currency and basis are not both set: see autoPrice)
     React.useEffect(() => {
         if (autoPrice) setValue("price", calculateTotal());
     }, [days, watchedSelectedCostIds, calculateTotal, setValue, autoPrice]);
@@ -895,13 +902,13 @@ export function TourForm({ initialData, action, title: pageTitle, allCosts = [] 
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
                             <Label className="text-black font-medium">
-                                Total Price ({priceCurrency || "USD"} {priceBasis === "per_group" ? "per group" : "per person"})
+                                Total Price ({termsApproved ? `${priceCurrency} ${priceBasis === "per_group" ? "per group" : "per person"}` : "currency and basis not set"})
                             </Label>
                             <Button
                                 type="button"
                                 variant="ghost"
                                 size="sm"
-                                disabled={!autoPrice}
+                                disabled={!itineraryCompatible}
                                 className="h-6 text-xs text-amber-600 hover:text-amber-700 hover:bg-amber-50"
                                 onClick={() => {
                                     const total = calculateTotal();
@@ -968,8 +975,10 @@ export function TourForm({ initialData, action, title: pageTitle, allCosts = [] 
                         <p className="text-xs text-neutral-500">
                             Enter an approved amount, currency and basis to display a starting price. Otherwise, the website shows “Request an itemised quote.”
                             {autoPrice
-                                ? " The price is calculated from the itinerary in USD per person."
-                                : " The itinerary total is in USD per person, so it is not used: enter the approved price by hand."}
+                                ? " Until the currency and basis are both set, the price is calculated from the itinerary in USD per person."
+                                : termsApproved
+                                  ? " The price is the approved figure and is not recalculated when you save. Use Re-sync Price only to replace it with the itinerary total."
+                                  : " The itinerary total is in USD per person, so it is not used: enter the approved price by hand."}
                         </p>
                     </div>
                 </div>

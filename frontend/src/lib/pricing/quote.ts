@@ -11,6 +11,14 @@ import { DayItinerary } from "@/app/admin/tour-requests/types";
  * never trusted.
  */
 
+/**
+ * Currency of every figure the builder produces. The fees, hotel and
+ * experience prices come from tables with a single number each and no currency
+ * column, and the admin forms enter them in US dollars, so the estimate is
+ * stated in USD. One place, so a different approved currency is a one-line change.
+ */
+export const QUOTE_CURRENCY = "USD";
+
 // Only the fields the maths needs. Experiences and hotels have much wider
 // shapes; structural typing keeps this module free of those imports.
 export interface PricedItem {

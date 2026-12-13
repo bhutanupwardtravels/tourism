@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { Hotel } from "@/app/admin/hotels/schema";
 import { Reveal } from "@/components/ui/reveal";
+import { hotelRateShortLabel, publishedHotelRate } from "@/lib/pricing/hotel-display";
 
 interface HotelCardProps {
     hotel: Hotel;
@@ -19,15 +20,10 @@ export function HotelCard({ hotel, className, disableLink, onClick }: HotelCardP
     const starsArray = [...Array(Math.floor(ratingValue))].slice(0, 5);
 
     // A row of hotels that all read "Luxury / Hospitality" gives the eye nothing
-    // to choose on. The nightly rate and the property's first amenity are
-    // already stored — surfacing them is what makes the cards comparable.
-    const nightlyRate = hotel.price
-        ? `${new Intl.NumberFormat("en-US", {
-            style: "currency",
-            currency: "USD",
-            maximumFractionDigits: 0,
-        }).format(hotel.price)}/night`
-        : null;
+    // to choose on, so the rate is shown when it has an approved currency and
+    // basis (T02.3). Until then only the price range label appears.
+    const rate = publishedHotelRate(hotel.price);
+    const nightlyRate = rate ? hotelRateShortLabel(rate) : null;
 
     const distinguishingFeature = hotel.amenities?.[0] || "Hospitality";
 

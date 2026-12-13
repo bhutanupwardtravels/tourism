@@ -27,7 +27,7 @@ import { CountrySelect } from "@/components/common/country-select";
 import { COUNTRIES } from "@/lib/countries";
 import { joinPhone, validatePhoneNumber } from "@/lib/validation/phone";
 import { useTravellerLoyalty } from "@/hooks/use-traveller-loyalty";
-import { buildQuote, computeFees, applyDiscount, dateNightsMismatch, manualQuoteReason } from "@/lib/pricing/quote";
+import { buildQuote, computeFees, applyDiscount, dateNightsMismatch, manualQuoteReason, QUOTE_CURRENCY } from "@/lib/pricing/quote";
 import { readDraft, writeDraft, clearDraft } from "../draft";
 import { EnquiryReference } from "@/components/common/enquiry-reference";
 import { PickerPanel } from "./builder/picker-panel";
@@ -866,7 +866,7 @@ export function CustomItineraryBuilder({
                                                 basis (tracker T02.4). The party it was worked out for is
                                                 stated instead. */}
                                             <div className="min-w-0 pr-3">
-                                                <span className="block text-white/60 text-xs uppercase tracking-widest font-mono">{"// Total (USD)"}</span>
+                                                <span className="block text-white/60 text-xs uppercase tracking-widest font-mono">{`// Total (${QUOTE_CURRENCY})`}</span>
                                                 <span className="mt-2 block text-[11px] leading-snug text-white/50">For {partyLabel}</span>
                                             </div>
                                             <div className="flex items-baseline gap-3">
@@ -1270,7 +1270,7 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                     )}
                                     <div className="flex justify-between items-end">
                                         <div className="min-w-0 pr-3">
-                                            <span className="block text-white/60 text-xs uppercase tracking-widest font-mono">{"// Estimated total (USD)"}</span>
+                                            <span className="block text-white/60 text-xs uppercase tracking-widest font-mono">{`// Estimated total (${QUOTE_CURRENCY})`}</span>
                                             <span className="mt-2 block text-[11px] leading-snug text-white/50">For {partyLabel}</span>
                                         </div>
                                         <div className="flex items-baseline gap-3">

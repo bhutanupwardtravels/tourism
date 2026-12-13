@@ -83,7 +83,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 import { emailTemplates } from "@/lib/email/templates";
 import { publicTourRequestSchema } from "./schema";
 import { checkRateLimit } from "@/lib/security/rate-limit";
-import { buildQuote, applyDiscount, manualQuoteReason, PricedItem, type ManualQuoteReason } from "@/lib/pricing/quote";
+import { buildQuote, applyDiscount, manualQuoteReason, PricedItem, QUOTE_CURRENCY, type ManualQuoteReason } from "@/lib/pricing/quote";
 import { resolveDiscount, checkCoupon, generateCouponCode } from "@/lib/promotions/coupon";
 import { getPromoSettings } from "@/lib/data/promotions";
 import { countPriorTrips, resolveLoyaltyTier } from "@/lib/data/loyalty";
@@ -246,7 +246,7 @@ export async function submitTourRequest(
                 doc.quoteSubtotal = Math.round(quote.subtotal);
                 doc.discountAmount = priced.discountAmount;
                 doc.quoteTotal = priced.total;
-                doc.quoteCurrency = "USD";
+                doc.quoteCurrency = QUOTE_CURRENCY;
             } catch (error) {
                 // A pricing failure must not cost us the enquiry; the operator
                 // can still quote manually from the stored itinerary.
