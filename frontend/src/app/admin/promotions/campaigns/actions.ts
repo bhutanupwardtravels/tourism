@@ -9,7 +9,7 @@ import {
     updateCampaign,
     deleteCampaign,
 } from "@/lib/data/promo-campaigns";
-import { ZodError } from "zod";
+import { ZodError } from "@/lib/zod";
 import { campaignSchema, PromoCampaign } from "./schema";
 
 /** Surface the first validation message; anything else is a generic failure. */

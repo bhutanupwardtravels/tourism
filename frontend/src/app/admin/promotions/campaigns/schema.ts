@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 // Codes are read off a screen and dictated over the phone, so the prefix is
 // kept short and uppercase-only.

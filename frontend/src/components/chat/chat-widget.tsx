@@ -8,7 +8,7 @@ import { ArrowUpRight, Send, UserRound, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { ContactContent } from "@/lib/data/contact";
 import type { ChatTranscriptEntry } from "@/app/admin/tour-requests/types";
-import { CHAT_MAX_HISTORY, CHAT_MAX_MESSAGE_LENGTH } from "@/app/api/chat/schema";
+import { CHAT_MAX_HISTORY, CHAT_MAX_MESSAGE_LENGTH } from "@/lib/chat-limits";
 import { stripHandoffMarker } from "@/lib/chat-transcript";
 import { isExternalHref, safeHandoffHref } from "@/lib/content/chat-settings";
 import { ChatBubbleButton } from "./chat-bubble-button";

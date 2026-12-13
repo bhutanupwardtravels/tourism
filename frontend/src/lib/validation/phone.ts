@@ -1,13 +1,14 @@
-import { z } from "zod";
-
 /**
  * Phone numbers are entered as a national number next to a separate dial-code
  * picker, then stored as "<dialCode> <number>". Nothing validated the number
  * itself, so "abcdefg" was a perfectly acceptable way to be contacted.
+ *
+ * No zod here: the browser forms import this file, and zod is kept out of the
+ * browser bundle (see lib/chat-limits.ts). The server schema is in phone-schema.ts.
  */
 
 /** Everything a phone number may legitimately contain: digits and grouping punctuation. */
-const ALLOWED_PHONE_CHARS = /^[\d\s()+.\-]*$/;
+export const ALLOWED_PHONE_CHARS = /^[\d\s()+.\-]*$/;
 const DISALLOWED_PHONE_CHARS = /[^\d\s()+.\-]/g;
 
 /** Shortest/longest national number we accept (dial code excluded). */
@@ -43,19 +44,3 @@ export function validatePhoneNumber(value: string): string | null {
     }
     return null;
 }
-
-/**
- * Server-side check for the stored "<dialCode> <number>" form. Deliberately
- * looser than the client rule — the dial code adds up to four digits, and this
- * only has to stop junk from non-browser submissions.
- */
-export const phoneSchema = z
-    .string()
-    .trim()
-    .min(1, "Phone number is required")
-    .max(40)
-    .regex(ALLOWED_PHONE_CHARS, "Phone number can only contain digits")
-    .refine((value) => {
-        const digits = countPhoneDigits(value);
-        return digits >= 7 && digits <= 20;
-    }, "Please enter a valid phone number");

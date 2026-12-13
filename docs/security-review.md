@@ -35,6 +35,24 @@ normal traffic, then rename the header to `Content-Security-Policy` to
 enforce it. Note: one `[csp] img-src … example.com/probe-…` line in the logs
 on 12 Dec was a deliberate test.
 
+**`script-src eval` reports (found and fixed 12 Dec).** A later live check found
+a `script-src` / `eval` report on every page with the chat (homepage, /tours,
+tour pages, /enquire, /destinations). Cause: the chat widget imported its two
+size limits from the chat API's zod schema file, which pulled zod into the
+browser; creating a zod object schema runs a `Function("")` probe to decide
+whether it may compile fast validators. Zod catches the failure, so nothing
+would break under enforcement, but every page load would log an error and send
+a report. Fix: the limits live in `src/lib/chat-limits.ts` (no zod), the
+server-only phone schema moved to `src/lib/validation/phone-schema.ts`, and
+every file imports zod through `src/lib/zod.ts`, which sets
+`z.config({ jitless: true })` so the probe never runs (the admin forms still
+use zod in the browser). An ESLint rule rejects direct `import … from "zod"`.
+Checked on a local production build: 13 public pages at 390 and 1280 px send
+no reports, and a Node test counts 0 `Function` calls through `src/lib/zod.ts`
+against 2 with plain zod. Public pages no longer download zod (homepage about
+23 KB less compressed JavaScript). Admin pages need signing in, so they were
+not loaded in a browser.
+
 ## 2. Software updates
 
 `npm audit --omit=dev` on 12 Dec found four advisories in production

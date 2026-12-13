@@ -21,6 +21,17 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-require-imports": "off",
     },
   },
+  {
+    // zod must come through src/lib/zod.ts, which turns off its eval probe
+    // (a Content-Security-Policy violation in the browser).
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/lib/zod.ts"],
+    rules: {
+      "no-restricted-imports": ["error", {
+        paths: [{ name: "zod", message: "Import from \"@/lib/zod\" instead (it disables zod's eval probe, which breaks the CSP)." }],
+      }],
+    },
+  },
 ]);
 
 export default eslintConfig;

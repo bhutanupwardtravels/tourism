@@ -1,7 +1,7 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
+import { CHAT_MAX_HISTORY, CHAT_MAX_MESSAGE_LENGTH } from "@/lib/chat-limits";
 
-export const CHAT_MAX_MESSAGE_LENGTH = 2000;
-export const CHAT_MAX_HISTORY = 20;
+export { CHAT_MAX_HISTORY, CHAT_MAX_MESSAGE_LENGTH };
 
 export const chatMessageSchema = z.object({
     role: z.enum(["user", "model"]),

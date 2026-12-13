@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 export const aboutSectionSchema = z.object({
   id: z.string(),

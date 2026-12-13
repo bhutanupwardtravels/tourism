@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 
 export const experienceSchema = z.object({
   // rowToDoc surfaces the uuid under both keys.
