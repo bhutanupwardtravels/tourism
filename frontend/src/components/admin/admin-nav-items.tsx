@@ -23,6 +23,7 @@ import {
   Ticket,
   BadgePercent,
   UserPlus,
+  Scale,
 } from "lucide-react";
 
 const iconMap = {
@@ -43,6 +44,7 @@ const iconMap = {
   ticket: Ticket,
   "badge-percent": BadgePercent,
   "user-plus": UserPlus,
+  scale: Scale,
 };
 
 interface AdminNavItemProps {

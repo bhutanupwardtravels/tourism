@@ -1,10 +1,35 @@
 # Pending database changes
 
-Updated 13 Dec 2026.
+Updated 14 Dec 2026.
 
-**Nothing is waiting.** Every change below has been applied to the production
-database. This page stays as the record and as the checklist for the next
-change.
+**One change is waiting** (below). Everything else has been applied to the
+production database. This page is also the record and the checklist for the
+next change.
+
+## Waiting: rules register (T10)
+
+File: `frontend/supabase/migrations/20261214000000_rules_register.sql`.
+
+What it does: creates two new tables, `rules` and `rule_versions`, with row
+level security on and **no public policy** (drafts stay private), and adds five
+starting rules (visa and permit, independent travel, guide requirement, SDF
+refund, SDF rates), each with a version 1 **draft** written from the official
+pages. Nothing is live until BUT approves it in Admin → Rules. It only adds; it
+changes no existing table or row. Safe to run twice.
+
+The site works without it: the Rules page says the tables are not set up, and
+FAQ items keep their own answers.
+
+Before running: take the manual export in `docs/backup-and-rollback.md`. Then
+paste the whole file into the Supabase SQL Editor of project
+`pcncvchytbcwcedihlnf`. Needs BUT's yes.
+
+To undo (nothing else depends on the tables): 
+
+```sql
+drop table if exists rule_versions;
+drop table if exists rules;
+```
 
 ## Applied 13 Dec 2026 (later): age bands and children's visa fee (T02.4)
 

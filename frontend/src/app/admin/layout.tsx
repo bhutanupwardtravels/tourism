@@ -121,6 +121,11 @@ const menuGroups = [
         href: "/admin/faq",
       },
       {
+        iconName: "scale" as const,
+        label: "Rules",
+        href: "/admin/rules",
+      },
+      {
         iconName: "settings" as const,
         label: "Fee Settings",
         href: "/admin/settings",
