@@ -77,7 +77,7 @@ in Vercel, **redeploy** for it to take effect.
   filename order. For a new Supabase project, run each one in the Supabase SQL
   editor (or with the Supabase CLI).
 - Changes not yet applied to production are listed in
-  `docs/pending-database-changes.md` (one waiting as of 14 Dec 2026: the rules register), with how to
+  `docs/pending-database-changes.md` (none as of 14 Dec 2026), with how to
   apply one.
 - Migrations so far only add things. Keep it that way, so an older release can
   still run against a newer database (see `docs/backup-and-rollback.md`).
@@ -158,7 +158,7 @@ Operations notes in `docs/`:
 | `email-operations.md` | How enquiry email works and what to do when one is missed (T03.5) |
 | `chat-operations.md` | How the chat answers, and how to update and test it (T06.3) |
 | `seo-technical-check.md` | Dated technical search check (T05.2) |
-| `pending-database-changes.md` | Database changes waiting for production (the rules register, 14 Dec 2026), the record of applied ones, and how to apply them |
+| `pending-database-changes.md` | Database changes waiting for production (none since 14 Dec 2026), the record of applied ones, and how to apply them |
 | `rules-register.md` | Admin → Rules: versioned visa, permit, SDF, refund and guide rules, approval, scheduling, rollback and review reminders (T10) |
 | `system-documentation.docx`, `user-documentation.docx` | Earlier system and editor guides (Aug 2026, partly out of date) |
 
