@@ -460,7 +460,13 @@ Steps:
    undone by reverting the merge commit (`git revert -m 1 <merge commit>`); the
    database changes are additive and are left in place.
 
-### Hotel and experience prices (needs BUT's decision)
+### Hotel and experience prices (option B approved 13 Dec 2026)
+
+**Decision:** option B, approved by Tenzin on behalf of BUT on 13 Dec 2026. One site-wide sentence:
+"Hotel rates are indicative, in US dollars (USD) per room per night. Experience prices are indicative, in US dollars (USD) per person."
+It is set in `src/lib/pricing/hotel-display.ts` (`APPROVED_HOTEL_RATE_TERMS`, `HOTEL_EXPERIENCE_PRICE_NOTE`) and shown under the planner estimate. Hotel cards and pages keep their nightly rate, now labelled "USD per room per night". To withdraw it, set `APPROVED_HOTEL_RATE_TERMS` back to `null`.
+
+(The options below are kept for the record.)
 
 What exists: `hotels.price` (one number, 22 to 1,800 across 105 hotels),
 `hotels.price_range` (a label), `hotels.rooms`; `experiences.price` (one number,

@@ -19,7 +19,18 @@ export interface HotelRateTerms {
     basis: { long: string; short: string };
 }
 
-export const APPROVED_HOTEL_RATE_TERMS: HotelRateTerms | null = null;
+/**
+ * Approved 13 Dec 2026 by Tenzin on behalf of BUT: one site-wide statement,
+ * USD per room per night for hotels. Experiences are USD per person.
+ */
+export const APPROVED_HOTEL_RATE_TERMS: HotelRateTerms | null = {
+    currency: "USD",
+    basis: { long: "per room per night", short: "/room/night" },
+};
+
+/** The approved sentence shown next to hotel and experience amounts in the planner. */
+export const HOTEL_EXPERIENCE_PRICE_NOTE =
+    "Hotel rates are indicative, in US dollars (USD) per room per night. Experience prices are indicative, in US dollars (USD) per person.";
 
 export interface PublishedHotelRate {
     amount: number;

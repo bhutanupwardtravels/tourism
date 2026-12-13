@@ -28,6 +28,7 @@ import { COUNTRIES } from "@/lib/countries";
 import { joinPhone, validatePhoneNumber } from "@/lib/validation/phone";
 import { useTravellerLoyalty } from "@/hooks/use-traveller-loyalty";
 import { buildQuote, computeFees, applyDiscount, dateNightsMismatch, manualQuoteReason, QUOTE_CURRENCY } from "@/lib/pricing/quote";
+import { HOTEL_EXPERIENCE_PRICE_NOTE } from "@/lib/pricing/hotel-display";
 import { readDraft, writeDraft, clearDraft } from "../draft";
 import { EnquiryReference } from "@/components/common/enquiry-reference";
 import { PickerPanel } from "./builder/picker-panel";
@@ -934,7 +935,7 @@ export function CustomItineraryBuilder({
 
                                 {!manualQuote && (
                                 <div className="bg-neutral-50 p-6 rounded border border-neutral-100 text-sm text-gray-500 leading-relaxed">
-This estimate covers the Sustainable Development Fee, accommodation and the experiences you have chosen. The final price can change with hotel availability and season.
+This estimate covers the Sustainable Development Fee, accommodation and the experiences you have chosen. The final price can change with hotel availability and season. {HOTEL_EXPERIENCE_PRICE_NOTE}
                                 </div>
                                 )}
                             </div>
