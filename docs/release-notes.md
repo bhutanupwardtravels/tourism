@@ -120,10 +120,15 @@ the release identifiers in the code history.
   disagree) and any estimate with no nationality chosen, which used to be
   priced as international. The SDF and the visa fee are charged per person by
   passport, so the mixed-group rule above matches the official basis.
-- Waiting for approval: a database change (see
-  `docs/pending-database-changes.md`) to rename the child fee rows to "6–11"
-  and to charge children the USD 40 visa fee that every visitor pays. The
-  quoting code needs no change for it.
+- Database change applied (13 Dec, see `docs/pending-database-changes.md`):
+  the child fee rows are renamed to "6–11", and children (including under 6)
+  are now charged the USD 40 visa fee that every visitor pays. Estimates for
+  parties with children are USD 40 higher per child than before. The quoting
+  code needed no change.
+- The planner now refreshes when an editor changes a fee, tour, hotel or
+  experience in the admin. Before, the public planner page was cached and kept
+  showing the old fees and prices until the next release, so the estimate on
+  screen could differ from the one stored with the enquiry.
 - A table of 16 test cases with the site's actual totals is in the tracker
   ("Price tests") for BUT to fill in the expected figures. It lists six
   questions about cases the calculator does not handle yet.

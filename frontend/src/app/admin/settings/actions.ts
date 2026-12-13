@@ -25,6 +25,7 @@ export async function createCostAction(formData: FormData) {
         const validatedData = costSchema.parse(rawData);
         await createCost(validatedData);
         revalidatePath("/admin/settings");
+        revalidatePath("/plan-my-trip");
         return { success: true, message: "Cost created successfully" };
     } catch {
         return { success: false, message: "Failed to create cost" };
@@ -46,6 +47,7 @@ export async function updateCostAction(id: string, formData: FormData) {
         const validatedData = costSchema.parse(rawData);
         await updateCost(id, validatedData);
         revalidatePath("/admin/settings");
+        revalidatePath("/plan-my-trip");
         return { success: true, message: "Cost updated successfully" };
     } catch {
         return { success: false, message: "Failed to update cost" };
@@ -56,6 +58,7 @@ export async function deleteCostAction(id: string) {
     try {
         await deleteCost(id);
         revalidatePath("/admin/settings");
+        revalidatePath("/plan-my-trip");
         return { success: true, message: "Cost deleted successfully" };
     } catch {
         return { success: false, message: "Failed to delete cost" };

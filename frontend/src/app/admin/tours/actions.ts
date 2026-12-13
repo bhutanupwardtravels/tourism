@@ -159,6 +159,7 @@ export async function createTourAction(prevState: ActionState, formData: FormDat
         const id = await tourDb.createTour(tourData);
         revalidatePath("/admin/tours");
         revalidatePath("/tours");
+        revalidatePath("/plan-my-trip");
         return { success: true, message: "Tour created successfully", id: String(id) };
     } catch (error) {
         return { success: false, message: saveErrorMessage(error, "Failed to create tour") };
@@ -228,6 +229,7 @@ export async function updateTourAction(id: string, prevState: ActionState, formD
         revalidatePath(`/admin/tours/${id}`);
         revalidatePath(`/admin/tours/${id}/edit`);
         revalidatePath("/tours");
+        revalidatePath("/plan-my-trip");
         revalidatePath(`/tours/${slug}`);
         return { success: true, message: "Tour updated successfully" };
     } catch (error) {
@@ -244,6 +246,7 @@ export async function deleteTourAction(id: string) {
         await tourDb.deleteTour(id);
         revalidatePath("/admin/tours");
         revalidatePath("/tours");
+        revalidatePath("/plan-my-trip");
         if (tour?.slug) revalidatePath(`/tours/${tour.slug}`);
         return { success: true, message: "Tour deleted successfully" };
     } catch {

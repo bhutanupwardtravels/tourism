@@ -114,6 +114,7 @@ export async function createHotel(prevState: ActionState, formData: FormData) {
     await db.createHotel(hotelData);
     revalidatePath("/admin/hotels");
     revalidatePath("/hotels");
+    revalidatePath("/plan-my-trip");
     revalidatePath("/");
 
     return { success: true, message: "Hotel created successfully" };
@@ -190,6 +191,7 @@ export async function updateHotel(id: string, prevState: ActionState, formData: 
 
     revalidatePath("/admin/hotels");
     revalidatePath("/hotels");
+    revalidatePath("/plan-my-trip");
     revalidatePath("/");
     revalidatePath(`/admin/hotels/${id}`);
     revalidatePath(`/admin/hotels/${id}/edit`);
@@ -209,6 +211,7 @@ export async function deleteHotel(id: string) {
     await db.deleteHotel(id);
     revalidatePath("/admin/hotels");
     revalidatePath("/hotels");
+    revalidatePath("/plan-my-trip");
     revalidatePath("/");
     if (hotel?.slug) revalidatePath(`/hotels/${hotel.slug}`);
     return { success: true, message: "Hotel deleted successfully" };
