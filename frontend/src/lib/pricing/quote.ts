@@ -68,6 +68,35 @@ export function costAppliesTo(cost: Cost): "everyone" | "indian" | "internationa
     return cost.isIndianNational ? "indian" : "international";
 }
 
+/**
+ * Cases the builder does not price (T02.5). Each returns the reason so the
+ * screen and the staff note can say why, or null when an estimate is fine.
+ *
+ *  - mixed: one nationality prices the whole party, but the SDF and the visa
+ *    fee are charged per person by passport (bhutan.travel/faqs, 13 Dec 2026),
+ *    so a mixed group cannot be priced from one country.
+ *  - unpriced_nationality: Bangladeshi and Maldivian nationals pay their own
+ *    rates, which the official pages do not set out (sources disagree), so no
+ *    figure is invented for them.
+ *  - no_nationality: the SDF depends on nationality, so with none chosen the
+ *    estimate would be a guess. It is not treated as international.
+ */
+export const UNPRICED_NATIONALITIES = ["BD", "MV"] as const;
+export type ManualQuoteReason = "mixed" | "unpriced_nationality" | "no_nationality";
+
+export function manualQuoteReason({
+    country,
+    mixedNationality,
+}: {
+    country?: string | null;
+    mixedNationality?: boolean;
+}): ManualQuoteReason | null {
+    if (mixedNationality) return "mixed";
+    if (!country) return "no_nationality";
+    if ((UNPRICED_NATIONALITIES as readonly string[]).includes(country.toUpperCase())) return "unpriced_nationality";
+    return null;
+}
+
 /** Whole nights between two YYYY-MM-DD dates (0 when either is missing or invalid). */
 export function nightsBetween(arrivalDate?: string, departureDate?: string): number {
     if (!arrivalDate || !departureDate) return 0;

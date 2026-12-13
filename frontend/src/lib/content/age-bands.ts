@@ -4,27 +4,29 @@
  * about where an age belongs (T02: "Adults 12+" and "Children 6-12" both
  * claimed age 12).
  *
- * Boundaries follow the Department of Tourism's SDF wording: under 6 exempt,
- * 6 to 12 at the child rate, 13 and over at the adult rate. Which date an age
- * is taken on (e.g. a birthday during the trip) is still for BUT to confirm
- * (T02.4). Changing a boundary here changes every label; the stored
- * column names (adults, children_6_12, children_under_6) stay as they are.
+ * Boundaries follow the Department of Tourism's SDF wording (bhutan.travel/faqs,
+ * checked 13 Dec 2026): children "aged between 6 years and who have not yet
+ * turned 12" pay the child rate, children who have not yet turned 6 pay no SDF,
+ * so a 12-year-old is an adult. Which date an age is taken on (e.g. a birthday
+ * during the trip) is not stated there and is still for BUT to confirm (T02.4).
+ * Changing a boundary here changes every label; the stored column names
+ * (adults, children_6_12, children_under_6) stay as they are.
  */
 export const AGE_BANDS = {
-    adult: { singular: "Adult", plural: "Adults", range: "13+" },
-    child_6_12: { singular: "Child", plural: "Children", range: "6–12" },
+    adult: { singular: "Adult", plural: "Adults", range: "12+" },
+    child_6_12: { singular: "Child", plural: "Children", range: "6–11" },
     child_under_6: { singular: "Infant", plural: "Infants", range: "under 6" },
 } as const;
 
 export type AgeBand = keyof typeof AGE_BANDS;
 
-/** "Adults (13+)" — a field or column label. */
+/** "Adults (12+)" — a field or column label. */
 export function ageBandLabel(band: AgeBand): string {
     const b = AGE_BANDS[band];
     return `${b.plural} (${b.range})`;
 }
 
-/** "2 Children (6–12)", "1 Adult (13+)" — a count with its band. */
+/** "2 Children (6–11)", "1 Adult (12+)" — a count with its band. */
 export function ageBandCount(band: AgeBand, count: number): string {
     const b = AGE_BANDS[band];
     return `${count} ${count === 1 ? b.singular : b.plural} (${b.range})`;

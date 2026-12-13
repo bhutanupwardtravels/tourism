@@ -27,7 +27,7 @@ import { CountrySelect } from "@/components/common/country-select";
 import { COUNTRIES } from "@/lib/countries";
 import { joinPhone, validatePhoneNumber } from "@/lib/validation/phone";
 import { useTravellerLoyalty } from "@/hooks/use-traveller-loyalty";
-import { buildQuote, computeFees, applyDiscount, dateNightsMismatch } from "@/lib/pricing/quote";
+import { buildQuote, computeFees, applyDiscount, dateNightsMismatch, manualQuoteReason } from "@/lib/pricing/quote";
 import { readDraft, writeDraft, clearDraft } from "../draft";
 import { EnquiryReference } from "@/components/common/enquiry-reference";
 import { PickerPanel } from "./builder/picker-panel";
@@ -285,7 +285,17 @@ export function CustomItineraryBuilder({
     // Shown on the details step only: on the builder step the days are still
     // being added, so a mismatch there is expected.
     const nightsMismatch = dateNightsMismatch(quoteInput);
-    const manualQuote = userDetails.mixedNationality;
+    const manualReason = manualQuoteReason({
+        country: userDetails.country,
+        mixedNationality: userDetails.mixedNationality,
+    });
+    const manualQuote = manualReason !== null;
+    const manualQuoteWhy =
+        manualReason === "mixed"
+            ? "Your group has more than one nationality, so we cannot price it automatically."
+            : manualReason === "unpriced_nationality"
+              ? "We do not price trips for this nationality automatically."
+              : "We need your nationality to price this trip.";
     const nightsNotice = nightsMismatch && !manualQuote
         ? `Your dates cover ${nightsMismatch.dateNights} ${nightsMismatch.dateNights === 1 ? "night" : "nights"}, but you have built ${nightsMismatch.builtNights} ${nightsMismatch.builtNights === 1 ? "night" : "nights"}. Daily fees in this estimate use the ${nightsMismatch.builtNights} you built. Add or remove days, or change your dates, so they match.`
         : null;
@@ -294,8 +304,10 @@ export function CustomItineraryBuilder({
             <p className="text-white/60 text-xs uppercase tracking-widest font-mono">{"// Price"}</p>
             <p className="mt-3 text-2xl font-light text-amber-500">Request an itemised quote</p>
             <p className="mt-3 text-xs leading-relaxed text-white/60">
-                Your group has more than one nationality, so we cannot price it automatically. Send us your
-                itinerary and our team will reply with an itemised quote.
+                {manualQuoteWhy}{" "}
+                {manualReason === "no_nationality"
+                    ? "Choose it in the first step, or send us your itinerary and our team will reply with an itemised quote."
+                    : "Send us your itinerary and our team will reply with an itemised quote."}
             </p>
         </div>
     );
@@ -676,6 +688,11 @@ export function CustomItineraryBuilder({
                                         Indian, Bangladeshi and Maldivian nationals pay a different
                                         Sustainable Development Fee.
                                     </p>
+                                    {manualReason === "unpriced_nationality" && (
+                                        <p role="status" className="text-[11px] leading-relaxed text-amber-700">
+                                            We will send you an itemised quote for this nationality instead of an automatic estimate.
+                                        </p>
+                                    )}
                                     <label className="flex items-start gap-3 text-[13px] leading-relaxed text-gray-600">
                                         <input
                                             type="checkbox"

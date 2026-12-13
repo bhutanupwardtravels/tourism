@@ -2,9 +2,28 @@
 
 Updated 13 Dec 2026.
 
-**Nothing is waiting.** The two changes below were applied to the production
-database on 13 Dec 2026. This page stays as the record and as the checklist
-for the next change.
+**One change is waiting for approval** (below). The two changes after it were
+applied to the production database on 13 Dec 2026. This page stays as the
+record and as the checklist for the next change.
+
+## Waiting: age bands and children's visa fee (T02.4)
+
+| Order | File (in `frontend/supabase/migrations/`) | What it does |
+|---|---|---|
+| 3 | `20261213000000_official_age_bands_and_child_visa_fee.sql` | Renames the two child SDF rows from "(6-12)" to "(6-11)" and adds two visa-fee rows (child 6-11, under 6) copied from the existing "Visa Processing" row |
+
+Why: the Department of Tourism's FAQ defines the child rate as "aged between 6
+years and who have not yet turned 12", so 12 is an adult, and its visa page
+says all visitors need a visa with a one-off US$40 fee. The site quoted
+children no visa fee. After this runs, a party with children is quoted USD 40
+more per child (infants too), so an enquiry's estimate will differ from one
+made before. Nothing is deleted and it is safe to run twice. The site works
+before and after it: until it runs, the old row names show in the builder's
+price breakdown.
+
+Needs your yes before it is run on production, plus a manual export first
+(`docs/backup-and-rollback.md`).
+
 
 ## Applied 13 Dec 2026
 
