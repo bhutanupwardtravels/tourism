@@ -8,7 +8,7 @@ import { CountrySelect } from "@/components/common/country-select";
 import { PhoneField } from "@/components/common/phone-field";
 import { Turnstile } from "@/components/turnstile";
 import { COUNTRIES } from "@/lib/countries";
-import { validatePhoneNumber } from "@/lib/validation/phone";
+import { joinPhone, validatePhoneNumber } from "@/lib/validation/phone";
 import { CONSENT_TEXT } from "@/lib/promotions/consent";
 import { claimCoupon } from "@/app/(portal)/plan-my-trip/actions";
 import { PublicCampaign } from "./types";
@@ -47,7 +47,7 @@ export function ClaimCouponDialog({ campaign, open, onClose, onClaimed }: ClaimC
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
 
-        if (!form.firstName || !form.lastName || !form.email || !form.phone || !form.country) {
+        if (!form.firstName || !form.lastName || !form.email || !form.country) {
             toast.error("Please fill in all fields.");
             return;
         }
@@ -73,7 +73,7 @@ export function ClaimCouponDialog({ campaign, open, onClose, onClaimed }: ClaimC
             result = await claimCoupon({
                 ...form,
                 campaignId: campaign.id,
-                phone: `${dialCode} ${form.phone}`.trim(),
+                phone: joinPhone(dialCode, form.phone),
                 marketingConsent: true,
                 company,
                 turnstileToken,

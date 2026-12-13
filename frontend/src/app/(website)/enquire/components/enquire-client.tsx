@@ -16,7 +16,7 @@ import { CountrySelect } from "@/components/common/country-select";
 import { MonthSelect } from "@/components/common/month-select";
 import { OptionSelect } from "@/components/common/option-select";
 import { COUNTRIES } from "@/lib/countries";
-import { validatePhoneNumber } from "@/lib/validation/phone";
+import { joinPhone, validatePhoneNumber } from "@/lib/validation/phone";
 import { Reveal } from "@/components/ui/reveal";
 
 const TRAVELER_OPTIONS = [
@@ -85,7 +85,7 @@ export default function EnquireClient() {
         try {
             const result = await submitTourRequest({
                 ...formState,
-                phone: `${dialCode} ${formState.phone}`.trim(),
+                phone: joinPhone(dialCode, formState.phone),
                 company,
                 turnstileToken,
                 tourName: "General Enquiry",

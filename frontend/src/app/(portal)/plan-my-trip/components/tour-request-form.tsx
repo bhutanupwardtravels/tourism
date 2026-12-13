@@ -22,7 +22,7 @@ import { COUNTRIES } from "@/lib/countries";
 import { applyDiscount } from "@/lib/pricing/quote";
 import { TIER_META } from "@/lib/pricing/tour-tier";
 import { QUOTE_FALLBACK, formatTourPrice, hasApprovedPrice, priceBasisLabel, tourLengthLabel, tourPriceTerms } from "@/lib/pricing/tour-display";
-import { validatePhoneNumber } from "@/lib/validation/phone";
+import { joinPhone, validatePhoneNumber } from "@/lib/validation/phone";
 
 const TRAVELER_OPTIONS = [
     { value: "1", label: "Just me" },
@@ -148,7 +148,7 @@ export function TourRequestForm({
 
         const payload = {
             ...formState,
-            phone: `${dialCode} ${formState.phone}`.trim(),
+            phone: joinPhone(dialCode, formState.phone),
             company, // honeypot
             turnstileToken,
             couponCode: couponCode || undefined,

@@ -73,7 +73,7 @@ deployments share the live database unless a separate one is set up.
   ("Talk to our team" before any message). The chat also offers the button
   itself when a visitor asks for a person, a quote or anything about their own
   trip.
-- It opens a short form: name, email, phone and a note. The note starts with
+- It opens a short form: name, email, phone (optional) and a note. The note starts with
   the questions the visitor asked, and they can edit it. Sending goes through the
   same route as the Enquire page: bot check, rate limit, an enquiry reference,
   the visitor's confirmation email and the staff notification.

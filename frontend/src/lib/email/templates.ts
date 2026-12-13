@@ -294,7 +294,7 @@ export const emailTemplates = {
             ${detailsBox("Customer Details", [
                 { label: "Name", value: `${data.firstName} ${data.lastName}` },
                 { label: "Email", value: data.email },
-                { label: "Phone", value: data.phone },
+                { label: "Phone", value: data.phone || "Not provided" },
                 ...(data.country ? [{ label: "Country", value: countryName(data.country) || data.country }] : []),
             ])}
 

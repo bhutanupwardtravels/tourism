@@ -26,12 +26,24 @@ export function countPhoneDigits(value: string): number {
 }
 
 /**
+ * The stored "<dialCode> <number>" form, or "" when no number was typed:
+ * a dial code on its own is not a way to reach anyone.
+ */
+export function joinPhone(dialCode: string, number: string): string {
+    const national = number.trim();
+    return national ? `${dialCode} ${national}`.trim() : "";
+}
+
+/**
  * Validates the national number typed alongside a dial code.
  * Returns an error message, or null when the number is acceptable.
+ *
+ * Phone is optional on every public form (BUT confirmed, T01.6): an empty
+ * number is accepted, but anything typed must still be a real number.
  */
 export function validatePhoneNumber(value: string): string | null {
     const trimmed = value.trim();
-    if (!trimmed) return "Please enter a phone number.";
+    if (!trimmed) return null;
     if (!ALLOWED_PHONE_CHARS.test(trimmed)) {
         return "Phone numbers can only contain digits.";
     }

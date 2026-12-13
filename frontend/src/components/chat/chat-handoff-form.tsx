@@ -10,7 +10,7 @@ import { submitTourRequest } from "@/app/(portal)/plan-my-trip/actions";
 import type { ChatTranscriptEntry } from "@/app/admin/tour-requests/types";
 import type { ContactContent } from "@/lib/data/contact";
 import { COUNTRIES } from "@/lib/countries";
-import { validatePhoneNumber } from "@/lib/validation/phone";
+import { joinPhone, validatePhoneNumber } from "@/lib/validation/phone";
 import { buildChatNote } from "@/lib/chat-transcript";
 
 /** tourName on the saved request, so staff can tell chat enquiries apart. */
@@ -92,7 +92,7 @@ export function ChatHandoffForm({ transcript, contact, reference, onSent, onBack
                 firstName: form.firstName,
                 lastName: form.lastName,
                 email: form.email,
-                phone: `${dialCode} ${form.phone}`.trim(),
+                phone: joinPhone(dialCode, form.phone),
                 country: phoneCountry || undefined,
                 message: note,
                 company,
