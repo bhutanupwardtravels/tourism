@@ -1,39 +1,54 @@
 # Pending database changes
 
-Updated 12 Dec 2026. For whoever can sign in to the company Supabase project.
-It takes about five minutes, needs no developer, and doesn't touch any existing
-data.
+Updated 13 Dec 2026.
 
-## What is waiting
+**Nothing is waiting.** The two changes below were applied to the production
+database on 13 Dec 2026. This page stays as the record and as the checklist
+for the next change.
 
-Two changes are in the code and live on the site, but not yet applied to the
-production database. The site works without them; each one only switches on
-a feature that is already built.
+## Applied 13 Dec 2026
 
-| Order | File (in `frontend/supabase/migrations/`) | What it adds | What it switches on | Until it runs |
-|---|---|---|---|---|
-| 1 | `20261212000000_tour_request_chat_transcript.sql` | `tour_requests.chat_transcript`, an empty field | A chat sent with "Send this chat to our team" is stored as its own conversation and shown to staff as one (T06.4) | The conversation is added to the enquiry's message instead. Nothing is lost. |
-| 2 | `20261212000001_tour_price_terms.sql` | `tours.price_currency` and `tours.price_basis`, both empty | "Price currency" and "Price basis" in Admin → Tours can be saved (T09.3) | Tours save as before; choosing a currency shows a message saying this change is needed |
+Both were run in the Supabase SQL Editor of project `pcncvchytbcwcedihlnf`,
+in this order, each pasted whole from the repository. Each reported "Success.
+No rows returned".
 
-Both only **add** empty fields. They don't change or delete any existing row,
-and every tour keeps showing "USD per person" until an editor sets its values.
-Both are safe to run twice.
+| Order | File (in `frontend/supabase/migrations/`) | What it added | What it switched on |
+|---|---|---|---|
+| 1 | `20261212000000_tour_request_chat_transcript.sql` | `tour_requests.chat_transcript`, an empty field | A chat sent with "Send this chat to our team" is stored as its own conversation and shown to staff as one (T06.4) |
+| 2 | `20261212000001_tour_price_terms.sql` | `tours.price_currency` and `tours.price_basis`, both empty, each with a check rule | "Price currency" and "Price basis" in Admin → Tours can be saved (T09.3) |
 
-## How to apply them
+Both only added empty fields; no existing row changed. Checked afterwards:
 
-1. Sign in to Supabase with **Continue with GitHub**, using the company GitHub
+- The query below listed all three fields, and both check rules
+  (`tours_price_currency_check`, `tours_price_basis_check`) exist.
+- https://bhutanupwardtravels.bt/tours looked as before: every tour still says
+  "USD per person", because no editor has set the new fields yet.
+
+Not yet checked: saving the new price fields from the admin form, and a real
+chat being sent to staff (both need a live save, so they wait for an agreed
+test).
+
+Note: the Supabase dashboard showed the project on the Free plan with "Last
+backup: No backups". See `docs/backup-and-rollback.md`; take a manual export
+before the next change.
+
+## How to apply a future change
+
+1. Take a backup first (`docs/backup-and-rollback.md`).
+2. Sign in to Supabase with **Continue with GitHub**, using the company GitHub
    account (see the service access guide), and open the project
    `pcncvchytbcwcedihlnf`.
-2. Go to **SQL Editor → New query**.
-3. Open file 1 from the list above in the code repository on GitHub
+3. Go to **SQL Editor → New query**.
+4. Open the migration file in the code repository on GitHub
    (`bhutanupwardtravels/tourism`, folder `frontend/supabase/migrations/`),
    copy its whole contents, paste them into the editor and click **Run**. It
    should say "Success. No rows returned".
-4. Start another new query and do the same with file 2.
+5. Run several files one at a time, in filename order. Don't paste SQL from
+   any other source.
+6. List the change on this page, then move it to an "Applied" section with
+   the date once it has run.
 
-Run them in that order. Don't paste SQL from any other source.
-
-## How to check it worked
+## How to check the 13 Dec changes
 
 In a new query, run:
 
@@ -53,15 +68,10 @@ It should list three rows:
 | tours | price_basis |
 | tours | price_currency |
 
-Then open https://bhutanupwardtravels.bt/tours: the tour cards should look
-exactly as before ("From $… USD per person · SDF incl.").
-
-Please tell the developer once this is done, so the corrections tracker can
-be updated.
-
 ## If something goes wrong
 
-- **An error when running a file:** stop, don't try the other file, and send
+- **An error when running a file:** stop, don't run the next file, and send
   the developer the error text (no passwords or keys).
-- **To undo** (not normally needed; the site works either way), a developer
-  can drop the added fields. Follow `docs/backup-and-rollback.md` first.
+- **To undo** (not normally needed; the site works with or without these
+  fields), a developer can drop the added fields. Follow
+  `docs/backup-and-rollback.md` first.
