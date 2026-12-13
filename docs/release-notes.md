@@ -314,9 +314,18 @@ needs to look at them.
 - Checked: the decision logic (14 cases), the migration on a scratch database
   (run twice, bad data refused, drafts hidden from the public key), the data
   layer through draft, approve, scheduled publish, unschedule and rollback
-  (22 cases, with an in-memory stand-in for the database), lint and build. The
-  admin screens could not be clicked through without a database to sign in to,
-  so they need a first run with BUT, on staging or on a rule not yet linked to an FAQ item.
+  (22 cases, with an in-memory stand-in for the database), lint and build.
+- **Walked through in the live admin on 14 Dec** with a throwaway test rule
+  (since deleted; the five starting rules were not touched): created a rule,
+  wrote a draft, sent it for approval, approved it (live at once), wrote
+  version 2 and scheduled it for a set time (version 1 stayed live until the
+  time passed, then version 2 went live), left version 3 waiting for approval
+  (it never became live), and rolled back to version 1 (it went live again as
+  version 4, with versions 2 and 3 kept in the history). Two cosmetic faults
+  found and fixed: invisible title and Cancel text in the confirmation box,
+  and the "New rule" form sitting beside the heading. Not tested: an FAQ item
+  following a rule on the public pages (no live FAQ item was linked, to leave
+  the real FAQ unchanged), and the second-approver setting.
   `docs/rules-register.md` explains how it works.
 
 ## 2. Waiting on BUT
