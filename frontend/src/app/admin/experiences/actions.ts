@@ -156,6 +156,7 @@ export async function createExperience(prevState: ActionState, formData: FormDat
 
     revalidatePath("/admin/experiences");
     revalidatePath("/experiences");
+    revalidatePath("/plan-my-trip");
     revalidatePath("/");
 
     return {
@@ -283,6 +284,7 @@ export async function updateExperience(
 
     revalidatePath("/admin/experiences");
     revalidatePath("/experiences");
+    revalidatePath("/plan-my-trip");
     revalidatePath("/");
     revalidatePath(`/admin/experiences/${id}`);
     revalidatePath(`/admin/experiences/${id}/edit`);
@@ -339,6 +341,7 @@ export async function deleteExperience(id: string) {
 
     revalidatePath("/admin/experiences");
     revalidatePath("/experiences");
+    revalidatePath("/plan-my-trip");
     revalidatePath("/");
     if (experience?.slug) revalidatePath(`/experiences/${experience.slug}`);
 

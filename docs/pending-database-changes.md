@@ -2,28 +2,40 @@
 
 Updated 13 Dec 2026.
 
-**One change is waiting for approval** (below). The two changes after it were
-applied to the production database on 13 Dec 2026. This page stays as the
-record and as the checklist for the next change.
+**Nothing is waiting.** Every change below has been applied to the production
+database. This page stays as the record and as the checklist for the next
+change.
 
-## Waiting: age bands and children's visa fee (T02.4)
+## Applied 13 Dec 2026 (later): age bands and children's visa fee (T02.4)
 
-| Order | File (in `frontend/supabase/migrations/`) | What it does |
-|---|---|---|
-| 3 | `20261213000000_official_age_bands_and_child_visa_fee.sql` | Renames the two child SDF rows from "(6-12)" to "(6-11)" and adds two visa-fee rows (child 6-11, under 6) copied from the existing "Visa Processing" row |
+Run in the Supabase SQL Editor of project `pcncvchytbcwcedihlnf`, pasted whole
+from `frontend/supabase/migrations/20261213000000_official_age_bands_and_child_visa_fee.sql`.
+It reported "Success. No rows returned."
+
+What it did: renamed the two child SDF rows from "(6-12)" to "(6-11)" and added
+two visa-fee rows ("Visa Processing (Child 6-11)" and "Visa Processing (Under
+6)", each USD 40, copied from the adult row). Checked afterwards: the cost
+table lists 8 rows, as expected, with the same prices as before.
 
 Why: the Department of Tourism's FAQ defines the child rate as "aged between 6
-years and who have not yet turned 12", so 12 is an adult, and its visa page
-says all visitors need a visa with a one-off US$40 fee. The site quoted
-children no visa fee. After this runs, a party with children is quoted USD 40
-more per child (infants too), so an enquiry's estimate will differ from one
-made before. Nothing is deleted and it is safe to run twice. The site works
-before and after it: until it runs, the old row names show in the builder's
-price breakdown.
+years and who have not yet turned 12", and its visa page says all visitors need
+a visa with a one-off US$40 fee. Quotes for parties with children now include
+the visa fee for each child.
 
-Needs your yes before it is run on production, plus a manual export first
-(`docs/backup-and-rollback.md`).
+Before-state of the six rows (kept for rollback): Guide Fee 45, SDF Adult
+(Indian) 14, SDF Adult (International) 100, SDF Child (6-12) 50, SDF Child
+(6-12) (Indian) 7, Visa Processing 40.
 
+To undo (not normally needed), run in the SQL Editor:
+
+```sql
+update global_costs set title = 'SDF - Child (6-12)' where title = 'SDF - Child (6-11)';
+update global_costs set title = 'SDF - Child (6-12) (Indian)' where title = 'SDF - Child (6-11) (Indian)';
+delete from global_costs where title in ('Visa Processing (Child 6-11)', 'Visa Processing (Under 6)');
+```
+
+A change to the adult visa price must be repeated on the two child visa rows in
+Admin → Settings.
 
 ## Applied 13 Dec 2026
 
