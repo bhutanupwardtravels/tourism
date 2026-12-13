@@ -10,6 +10,7 @@
     "seed:dummy": "node scripts/seed-dummy-data.js",
     "seed:admin": "node scripts/seed-admin-user.js",
     "export:storage": "tsx scripts/export-storage.ts",
+    "migrate:images": "tsx scripts/migrate-external-images.ts",
     "test:chat": "node scripts/chat-acceptance.mjs"
   },
   "dependencies": {
