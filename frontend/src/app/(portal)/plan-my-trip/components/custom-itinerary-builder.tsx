@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 
-import { useState, useMemo, useEffect, useId, useRef } from "react";
+import { useState, useEffect, useId, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Plus, Loader2, Sparkles, Check, X, Search, Headphones } from "lucide-react";
 import { SUBMIT_BUTTON, SUBMIT_SWEEP } from "@/components/common/submit-button";
@@ -24,10 +24,12 @@ import { FormInput } from "@/components/common/form-input";
 import { PhoneField } from "@/components/common/phone-field";
 import { ReturningTravellerHint } from "@/components/promo/returning-traveller-hint";
 import { CountrySelect } from "@/components/common/country-select";
+import { format, isValid, parseISO } from "date-fns";
 import { COUNTRIES } from "@/lib/countries";
 import { joinPhone, validatePhoneNumber } from "@/lib/validation/phone";
 import { useTravellerLoyalty } from "@/hooks/use-traveller-loyalty";
-import { priceTrip, dateNightsMismatch, QUOTE_CURRENCY } from "@/lib/pricing/quote";
+import { priceTrip, QUOTE_CURRENCY } from "@/lib/pricing/quote";
+import { MonthSelect } from "@/components/common/month-select";
 import { HOTEL_EXPERIENCE_PRICE_NOTE } from "@/lib/pricing/hotel-display";
 import { readDraft, writeDraft, clearDraft } from "../draft";
 import { EnquiryReference } from "@/components/common/enquiry-reference";
@@ -39,24 +41,6 @@ const DISCOUNT_BASIS_NOTE = "The discount applies to our own charges. It does no
 
 function generateId() {
     return Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
-}
-
-// YYYY-MM-DD in local time — matches <input type="date"> values, so it's safe
-// to compare directly as strings without timezone drift from toISOString().
-function formatDateInput(date: Date): string {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0");
-    const day = String(date.getDate()).padStart(2, "0");
-    return `${year}-${month}-${day}`;
-}
-
-// Adds `days` to a YYYY-MM-DD string, built from its parts (not `new Date(str)`,
-// which parses as UTC and can shift a calendar day in negative-offset timezones).
-function addDaysToDateInput(dateStr: string, days: number): string {
-    const [year, month, day] = dateStr.split("-").map(Number);
-    const d = new Date(year, month - 1, day);
-    d.setDate(d.getDate() + days);
-    return formatDateInput(d);
 }
 
 interface CustomItineraryBuilderProps {
@@ -114,8 +98,10 @@ export function CustomItineraryBuilder({
         adults: 1,
         children_6_12: 0,
         children_under_6: 0,
-        arrivalDate: "",
-        departureDate: "",
+        // Month of travel, optional: "March 2027" or FLEXIBLE_TRAVEL_DATE. A month
+        // (not days) so the traveller is not asked for dates they may not have
+        // yet; nights are counted from the days they build.
+        travelMonth: "",
         message: "",
         // The group holds more than one nationality. One nationality prices the
         // whole party, so these go to a manual quote instead (T02.5).
@@ -153,20 +139,6 @@ export function CustomItineraryBuilder({
     const [couponError, setCouponError] = useState("");
     const [isCheckingCoupon, setIsCheckingCoupon] = useState(false);
 
-    // Earliest bookable date — trips must be arranged at least a week out.
-    const minTripDate = useMemo(() => {
-        const d = new Date();
-        d.setDate(d.getDate() + 7);
-        return formatDateInput(d);
-    }, []);
-
-    // Departure must be at least one day after arrival (no same-day trips).
-    const minDepartureDate = useMemo(() => {
-        if (!userDetails.arrivalDate) return minTripDate;
-        const dayAfterArrival = addDaysToDateInput(userDetails.arrivalDate, 1);
-        return dayAfterArrival > minTripDate ? dayAfterArrival : minTripDate;
-    }, [userDetails.arrivalDate, minTripDate]);
-
     // Restore once, on mount. Deliberately not part of useState initialisers:
     // localStorage is unavailable during SSR and would break hydration.
     useEffect(() => {
@@ -182,7 +154,18 @@ export function CustomItineraryBuilder({
             // details intact.
             const resumable = draft.step === "BUILDER" || draft.step === "CONTACT";
             if (draft.days?.length) setDays(draft.days);
-            if (draft.userDetails) setUserDetails((prev) => ({ ...prev, ...draft.userDetails }));
+            if (draft.userDetails) {
+                // Drafts saved before the month field carried exact days: keep the
+                // month and drop the days, which the planner no longer asks for.
+                const saved: Record<string, unknown> = { ...draft.userDetails };
+                const legacyDay = typeof saved.arrivalDate === "string" ? parseISO(saved.arrivalDate) : null;
+                if (!saved.travelMonth && legacyDay && isValid(legacyDay)) {
+                    saved.travelMonth = format(legacyDay, "MMMM yyyy");
+                }
+                delete saved.arrivalDate;
+                delete saved.departureDate;
+                setUserDetails((prev) => ({ ...prev, ...saved }));
+            }
             if (draft.phoneCountry) setPhoneCountry(draft.phoneCountry);
             if (draft.submissionId) setSubmissionId(draft.submissionId);
             if (dest) setActiveDestination(dest);
@@ -233,21 +216,9 @@ export function CustomItineraryBuilder({
             return next;
         });
 
-    /** Dates + group size — everything the quote is computed from. */
+    /** Group size — the one required input; the month is optional. */
     const validateBasics = () => {
         const next: Record<string, string> = {};
-        if (!userDetails.arrivalDate) next.arrivalDate = "Choose your arrival date.";
-        if (!userDetails.departureDate) next.departureDate = "Choose your departure date.";
-        if (userDetails.arrivalDate && userDetails.arrivalDate < minTripDate) {
-            next.arrivalDate = "Trips need at least a week's notice.";
-        }
-        if (
-            userDetails.arrivalDate &&
-            userDetails.departureDate &&
-            userDetails.departureDate <= userDetails.arrivalDate
-        ) {
-            next.departureDate = "Must be at least one day after arrival.";
-        }
         if (!userDetails.adults || userDetails.adults < 1) next.adults = "At least one adult is required.";
         setErrors(next);
         return Object.keys(next).length === 0;
@@ -279,8 +250,6 @@ export function CustomItineraryBuilder({
         adults: userDetails.adults,
         children_6_12: userDetails.children_6_12,
         children_under_6: userDetails.children_under_6,
-        arrivalDate: userDetails.arrivalDate,
-        departureDate: userDetails.departureDate,
         customItinerary: days,
         experiences,
         hotels,
@@ -299,12 +268,6 @@ export function CustomItineraryBuilder({
     const feeBreakdown = trip.quote.breakdown;
     const feesTotal = trip.quote.fees;
 
-    // The estimate charges the nights between the arrival and departure dates.
-    // The days built only decide the hotels and experiences added. When the two
-    // differ the traveller keeps their days and is told which one was charged
-    // (T02, Q2). Shown on the details step only: on the builder step the days
-    // are still being added, so a gap there is expected.
-    const nightsMismatch = dateNightsMismatch(quoteInput);
     const manualReason = trip.manualReason;
     const manualQuote = manualReason !== null;
     const manualQuoteWhy =
@@ -315,9 +278,6 @@ export function CustomItineraryBuilder({
               : manualReason === "zero_nights"
                 ? "A trip with no night in Bhutan is priced by our team."
                 : "We need your nationality to price this trip.";
-    const nightsNotice = nightsMismatch && !manualQuote
-        ? `Your dates cover ${nightsMismatch.dateNights} ${nightsMismatch.dateNights === 1 ? "night" : "nights"}, but you have built ${nightsMismatch.builtNights} ${nightsMismatch.builtNights === 1 ? "night" : "nights"}. Daily fees in this estimate use the ${nightsMismatch.dateNights} from your dates. Hotels and activities are the ones you added. Add or remove days, or change your dates, so they match.`
-        : null;
     const manualQuoteNote = (
         <div className="border-b border-white/10 pb-6">
             <p className="text-white/60 text-xs uppercase tracking-widest font-mono">{"// Price"}</p>
@@ -487,14 +447,16 @@ export function CustomItineraryBuilder({
 
         const dialCode = COUNTRIES.find((c) => c.iso2 === phoneCountry)?.dialCode ?? "";
 
+        // The month is stored as the enquiry's travel date, like the other forms.
+        const { travelMonth, ...details } = userDetails;
         const payload = {
-            ...userDetails,
+            ...details,
             phone: joinPhone(dialCode, userDetails.phone),
             company, // honeypot
             turnstileToken,
             tourName: "Custom Bespoke Itinerary",
             status: "pending",
-            travelDate: "Custom Dates", // Or add field
+            travelDate: travelMonth || undefined,
             customItinerary: days,
             // Advisory: the server re-validates the code and recomputes the
             // discount and total from its own data before storing anything.
@@ -624,8 +586,7 @@ export function CustomItineraryBuilder({
                                 adults: 1,
                                 children_6_12: 0,
                                 children_under_6: 0,
-                                arrivalDate: "",
-                                departureDate: "",
+                                travelMonth: "",
                                 message: "",
                                 mixedNationality: false,
                             });
@@ -658,39 +619,31 @@ export function CustomItineraryBuilder({
                                 <h3 className="text-sm font-bold uppercase tracking-widest">Trip basics</h3>
                             </div>
                             <p className="text-sm text-amber-800/80 leading-relaxed font-light">
-                                Just your dates, group size and nationality &mdash; that is what the price is
+                                Just your group size and nationality, and a travel month if you know one &mdash; that is what the price is
                                 worked out from. We will ask who you are at the end, once you have built
                                 something worth sending.
                             </p>
                         </div>
 
                         <div className="space-y-16">
-                            {/* Dates + nationality — the pricing inputs */}
-                            <div className="grid grid-cols-1 md:grid-cols-3 gap-x-12 gap-y-10">
-                                <FormInput
-                                    label="Arrival date"
-                                    name="arrivalDate"
-                                    type="date"
-                                    min={minTripDate}
-                                    error={errors.arrivalDate}
-                                    value={userDetails.arrivalDate}
-                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                                        clearError("arrivalDate");
-                                        setUserDetails({ ...userDetails, arrivalDate: e.target.value });
-                                    }}
-                                />
-                                <FormInput
-                                    label="Departure date"
-                                    name="departureDate"
-                                    type="date"
-                                    min={minDepartureDate}
-                                    error={errors.departureDate}
-                                    value={userDetails.departureDate}
-                                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                                        clearError("departureDate");
-                                        setUserDetails({ ...userDetails, departureDate: e.target.value });
-                                    }}
-                                />
+                            {/* Travel month (optional) + nationality — the pricing inputs */}
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+                                <div className="space-y-4 group">
+                                    <label id="builder-month-label" className="block text-[10px] font-bold uppercase tracking-[0.3em] text-black group-focus-within:text-amber-600 transition-colors">
+                                        Travel month (optional)
+                                    </label>
+                                    <div className="border-b border-black/10 focus-within:border-amber-600 transition-all">
+                                        <MonthSelect
+                                            value={userDetails.travelMonth}
+                                            onChange={(month) => setUserDetails({ ...userDetails, travelMonth: month })}
+                                            placeholder="Select month"
+                                            ariaLabelledBy="builder-month-label"
+                                        />
+                                    </div>
+                                    <p className="text-[11px] text-gray-500 leading-relaxed">
+                                        Not sure yet? Leave it blank. The nights are counted from the days you build.
+                                    </p>
+                                </div>
                                 <div className="space-y-4 group">
                                     <label id="builder-country-label" className="block text-[10px] font-bold uppercase tracking-[0.3em] text-black group-focus-within:text-amber-600 transition-colors">
                                         Nationality
@@ -897,7 +850,7 @@ export function CustomItineraryBuilder({
                                                 <span className="text-white/80">${(quoteSubtotal - feesTotal).toLocaleString()}</span>
                                             </div>
                                             <p className="text-[11px] leading-snug text-white/40">
-                                                Daily fees are for {trip.nights} {trip.nights === 1 ? "night" : "nights"}, from your dates.
+                                                Daily fees are for {trip.nights} {trip.nights === 1 ? "night" : "nights"}, from the days you have built.
                                             </p>
                                             {discountPercent > 0 && (
                                                 <>
@@ -1168,9 +1121,9 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                         <span className="text-white/80">{days.length}</span>
                                     </div>
                                     <div className="flex justify-between">
-                                        <span className="text-white/40">Dates</span>
+                                        <span className="text-white/40">Travel month</span>
                                         <span className="text-white/80">
-                                            {userDetails.arrivalDate} &rarr; {userDetails.departureDate}
+                                            {userDetails.travelMonth ? userDetails.travelMonth.split(" ")[0] : "Not specified"}
                                         </span>
                                     </div>
                                     <div className="flex justify-between">
@@ -1294,12 +1247,6 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                         </div>
                                     </div>
                                 </div>
-                                )}
-
-                                {nightsNotice && (
-                                    <p role="status" className="border border-amber-500/40 bg-amber-500/10 p-4 text-xs leading-relaxed text-amber-200">
-                                        {nightsNotice}
-                                    </p>
                                 )}
 
                                 <button

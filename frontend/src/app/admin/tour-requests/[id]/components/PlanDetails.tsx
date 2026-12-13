@@ -27,18 +27,29 @@ export function PlanDetails({ request }: PlanDetailsProps) {
             <div className="space-y-6">
                 {hasBespokeDetails ? (
                     <>
-                        <div>
-                            <span className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-2">Arrival Date</span>
-                            <span className="text-black font-semibold flex items-center gap-2 text-sm">
-                                {formatDate(request.arrivalDate, "EEEE, MMM dd, yyyy")}
-                            </span>
-                        </div>
-                        <div>
-                            <span className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-2">Departure Date</span>
-                            <span className="text-black font-semibold flex items-center gap-2 text-sm">
-                                {formatDate(request.departureDate, "EEEE, MMM dd, yyyy")}
-                            </span>
-                        </div>
+                        {request.arrivalDate || request.departureDate ? (
+                            <>
+                                <div>
+                                    <span className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-2">Arrival Date</span>
+                                    <span className="text-black font-semibold flex items-center gap-2 text-sm">
+                                        {formatDate(request.arrivalDate, "EEEE, MMM dd, yyyy")}
+                                    </span>
+                                </div>
+                                <div>
+                                    <span className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-2">Departure Date</span>
+                                    <span className="text-black font-semibold flex items-center gap-2 text-sm">
+                                        {formatDate(request.departureDate, "EEEE, MMM dd, yyyy")}
+                                    </span>
+                                </div>
+                            </>
+                        ) : (
+                            <div>
+                                <span className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-2">Travel Month</span>
+                                <span className="text-black font-semibold flex items-center gap-2 text-sm">
+                                    {formatTravelDate(request)}
+                                </span>
+                            </div>
+                        )}
                         <div>
                             <span className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-2">Travelers</span>
                             <span className="text-black font-semibold text-sm">
