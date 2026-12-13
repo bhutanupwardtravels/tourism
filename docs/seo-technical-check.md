@@ -53,6 +53,34 @@ Site-wide:
    images shown when a tour is shared, come from outside hosts: 5 from imgbb
    (`i.ibb.co`) and 2 from Unsplash. Neither is under the company's control. If those hosts remove them, the pages and previews break. Re-upload
    them to the site's own Supabase Storage through the admin.
+
+   **Script ready (T05.2), not yet run:** `frontend/scripts/migrate-external-images.ts`
+   copies the images into the site's own Storage (bucket `images`, same webp
+   format and naming as the admin upload) and points the tour rows at the
+   copies. It never overwrites an existing file. Run it from `frontend/`.
+
+   - **Dry run (safe, writes nothing).** `npm run migrate:images` lists every
+     outside image, downloads it into memory to check it is reachable, a real
+     image and under 10 MB, and prints where each copy would go. Add
+     `-- --scope days` to include the day images, or `-- --scope all` to
+     include the hotel and experience copies inside day items (the public site
+     does not show those). The default is `main`: the 7 main tour images.
+   - **Apply (needs approval first).**
+     `npm run migrate:images -- --scope main --apply --backup <file>`.
+     The backup file must be outside the git repository and must not exist
+     yet. The script writes it before it uploads anything. It changes only the
+     `image` and `days` columns, and skips a tour that was edited while it ran.
+   - **Undo.** `npm run migrate:images -- --restore <backup file>` shows what
+     it would restore. Add `--apply` to put the old `image` and `days` values
+     back. The copied files can stay in Storage (their names are in the backup
+     under `storageNamesAdded`) or be deleted in the Supabase dashboard.
+     Pages show either change after the next revalidation or redeploy.
+   - The script refuses to apply while any image in scope fails its check.
+     On 13 Dec the 7 main images all passed. With `--scope days` or `all`,
+     imgbb returned broken files (cut off at 32 KB) or timed out for some
+     images; those need re-uploading from the originals first.
+   - Other tables (hotels, experiences, destinations, experience types) also
+     point at imgbb and Unsplash. The script does not touch them.
 5. The same FAQPage markup appears on every page that shows the FAQ. That is
    valid, but Google shows FAQ results for very few sites now, so expect no
    rich result from it.
