@@ -104,6 +104,15 @@ the release identifiers in the code history.
   you built." The estimate itself is unchanged: daily fees still follow the
   days built. Which one should win, or whether to block the mismatch, is
   question 4 for BUT.
+- Groups with more than one nationality go to a manual quote (13 Dec). The
+  builder's first step has a box under Nationality: "Our group has more than
+  one nationality." When ticked, the price box and the details step say
+  "Request an itemised quote" instead of a total, and the server stores no
+  estimate. Staff see "[Manual quote needed: ...]" at the top of the message
+  in the email and the admin. Before this, one nationality priced the whole
+  party (the same two travellers were quoted USD 438 or 1,550). No database
+  change: a proper "manual quote" field in the admin would need a migration.
+  Other cases still need BUT's list (question 2 and the rest of the sheet).
 - A table of 16 test cases with the site's actual totals is in the tracker
   ("Price tests") for BUT to fill in the expected figures. It lists six
   questions about cases the calculator does not handle yet.

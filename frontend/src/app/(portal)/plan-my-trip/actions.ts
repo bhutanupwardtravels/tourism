@@ -203,7 +203,19 @@ export async function submitTourRequest(
         //     traveller counts and dates); the package and general-enquiry
         //     flows submit a bucketed traveller string, so they carry the
         //     discount percentage alone for the operator to apply by hand.
-        if (customItinerary) {
+        //     A group with more than one nationality is not priced: one
+        //     nationality would price everyone (T02.5). Staff are told in the
+        //     message, and the traveller was shown no estimate.
+        const manualQuote = data.mixedNationality === true;
+        if (manualQuote) {
+            doc.message = [
+                "[Manual quote needed: the group has more than one nationality, so no estimate was shown.]",
+                doc.message,
+            ]
+                .filter(Boolean)
+                .join("\n\n");
+        }
+        if (customItinerary && !manualQuote) {
             try {
                 const [costs, allExperiences, allHotels] = await Promise.all([
                     settingsDb.getAllCosts(),
