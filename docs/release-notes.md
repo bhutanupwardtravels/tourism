@@ -204,6 +204,11 @@ the release identifiers in the code history.
   copy, T05.3), and all 7 tour images hosted on outside sites.
 - Checked again 13 Dec: `www` still redirects with a 307. Changing it to a
   308 is a Vercel Domains setting on BUT's account.
+- **Fixed 13 Dec (a Vercel setting, no release):** `www.bhutanupwardtravels.bt`
+  was not a domain on the Vercel project, so Vercel answered with a default
+  307. It is now added as a redirect to `bhutanupwardtravels.bt`, type 308
+  Permanent; the main domain was not changed. Checked: `www` gives 308 to
+  `https://bhutanupwardtravels.bt/`, the main domain gives 200.
 
 ### T06: Chat (12 Dec, bdbec96, f2cd9e3)
 
@@ -255,6 +260,16 @@ the release identifiers in the code history.
   `.env.example`. Whether to make the repository private and move it into a
   company-owned organisation is BUT's decision.
 - **Backups and rollback** (5fd58cf): `docs/backup-and-rollback.md`.
+- **Restore demonstration** (T07.3, c9cd8b3, 13 Dec): `scripts/export-database.mjs`
+  exports every content and settings table to JSON (enquiries and promotion
+  leads are left out unless asked for), and `scripts/restore-check.sh` rebuilds
+  a throwaway local database from the migrations, loads the export and compares
+  row counts. Run on 13 Dec against production: 16 tables exported and all 16
+  matched after the restore. No customer records were read or written, and no
+  paid plan is needed. Details in `docs/backup-and-rollback.md`.
+- **Hosting limit seen 13 Dec:** the Vercel project is on the free Hobby plan
+  and shows "Exceeded free resources" (deployment storage 14.74 GB of 10 GB).
+  Old preview deployments are the likely cause. BUT should review the plan.
 - **Security** (b0e7667, b9ca549): the site now sends the standard protective
   headers (only HSTS was sent before; it now also sends X-Frame-Options,
   nosniff, Referrer-Policy and Permissions-Policy); four dependency advisories patched (0
