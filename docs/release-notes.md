@@ -116,8 +116,9 @@ the release identifiers in the code history.
   change: a proper "manual quote" field in the admin would need a migration.
   Other cases still need BUT's list (question 2 and the rest of the sheet).
 - More cases go to a manual quote (13 Dec): Bangladeshi and Maldivian
-  nationals (their rates are not set out on the official pages and sources
-  disagree) and any estimate with no nationality chosen, which used to be
+  nationals (the official FAQ gives Bangladeshi guests US$15 a night only for
+  the first 15,000, and gives no Maldivian rate) and any estimate with no
+  nationality chosen, which used to be
   priced as international. The SDF and the visa fee are charged per person by
   passport, so the mixed-group rule above matches the official basis.
 - Database change applied (13 Dec, see `docs/pending-database-changes.md`):
@@ -190,6 +191,8 @@ the release identifiers in the code history.
 - Found, not yet fixed: `www` redirects with a temporary code (a Vercel
   domain setting), titles and descriptions too long (waiting for approved
   copy, T05.3), and all 7 tour images hosted on outside sites.
+- Checked again 13 Dec: `www` still redirects with a 307. Changing it to a
+  308 is a Vercel Domains setting on BUT's account.
 
 ### T06: Chat (12 Dec, bdbec96, f2cd9e3)
 
@@ -234,6 +237,12 @@ the release identifiers in the code history.
   in four ways; it now builds and runs, and no env file ends up in the
   image. Tested with `docker build` and `docker run`; the compose file was
   checked for validity but not run end to end.
+- **Repository owner** (T07.2, checked 13 Dec): the code lives under a
+  personal GitHub account named `bhutanupwardtravels` (not an organisation),
+  and the repository is public. The whole git history was scanned for keys
+  and tokens: none found, and the only environment file ever committed is
+  `.env.example`. Whether to make the repository private and move it into a
+  company-owned organisation is BUT's decision.
 - **Backups and rollback** (5fd58cf): `docs/backup-and-rollback.md`.
 - **Security** (b0e7667, b9ca549): the site now sends the standard protective
   headers (only HSTS was sent before; it now also sends X-Frame-Options,
@@ -245,6 +254,12 @@ the release identifiers in the code history.
   box). Write-up in `docs/security-review.md`.
 
 ### T09: Tour cards and pages (12 Dec) — needs retest
+
+Retested on the live Classic and Mindful tour pages and /tours on 13 Dec (a
+headless browser, nothing submitted, 390 and 1280 px): no per-day price
+anywhere, the "Cost per day" sort is gone, the accommodation line is plain
+("Luxury accommodation · Amankora") and there is no sideways scroll. BUT still
+needs to look at them.
 
 - **Cards** (a9f5d29, c41366c): details in the order the letter asks for:
   name, days and nights, accommodation, named hotel, then "From $2,425 USD
@@ -270,6 +285,11 @@ the release identifiers in the code history.
 
 - Saving Admin → FAQ now refreshes every tour page too. Before, tour pages
   kept the old answers until the next release.
+- **Found 13 Dec:** three FAQ answers on the live site contradict the
+  Department of Tourism's pages (visa, independent travel, guide), and the
+  same claims are in the travel guide pages. `docs/faq-corrections-for-approval.md`
+  has the current wording, the official source and proposed replacements for
+  BUT's content lead to approve. Nothing was changed on the site.
 
 ## 2. Waiting on BUT
 
@@ -280,11 +300,12 @@ the release identifiers in the code history.
 | T04.2 | Accept the current lab speed figure, or ask for the JavaScript needed before first paint to be reduced |
 | T04.3 | Acceptance of the slightly deeper brand orange |
 | T05.1 | Company Google and Microsoft accounts for Search Console and Bing |
+| T10.2, T06.3 | Approve (or change) the FAQ and guide corrections in `docs/faq-corrections-for-approval.md`; the chat repeats whatever the FAQ says |
 | T05.3 | Approved page titles and descriptions |
 | T06.1, T06.2 | Verified Facebook address (or removal); confirmation of the phone, WhatsApp and email shown |
 | T06.4 | Approval of the placeholder chat greeting, disclosure, notice and "Send this chat to our team" wording; how long sent chat conversations are kept |
 | T09.3 | Approved price, currency and basis (per person or per group) for each tour, to enter in Admin → Tours once the database change is applied |
-| T07.1, T07.2 | Company owner accounts and named admins for each service; who should own the GitHub organisation |
+| T07.1, T07.2 | Company owner accounts and named admins for each service; who should own the GitHub organisation (today a personal account, public repository) |
 | T07.3 | Supabase plan, enquiry retention period, approval for a restore demo |
 | T08.1 | Staging choice, and a named editor and staff member for the handover demo |
 
