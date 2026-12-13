@@ -112,7 +112,10 @@ export function CustomItineraryBuilder({
         children_under_6: 0,
         arrivalDate: "",
         departureDate: "",
-        message: ""
+        message: "",
+        // The group holds more than one nationality. One nationality prices the
+        // whole party, so these go to a manual quote instead (T02.5).
+        mixedNationality: false
     });
     const [phoneCountry, setPhoneCountry] = useState("");
     const [errors, setErrors] = useState<Record<string, string>>({});
@@ -282,9 +285,20 @@ export function CustomItineraryBuilder({
     // Shown on the details step only: on the builder step the days are still
     // being added, so a mismatch there is expected.
     const nightsMismatch = dateNightsMismatch(quoteInput);
-    const nightsNotice = nightsMismatch
+    const manualQuote = userDetails.mixedNationality;
+    const nightsNotice = nightsMismatch && !manualQuote
         ? `Your dates cover ${nightsMismatch.dateNights} ${nightsMismatch.dateNights === 1 ? "night" : "nights"}, but you have built ${nightsMismatch.builtNights} ${nightsMismatch.builtNights === 1 ? "night" : "nights"}. Daily fees in this estimate use the ${nightsMismatch.builtNights} you built. Add or remove days, or change your dates, so they match.`
         : null;
+    const manualQuoteNote = (
+        <div className="border-b border-white/10 pb-6">
+            <p className="text-white/60 text-xs uppercase tracking-widest font-mono">{"// Price"}</p>
+            <p className="mt-3 text-2xl font-light text-amber-500">Request an itemised quote</p>
+            <p className="mt-3 text-xs leading-relaxed text-white/60">
+                Your group has more than one nationality, so we cannot price it automatically. Send us your
+                itinerary and our team will reply with an itemised quote.
+            </p>
+        </div>
+    );
     const partyLabel = [
         ageBandCount("adult", userDetails.adults),
         userDetails.children_6_12 > 0 ? ageBandCount("child_6_12", userDetails.children_6_12) : null,
@@ -457,6 +471,7 @@ export function CustomItineraryBuilder({
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
             submissionId,
+            mixedNationality: userDetails.mixedNationality,
         };
 
         try {
@@ -577,6 +592,7 @@ export function CustomItineraryBuilder({
                                 arrivalDate: "",
                                 departureDate: "",
                                 message: "",
+                                mixedNationality: false,
                             });
                             setPhoneCountry("");
                             setErrors({});
@@ -660,6 +676,19 @@ export function CustomItineraryBuilder({
                                         Indian, Bangladeshi and Maldivian nationals pay a different
                                         Sustainable Development Fee.
                                     </p>
+                                    <label className="flex items-start gap-3 text-[13px] leading-relaxed text-gray-600">
+                                        <input
+                                            type="checkbox"
+                                            name="mixedNationality"
+                                            checked={userDetails.mixedNationality}
+                                            onChange={(e) => setUserDetails({ ...userDetails, mixedNationality: e.target.checked })}
+                                            className="mt-1 h-4 w-4 shrink-0 accent-amber-600"
+                                        />
+                                        <span>
+                                            Our group has more than one nationality. We will send you an itemised quote
+                                            instead of an automatic estimate.
+                                        </span>
+                                    </label>
                                 </div>
                             </div>
 
@@ -791,6 +820,7 @@ export function CustomItineraryBuilder({
                                         <span className="text-[10px] font-bold uppercase tracking-[0.3em]">Estimated price</span>
                                     </div>
 
+                                    {manualQuote ? manualQuoteNote : (
                                     <div className="space-y-6">
                                         <div className="flex justify-between items-end border-b border-white/10 pb-6">
                                             {/* Currency stated (T02). No per-person/group basis yet: fees
@@ -844,6 +874,7 @@ export function CustomItineraryBuilder({
                                             )}
                                         </div>
                                     </div>
+                                    )}
 
                                     <button
                                         onClick={() => {
@@ -864,9 +895,11 @@ export function CustomItineraryBuilder({
                                     </p>
                                 </div>
 
+                                {!manualQuote && (
                                 <div className="bg-neutral-50 p-6 rounded border border-neutral-100 text-sm text-gray-500 leading-relaxed">
 This estimate covers the Sustainable Development Fee, accommodation and the experiences you have chosen. The final price can change with hotel availability and season.
                                 </div>
+                                )}
                             </div>
                         </div>
 
@@ -1179,6 +1212,7 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                     )}
                                 </div>
 
+                                {manualQuote ? manualQuoteNote : (
                                 <div className="space-y-3 border-t border-white/10 pt-6">
                                     {discountPercent > 0 && (
                                         <>
@@ -1214,6 +1248,7 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                         </div>
                                     </div>
                                 </div>
+                                )}
 
                                 {nightsNotice && (
                                     <p role="status" className="border border-amber-500/40 bg-amber-500/10 p-4 text-xs leading-relaxed text-amber-200">
