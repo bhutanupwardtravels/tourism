@@ -328,6 +328,30 @@ needs to look at them.
   the real FAQ unchanged), and the second-approver setting.
   `docs/rules-register.md` explains how it works.
 
+### Built, not yet released: tour details, search copy, price terms (13 Dec, branch `feat/t09-tour-details-estimator-rules`)
+
+- **Tour fields (T09.1, T05.3).** Admin → Tours gets "Route or suitability",
+  "Named hotel status", "Search title" and "Search description". The card and
+  tour page show route and hotel status only when filled. A search title is
+  used exactly as written, with no site name added, so the template cannot cut
+  it. Needs the database change `20261214000001_tour_editorial_details`
+  (additive).
+- **Price terms (T09.3).** A starting price shows only when the amount, the
+  currency and the basis are all set; otherwise the card, tour page, mobile
+  bar, planner, search markup, `llms.txt` and chat say "Request an itemised
+  quote". Today none of the 7 live tours has terms set, so releasing this
+  changes every price to the quote wording until an editor enters them.
+- **Rules feed the estimator (T10.2).** An editor can opt a rule's SDF or visa
+  fee fact into the estimator. Off by default, plain USD amounts only.
+- **Tour URL kept on edit.** Saving an existing tour no longer regenerates its
+  URL slug (found in the isolated CMS rehearsal).
+- **Admin role (T07.4).** Admin access is read only from `app_metadata`; a
+  signed-in user can edit `user_metadata`, so it no longer counts. The one
+  production user already has the role in `app_metadata`.
+- **Checks.** Type-check, lint and build pass. An isolated local rehearsal
+  (throwaway database, captured email, nothing sent) passed the enquiry paths,
+  a retry, a bounce and a restore.
+
 ## 2. Waiting on BUT
 
 | Item | Needed from BUT |
