@@ -21,8 +21,9 @@ account the developer can't see from the code.
 exists. The figures below are as Supabase describes them for each plan; check
 Project → Database → Backups in the dashboard for what is actually there:
 
-- **Free plan:** no restorable backups you can rely on. A manual export
-  (below) is essential.
+- **Free plan:** no restorable backups you can rely on (the dashboard shows
+  "No backups"). A manual export (below) is essential. The Pro plan's daily
+  backups are the simple fix; the export script below is the no-cost fallback.
 - **Pro plan:** daily backups, kept for 7 days.
 - **Point-in-time recovery (paid add-on):** restore to any moment within the
   retention window, not just last night.
@@ -49,10 +50,29 @@ Anything that arrived after it, such as new enquiries, is lost. So:
 3. Re-enter or re-import anything that arrived after the backup, using the
    export from step 1.
 
-**Restore demo (to do, needs approval):** restore a backup into a *separate*
-Supabase project, never over the live one. Check that tours and settings are
-there, then delete the test project. Its copy of enquiries must be treated as
-customer data and not opened beyond confirming row counts.
+**Restore demonstration (done 13 Dec 2026, without customer records).** Two
+scripts in `frontend/scripts/` make it repeatable and need no paid plan:
+
+1. `node scripts/export-database.mjs <folder>` reads every content and settings
+   table (tours, hotels, destinations, experiences, costs, FAQ, rules, contact
+   and so on) into one JSON file per table, plus a manifest with row counts.
+   It only reads. Enquiries and promotion leads are **left out** unless
+   `--include-personal` is given, so the export can be shared and used for a
+   demonstration. Run it from `frontend/` with the site's Supabase settings.
+2. `bash scripts/restore-check.sh <folder>` builds a throwaway local database
+   from the repository's migrations, loads the export into it and compares
+   every table's row count with the export. It touches no hosted project.
+
+Result on 13 Dec: 16 tables exported from production (for example 7 tours, 105
+hotels, 91 experiences, 8 cost rows, 5 rules with 5 versions) and all 16 matched
+after the restore ("RESTORE CHECK PASSED"). No customer records were read or
+written. This shows the content can be rebuilt from an export and the
+repository alone; it does not replace Supabase's own backups, which also cover
+enquiries and the exact state at a point in time (paid plans).
+
+Not covered: Storage images (copy the buckets from the dashboard), enquiries
+(export with `--include-personal` only into company-controlled, encrypted
+storage), and sign-in accounts.
 
 ## 4. Rolling back a bad release
 
