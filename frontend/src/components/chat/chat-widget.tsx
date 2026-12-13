@@ -298,7 +298,7 @@ export function ChatWidget({ contact = null }: { contact?: ContactContent | null
                                             maxLength={CHAT_MAX_MESSAGE_LENGTH}
                                             aria-label="Your message"
                                             placeholder="Type your message..."
-                                            className="flex-1 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-amber-600/50 disabled:opacity-50"
+                                            className="flex-1 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-base md:text-sm text-neutral-900 outline-none focus-visible:ring-2 focus-visible:ring-amber-600/50 disabled:opacity-50"
                                         />
                                         <Button
                                             type="button"

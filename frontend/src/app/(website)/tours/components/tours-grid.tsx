@@ -195,7 +195,7 @@ export function ToursGrid({ tours }: ToursGridProps) {
                             id="tours-sort"
                             value={sort}
                             onChange={(e) => setSort(e.target.value)}
-                            className="appearance-none border border-black/15 bg-white py-2 pl-4 pr-10 text-[11px] font-medium uppercase tracking-[0.15em] text-gray-600 transition-colors hover:border-black hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                            className="appearance-none border border-black/15 bg-white py-2 pl-4 pr-10 text-base md:text-[11px] font-medium uppercase tracking-[0.15em] text-gray-600 transition-colors hover:border-black hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
                         >
                             {SORTS.map((option) => (
                                 <option key={option.id} value={option.id} className="normal-case tracking-normal">
