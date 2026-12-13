@@ -93,6 +93,11 @@ the release identifiers in the code history.
 - Builder totals state USD. They do not yet say per person or per group:
   fees scale with the party, but hotels and experiences are added once, so
   the basis needs BUT's approval first.
+- Builder totals now also say who they were worked out for (13 Dec), for
+  example "For 2 Adults (13+), 1 Child (6–12)", under the total in the price
+  box and on the details step. It is read from the traveller counts, so it
+  changes when they do. It states the party, not a per-person or per-group
+  basis, which is still BUT's call.
 - A table of 16 test cases with the site's actual totals is in the tracker
   ("Price tests") for BUT to fill in the expected figures. It lists six
   questions about cases the calculator does not handle yet.
