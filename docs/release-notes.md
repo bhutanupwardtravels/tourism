@@ -33,6 +33,14 @@ the release identifiers in the code history.
   coupon dialog. The coupon button no longer stays on "submitting" after a
   network error.
 - A retry still cannot create a duplicate enquiry.
+- **Flexible dates (T01.5, 13 Dec):** the travel month picker on the package
+  form and the enquiry page now starts with "Flexible / not sure yet", above
+  the months. Staff see that wording, or the chosen month, in Admin → Tour
+  Requests and in both emails. Admin used to show a chosen month as an exact
+  day ("March 2027" appeared as "Mon, Mar 01, 2027"); it now shows the month
+  as the traveller chose it, and builder requests show their arrival →
+  departure days. The wording is a placeholder for BUT to approve. The trip
+  builder still asks for exact arrival and departure days.
 
 ### T02: Trip estimator (6 and 12 Dec, f2cd9e3, 010ba30) — needs retest
 

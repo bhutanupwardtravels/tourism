@@ -3,6 +3,7 @@
 import { format, isValid } from "date-fns";
 import { TourRequest } from "../../types";
 import { ageBandCount } from "@/lib/content/age-bands";
+import { formatTravelDate } from "@/lib/travel-date";
 
 interface PlanDetailsProps {
     request: TourRequest;
@@ -52,7 +53,7 @@ export function PlanDetails({ request }: PlanDetailsProps) {
                         <div>
                             <span className="block text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-2">Travel Date</span>
                             <span className="text-black font-semibold flex items-center gap-2 text-sm">
-                                {formatDate(request.travelDate, "EEEE, MMM dd, yyyy")}
+                                {formatTravelDate(request)}
                             </span>
                         </div>
                         <div>
