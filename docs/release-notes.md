@@ -89,6 +89,69 @@ the release identifiers in the code history.
 - Needs the migration `20261214000002_tour_request_manual_quote.sql`; see
   `docs/pending-database-changes.md`. Checked: type check, lint and build pass.
 
+### T02.4: Approved estimator rules (13 Dec 2026) — NOT RELEASED
+
+**Status: built and tested on the unreleased branch
+`feat/t02-estimator-approved-rules`. Not merged, not on the website.** Nothing
+below changes what travellers see until that branch is released. The rules were
+approved by Tenzin on behalf of BUT on 13 Dec 2026; the full wording, the 46 test
+cases and the results are in `docs/price-test-cases.md`.
+
+What changes for travellers once released:
+
+- **Ages are counted on the arrival date.** The trip planner's first step and the
+  package and enquiry forms say "Count each traveller by their age on the day
+  you arrive." The site still does not check ages; the traveller counts them.
+- **The travel dates decide the nights.** Daily fees (SDF and guide) are charged
+  for the nights between arrival and departure. If the days built in the planner
+  are a different number, the traveller keeps their days, the estimate still
+  charges the nights in their dates, and the details step says so ("Your dates
+  cover 4 nights, but you have built 6 nights. Daily fees in this estimate use
+  the 4 from your dates..."). The price box states "Daily fees are for N nights,
+  from your dates." The estimate on the planner no longer grows day by day: the
+  fees are fixed by the dates from the first screen, and hotels and activities
+  are added as they are placed. The server re-quote uses the same function, so
+  the stored enquiry and the emails match the screen.
+- **A discount code or returning-traveller discount takes money off our own
+  charges only** (guide, hotels, activities), not the SDF or the visa fee. The
+  price box, the details step, both emails and Admin → Tour Requests → Quote at
+  Submission say so. Example: 2 adults and 1 child, 6 nights, USD 1,890 before a
+  10% code: USD 27 off (was USD 189). A 100% code still leaves the SDF and visa fee.
+- **A trip with no night in it** (same-day arrival and departure, or one day
+  built with no dates) goes to a manual quote: "Request an itemised quote", no
+  figure stored, and Admin shows "Arrival and departure on the same day (no
+  night in Bhutan)". A 2-day itinerary is still one night and is priced. The
+  planner and the server still refuse same-day dates, so the planner does not
+  reach this case today (open question for BUT).
+- No change: guide fee per night (USD 45), mixed nationality, Bangladeshi and
+  Maldivian nationals still a manual quote, USD 40 visa for every child.
+- Not decided yet (Q3, Q4): what a hotel or experience price means, and Indian
+  rates in rupees. Those labels are not touched here.
+
+Effect on what already exists:
+
+- Enquiries already sent keep their stored figures. Those with a discount were
+  taken off the whole subtotal; Admin and the emails recognise that and word the
+  discount line accordingly. Saved planner drafts hold days and counts only, so
+  they re-price under the new rules when reopened (a draft whose days and dates
+  differ now shows the dates-based total).
+- The package form still shows a discounted headline price taken off the whole
+  package price (it says "SDF incl." and cannot be split). Left as is; see
+  `docs/price-test-cases.md` section 6.
+- No database change and no migration. The new manual-quote reason `zero_nights`
+  is stored in the existing text column `manual_quote_reason`.
+
+Tests: `npm run test:pricing` (from `frontend/`) runs 46 cases against the live
+fee rows, read-only: 36 MATCH, 10 OPEN (Q3, Q4), 0 MISMATCH. Type check, lint
+and build pass.
+
+To revert: while the branch is unmerged there is nothing to undo; delete or
+ignore it. After a merge, revert the merge commit
+(`git revert -m 1 <merge commit>`) and redeploy; no data needs restoring.
+Enquiries stored while it was live keep their figures, and any `zero_nights`
+manual-quote flag left in the column is harmless to the older code, but Admin
+would show a blank reason for those few enquiries.
+
 ### T02: Trip estimator (6 and 12 Dec, f2cd9e3, 010ba30) — needs retest
 
 - Daily fees (including the Sustainable Development Fee) are charged per

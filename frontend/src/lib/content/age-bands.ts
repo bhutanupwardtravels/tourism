@@ -7,8 +7,11 @@
  * Boundaries follow the Department of Tourism's SDF wording (bhutan.travel/faqs,
  * checked 13 Dec 2026): children "aged between 6 years and who have not yet
  * turned 12" pay the child rate, children who have not yet turned 6 pay no SDF,
- * so a 12-year-old is an adult. Which date an age is taken on (e.g. a birthday
- * during the trip) is not stated there and is still for BUT to confirm (T02.4).
+ * so a 12-year-old is an adult. The official pages do not say which date an age
+ * is taken on. BUT decided (13 Dec 2026, Q1): a traveller's band is their age on
+ * the ARRIVAL date, for the whole trip. The site stores counts only, not ages or
+ * birth dates, so it cannot check this: the traveller counts themselves, and the
+ * help text below tells them how.
  * Changing a boundary here changes every label; the stored column names
  * (adults, children_6_12, children_under_6) stay as they are.
  */
@@ -31,3 +34,6 @@ export function ageBandCount(band: AgeBand, count: number): string {
     const b = AGE_BANDS[band];
     return `${count} ${count === 1 ? b.singular : b.plural} (${b.range})`;
 }
+
+/** Shown wherever travellers are counted (Q1, approved 13 Dec 2026). */
+export const AGE_ON_ARRIVAL_HELP = "Count each traveller by their age on the day you arrive.";
