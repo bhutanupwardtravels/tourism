@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { formatTravelDate } from "@/lib/travel-date";
 import { RequestStatus, TourRequest } from "../types";
 import { DataTableRowActions } from "./data-table-row-actions";
+import { RepeatBadge } from "./repeat-notice";
 import { EmailProblemIcon } from "./email-delivery";
 
 const formatDateSafe = (dateStr: string | Date | null | undefined, formatStr: string) => {
@@ -41,6 +42,7 @@ export const columns: ColumnDef<TourRequest>[] = [
                         </span>
                     )}
                     <EmailProblemIcon request={row.original} />
+                    <RepeatBadge request={row.original} />
                     {row.original.reference && (
                         <span className="font-mono text-[10px] text-zinc-400">{row.original.reference}</span>
                     )}

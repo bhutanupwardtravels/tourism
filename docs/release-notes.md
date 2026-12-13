@@ -46,6 +46,15 @@ the release identifiers in the code history.
   a phone number; the field is labelled "(optional)". A number that is typed
   must still be valid. With no number, nothing is stored for it (not a bare
   dial code) and the staff email says "Phone: Not provided".
+- **Repeat enquiries noticed (T01.7, 13 Dec):** a double click or a resend
+  from the same form was already merged into one enquiry. Two gaps closed:
+  the trip builder now keeps its send id in the saved draft, so reloading and
+  sending again after a lost response no longer creates a second enquiry
+  ("Start over" gives a new trip a new id); and a genuine second enquiry from
+  the same email within 7 days is kept but marked. The staff email opens
+  with "Possible repeat: same email as BUT-…, sent 3 hours earlier", and
+  Admin → Tour Requests shows a "Repeat" tag and a notice linking to the
+  earlier enquiry.
 
 ### T02: Trip estimator (6 and 12 Dec, f2cd9e3, 010ba30) — needs retest
 

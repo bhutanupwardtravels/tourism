@@ -10,7 +10,7 @@ import { getOperatorEmails } from "@/lib/data/operator-emails";
 export async function getTourRequests(page = 1, pageSize = 10, status?: RequestStatus | RequestStatus[], search?: string, unread?: boolean) {
     const result = await tourRequestDb.getAllTourRequests(page, pageSize, status, search, unread);
     return {
-        items: result.items,
+        items: await tourRequestDb.withEarlierRequests(result.items),
         page: result.page,
         page_size: result.limit,
         total_pages: result.totalPages,
@@ -154,7 +154,9 @@ export async function deleteTourRequest(id: string) {
 export async function getTourRequestById(id: string) {
     try {
         const data = await tourRequestDb.getTourRequestById(id);
-        return data;
+        if (!data) return data;
+        const [withEarlier] = await tourRequestDb.withEarlierRequests([data]);
+        return withEarlier;
     } catch {
         return null;
     }

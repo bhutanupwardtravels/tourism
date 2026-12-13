@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import { formatTravelDate } from "@/lib/travel-date";
+import { RepeatBadge } from "./repeat-notice";
 import { TourRequest, RequestStatus } from "../types";
 import { format, isValid } from "date-fns";
 
@@ -84,6 +85,7 @@ export function TourRequestCard({ request, isMobile }: TourRequestCardProps) {
                                         New
                                     </span>
                                 )}
+                                <RepeatBadge request={request} />
                             </div>
                             <div className="flex items-center gap-2 text-[11px] font-medium text-zinc-600">
                                 <Mail className="w-3.5 h-3.5" />

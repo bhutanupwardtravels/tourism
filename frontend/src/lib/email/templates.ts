@@ -1,5 +1,6 @@
 import { TourRequest } from "@/app/admin/tour-requests/types";
 import { PromoLead } from "@/app/admin/promotions/leads/schema";
+import { describeEarlierRequest } from "@/lib/repeat-enquiry";
 import { PromoCampaign } from "@/app/admin/promotions/campaigns/schema";
 import { escapeHtml } from "@/lib/utils";
 import { CHAT_ROLE_LABEL } from "@/lib/chat-transcript";
@@ -288,6 +289,13 @@ export const emailTemplates = {
             ${eyebrow("Website Lead")}
             ${heading(`New Tour ${accent("Request")} Received`)}
             <p>A new trip request has been submitted through the website.</p>
+
+            ${data.earlierRequest
+                ? detailsBox("Possible repeat", [
+                      { label: "Same email as", value: describeEarlierRequest(data.earlierRequest, data.createdAt) },
+                      { label: "Before replying", value: "Check the earlier enquiry so this traveller isn't answered twice." },
+                  ])
+                : ""}
 
             ${data.reference ? detailsBox("Reference", [{ label: "Reference", value: data.reference }]) : ""}
 

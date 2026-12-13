@@ -20,6 +20,8 @@ export interface BuilderDraft {
     userDetails: Record<string, unknown>;
     phoneCountry: string;
     activeDestinationId?: string | null;
+    /** The send's retry id, so resending after a reload is still not a duplicate. */
+    submissionId?: string;
 }
 
 export function readDraft(): BuilderDraft | null {
