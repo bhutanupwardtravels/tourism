@@ -9,6 +9,7 @@ import { countryName } from "@/lib/countries";
 import { ENQUIRY_CONFIRMATION } from "@/lib/content/enquiry-confirmation";
 import { ageBandCount } from "@/lib/content/age-bands";
 import { formatQuoteAmount } from "@/lib/pricing/tour-display";
+import { discountWasOnWholeSubtotal } from "@/lib/pricing/quote";
 
 const SANS_STACK =
     "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
@@ -143,8 +144,12 @@ function quoteRows(data: TourRequest): { label: string; value: string }[] {
     if (typeof data.quoteSubtotal === "number" && data.quoteSubtotal > 0) {
         if (percent > 0) {
             rows.push({ label: "Estimate before discount", value: money(data.quoteSubtotal, data.quoteCurrency) });
+            // Discounts on bespoke trips apply to our own charges only, never to
+            // the SDF or the visa fee (Q8). Enquiries sent before that rule keep
+            // the plain wording, because theirs was taken off the whole subtotal.
+            const ownChargesOnly = !discountWasOnWholeSubtotal(data.quoteSubtotal, percent, data.discountAmount ?? 0);
             rows.push({
-                label: `${discountLabel} — ${percent}%`,
+                label: `${discountLabel} — ${percent}%${ownChargesOnly ? " of our own charges (not the SDF or visa fee)" : ""}`,
                 value: `- ${money(data.discountAmount ?? 0, data.quoteCurrency)}`,
             });
         }
@@ -153,7 +158,7 @@ function quoteRows(data: TourRequest): { label: string; value: string }[] {
             value: money(data.quoteTotal ?? data.quoteSubtotal, data.quoteCurrency),
         });
     } else if (percent > 0) {
-        rows.push({ label: "Discount applied", value: `${discountLabel} — ${percent}%` });
+        rows.push({ label: "Discount applied", value: `${discountLabel} — ${percent}%, on our own charges (not the SDF or visa fee)` });
     }
 
     return rows;

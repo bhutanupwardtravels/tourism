@@ -16,6 +16,7 @@ import { CountrySelect } from "@/components/common/country-select";
 import { MonthSelect } from "@/components/common/month-select";
 import { OptionSelect } from "@/components/common/option-select";
 import { COUNTRIES } from "@/lib/countries";
+import { AGE_ON_ARRIVAL_HELP } from "@/lib/content/age-bands";
 import { joinPhone, validatePhoneNumber } from "@/lib/validation/phone";
 import { Reveal } from "@/components/ui/reveal";
 
@@ -346,6 +347,7 @@ Tell us roughly when you want to travel and who&apos;s coming. We&apos;ll come b
                                             ariaLabelledBy="enquire-travellers-label"
                                         />
                                     </div>
+                                    <p className="text-[11px] text-gray-500 leading-relaxed">{AGE_ON_ARRIVAL_HELP}</p>
                                 </div>
 
                                 <div className="space-y-4 group">

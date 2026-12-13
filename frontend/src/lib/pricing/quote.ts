@@ -32,10 +32,14 @@ export interface PricedItem {
 export interface QuoteLine {
     label: string;
     price: number;
+    /** SDF or visa fee: charged on to the government, so no discount applies (T02, Q8). */
+    government?: boolean;
 }
 
 export interface FeesResult {
     total: number;
+    /** The part of `total` that is SDF or visa fee. */
+    governmentTotal: number;
     breakdown: QuoteLine[];
 }
 
@@ -47,7 +51,10 @@ export interface FeesInput {
     children_under_6?: number;
     arrivalDate?: string;
     departureDate?: string;
-    /** Days actually built. Daily fees follow this, not the date range. */
+    /**
+     * Days built. Daily fees follow the travel DATES; the days built are only
+     * used for the number of nights when no valid dates are given (T02, Q2).
+     */
     customItinerary?: DayItinerary[];
 }
 
@@ -59,7 +66,11 @@ export interface QuoteInput extends FeesInput {
 export interface Quote {
     subtotal: number;
     fees: number;
+    /** SDF and visa fee inside `fees`. Not discounted. */
+    governmentFees: number;
     itineraryTotal: number;
+    /** What a discount applies to: our own charges (guide, hotels, experiences, other lines). */
+    discountable: number;
     breakdown: QuoteLine[];
 }
 
@@ -90,20 +101,30 @@ export function costAppliesTo(cost: Cost): "everyone" | "indian" | "internationa
  *    figure is invented for them.
  *  - no_nationality: the SDF depends on nationality, so with none chosen the
  *    estimate would be a guess. It is not treated as international.
+ *  - zero_nights: arrival and departure on the same day (or a one-day itinerary
+ *    with no dates). No night is spent in Bhutan, so there is no standard SDF;
+ *    the 24-hour waiver is only for border towns. Approved 13 Dec 2026 (Q9).
+ *    A trip with a night in it, even one night, is priced as before.
+ *
+ * Nationality is checked first, so those three reasons keep their wording.
  */
 export const UNPRICED_NATIONALITIES = ["BD", "MV"] as const;
-export type ManualQuoteReason = "mixed" | "unpriced_nationality" | "no_nationality";
+export type ManualQuoteReason = "mixed" | "unpriced_nationality" | "no_nationality" | "zero_nights";
 
 export function manualQuoteReason({
     country,
     mixedNationality,
+    arrivalDate,
+    departureDate,
+    customItinerary,
 }: {
     country?: string | null;
     mixedNationality?: boolean;
-}): ManualQuoteReason | null {
+} & Pick<FeesInput, "arrivalDate" | "departureDate" | "customItinerary">): ManualQuoteReason | null {
     if (mixedNationality) return "mixed";
     if (!country) return "no_nationality";
     if ((UNPRICED_NATIONALITIES as readonly string[]).includes(country.toUpperCase())) return "unpriced_nationality";
+    if (stayNights({ arrivalDate, departureDate, customItinerary }) === 0) return "zero_nights";
     return null;
 }
 
@@ -116,11 +137,33 @@ export function nightsBetween(arrivalDate?: string, departureDate?: string): num
     return Number.isFinite(nights) ? nights : 0;
 }
 
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const isDay = (value?: string): value is string => !!value && DAY_RE.test(value) && Number.isFinite(new Date(value).getTime());
+
 /**
- * Daily fees follow the days built, not the travel dates (T02.4, D1/D2). When
- * the two disagree this says by how much, so the builder can tell the traveller
- * which one the estimate used. Returns null when they agree or there is nothing
- * to compare yet.
+ * Nights the daily fees are charged for (T02, Q2: DATES WIN).
+ *
+ * The travel dates decide. The days built in the itinerary are only used when
+ * there are no valid dates (then nights = days built minus one). Returns null
+ * when neither exists, 0 for a same-day (or reversed) pair of dates or a
+ * one-day itinerary with no dates: those go to a manual quote, see
+ * `manualQuoteReason`. The builder, `submitTourRequest` and the price-case
+ * harness all call this, so the three cannot disagree.
+ */
+export function stayNights({
+    arrivalDate,
+    departureDate,
+    customItinerary,
+}: Pick<FeesInput, "arrivalDate" | "departureDate" | "customItinerary">): number | null {
+    if (isDay(arrivalDate) && isDay(departureDate)) return Math.max(0, nightsBetween(arrivalDate, departureDate));
+    const built = customItinerary?.length ?? 0;
+    return built > 0 ? built - 1 : null;
+}
+
+/**
+ * When the travel dates and the days built disagree, says by how much. The
+ * estimate charges the dates (Q2); this lets the builder tell the traveller so.
+ * Returns null when they agree or there is nothing to compare yet.
  */
 export function dateNightsMismatch({
     arrivalDate,
@@ -128,10 +171,23 @@ export function dateNightsMismatch({
     customItinerary,
 }: Pick<FeesInput, "arrivalDate" | "departureDate" | "customItinerary">): { dateNights: number; builtNights: number } | null {
     const built = customItinerary?.length ?? 0;
-    const dateNights = nightsBetween(arrivalDate, departureDate);
+    const dateNights = isDay(arrivalDate) && isDay(departureDate) ? nightsBetween(arrivalDate, departureDate) : 0;
     if (built < 1 || dateNights < 1) return null;
     const builtNights = Math.max(1, built - 1);
     return dateNights === builtNights ? null : { dateNights, builtNights };
+}
+
+/**
+ * Whether a fee row is a government charge, passed on at cost: the Sustainable
+ * Development Fee and the visa fee. Approved 13 Dec 2026 (Q8): a discount
+ * applies only to our own charges, never to these. `global_costs` has no
+ * category column (and no migration was made), so this reads the row title; a
+ * new government row must keep "SDF", "Sustainable Development" or "Visa" in
+ * its title to be left out of the discount. The harness prints the
+ * classification of every live row.
+ */
+export function isGovernmentFee(cost: Pick<Cost, "title">): boolean {
+    return /\b(sdf|sustainable development|visa)\b/i.test(cost.title ?? "");
 }
 
 /**
@@ -142,9 +198,14 @@ export function dateNightsMismatch({
  *    marked "everyone" (a guide, say) is charged either way;
  *  - charge basis: per-group costs are charged once for the whole party, so a
  *    single guide doesn't multiply by head count;
- *  - `daily` costs multiply by the number of NIGHTS (days built minus one,
- *    or the date range when there is no itinerary yet), matching the official
- *    per-night SDF and the admin package price.
+ *  - `daily` costs multiply by the number of NIGHTS the traveller's DATES
+ *    cover (Q2, approved 13 Dec 2026), matching the official per-night SDF and
+ *    the admin package price. The guide fee is per night too (Q7): 5 days is
+ *    4 nights, USD 180 at USD 45. With no valid dates the nights are the days
+ *    built minus one.
+ *
+ * A stay of no night returns no fees; callers send it to a manual quote first
+ * (`manualQuoteReason`).
  */
 export function computeFees({
     costs,
@@ -156,28 +217,16 @@ export function computeFees({
     departureDate,
     customItinerary,
 }: FeesInput): FeesResult {
-    const itineraryDays = customItinerary?.length ?? 0;
-    if (itineraryDays === 0 && (!arrivalDate || !departureDate)) {
-        return { total: 0, breakdown: [] };
+    const nightsCount = stayNights({ arrivalDate, departureDate, customItinerary });
+    if (nightsCount === null || nightsCount < 1) {
+        return { total: 0, governmentTotal: 0, breakdown: [] };
     }
-
-    // "Daily" fees are charged per NIGHT. The SDF is officially "USD 100 per
-    // night" (bhutan.travel/faqs, checked 6 Dec 2026), and the admin tour form
-    // already prices packages per night — charging per day here quoted a
-    // 7-day/6-night custom trip one extra night of SDF. Minimum one night so a
-    // single-day itinerary is never quoted with no fees at all.
-    let nightsCount: number;
-    if (itineraryDays > 0) {
-        nightsCount = itineraryDays - 1;
-    } else {
-        nightsCount = nightsBetween(arrivalDate as string, departureDate as string);
-    }
-    nightsCount = Math.max(1, nightsCount);
 
     const isIndian = country === "IN";
     const partySize = adults + children_6_12 + children_under_6;
 
     let total = 0;
+    let governmentTotal = 0;
     const breakdown: QuoteLine[] = [];
 
     (costs || []).forEach((cost) => {
@@ -198,14 +247,17 @@ export function computeFees({
 
         const base = (cost.price || 0) * count;
         const lineTotal = cost.type === "daily" ? base * nightsCount : base;
+        const government = isGovernmentFee(cost);
         total += lineTotal;
+        if (government) governmentTotal += lineTotal;
         breakdown.push({
             label: perGroup ? `${cost.title} (per group)` : `${cost.title} (${count}x)`,
             price: lineTotal,
+            government,
         });
     });
 
-    return { total, breakdown };
+    return { total, governmentTotal, breakdown };
 }
 
 /** Sum of every experience and hotel placed on the itinerary, charged once per placement. */
@@ -238,31 +290,88 @@ export function computeItineraryTotal({
 
 /** Full pre-discount quote: fees plus everything on the itinerary. */
 export function buildQuote(input: QuoteInput): Quote {
-    const { total: fees, breakdown } = computeFees(input);
+    const { total: fees, governmentTotal, breakdown } = computeFees(input);
     const itineraryTotal = computeItineraryTotal(input);
 
     return {
         subtotal: fees + itineraryTotal,
         fees,
+        governmentFees: governmentTotal,
         itineraryTotal,
+        discountable: fees - governmentTotal + itineraryTotal,
         breakdown,
     };
 }
 
 /**
- * Apply a percentage discount, rounded to whole currency units so the figure
- * quoted on screen, stored in the DB and printed in the email always agree.
+ * Apply a percentage discount to an amount, rounded to whole currency units so
+ * the figure quoted on screen, stored in the DB and printed in the email always
+ * agree. This is only the rounding step: for a trip quote use
+ * `applyQuoteDiscount`, which keeps the SDF and visa fee out of the base.
  */
-export function applyDiscount(subtotal: number, percent: number): DiscountResult {
+export function applyDiscount(subtotal: number, percent: number, nonDiscountable = 0): DiscountResult {
     const safePercent = Number.isFinite(percent) ? Math.max(0, Math.min(100, percent)) : 0;
     if (safePercent === 0 || subtotal <= 0) {
         return { discountPercent: 0, discountAmount: 0, total: Math.round(subtotal) };
     }
 
-    const discountAmount = Math.round((subtotal * safePercent) / 100);
+    // Q8 (approved 13 Dec 2026): only the part that is ours is discounted.
+    const base = Math.max(0, subtotal - Math.max(0, nonDiscountable));
+    const discountAmount = Math.round((base * safePercent) / 100);
     return {
         discountPercent: safePercent,
         discountAmount,
         total: Math.round(subtotal) - discountAmount,
+    };
+}
+
+/** A trip quote less its discount. SDF and visa fee are never discounted (Q8). */
+export function applyQuoteDiscount(quote: Pick<Quote, "subtotal" | "governmentFees">, percent: number): DiscountResult {
+    return applyDiscount(quote.subtotal, percent, quote.governmentFees);
+}
+
+/**
+ * True for a stored quote discounted the OLD way (percentage of the whole
+ * subtotal, SDF and visa fee included), which every enquiry sent before 13 Dec
+ * 2026's Q8 change is. The stored row has no flag for this, so it is read from
+ * the figures: the old amount was exactly round(subtotal x percent). Used only
+ * to word the staff view and the emails correctly for old records.
+ */
+export function discountWasOnWholeSubtotal(subtotal: number, percent: number, amount: number): boolean {
+    return amount === Math.round((subtotal * percent) / 100);
+}
+
+export interface TripPrice {
+    /** Why the trip is not priced automatically, or null when it is. */
+    manualReason: ManualQuoteReason | null;
+    /** Nights the daily fees were charged for (0 when none or unknown). */
+    nights: number;
+    quote: Quote;
+    discount: DiscountResult;
+}
+
+/**
+ * The one entry point for pricing a bespoke trip. The builder (live estimate),
+ * `submitTourRequest` (the figures stored and emailed) and the price-case
+ * harness all call this, so the three agree by construction. When `manualReason`
+ * is set no figure is shown or stored; `quote` and `discount` are still filled
+ * in for callers that want to display the pieces.
+ */
+export function priceTrip(
+    input: QuoteInput & { mixedNationality?: boolean; discountPercent?: number }
+): TripPrice {
+    const manualReason = manualQuoteReason({
+        country: input.country,
+        mixedNationality: input.mixedNationality,
+        arrivalDate: input.arrivalDate,
+        departureDate: input.departureDate,
+        customItinerary: input.customItinerary,
+    });
+    const quote = buildQuote(input);
+    return {
+        manualReason,
+        nights: stayNights(input) ?? 0,
+        quote,
+        discount: applyQuoteDiscount(quote, input.discountPercent ?? 0),
     };
 }

@@ -19,6 +19,7 @@ import { CountrySelect } from "@/components/common/country-select";
 import { MonthSelect } from "@/components/common/month-select";
 import { OptionSelect } from "@/components/common/option-select";
 import { COUNTRIES } from "@/lib/countries";
+import { AGE_ON_ARRIVAL_HELP } from "@/lib/content/age-bands";
 import { applyDiscount } from "@/lib/pricing/quote";
 import { TIER_META } from "@/lib/pricing/tour-tier";
 import { QUOTE_FALLBACK, formatTourPrice, priceBasisLabel, publishedTourPrice, tourHotelLabel, tourLengthLabel } from "@/lib/pricing/tour-display";
@@ -432,6 +433,7 @@ export function TourRequestForm({
                                         ariaLabelledBy="request-travellers-label"
                                     />
                                 </div>
+                                <p className="text-[11px] text-gray-500 leading-relaxed">{AGE_ON_ARRIVAL_HELP}</p>
                             </div>
 
                             <div className="space-y-4 group">

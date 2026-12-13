@@ -87,6 +87,7 @@ export const MANUAL_QUOTE_LABELS: Record<ManualQuoteReason, string> = {
     mixed: "More than one nationality in the group",
     unpriced_nationality: "Nationality is not priced automatically",
     no_nationality: "No nationality was given",
+    zero_nights: "Arrival and departure on the same day (no night in Bhutan)",
 };
 
 export interface ChatTranscriptEntry {
