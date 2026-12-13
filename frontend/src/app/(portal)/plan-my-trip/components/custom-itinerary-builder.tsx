@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 
-import { useState, useMemo, useEffect, useId } from "react";
+import { useState, useMemo, useEffect, useId, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Plus, Loader2, Sparkles, Check, X, Search, Headphones } from "lucide-react";
 import { SUBMIT_BUTTON, SUBMIT_SWEEP } from "@/components/common/submit-button";
@@ -204,6 +204,22 @@ export function CustomItineraryBuilder({
             submissionId,
         });
     }, [draftLoaded, step, days, userDetails, phoneCountry, activeDestination, submissionId]);
+
+    // Each step swaps the whole panel, which unmounts the button the keyboard
+    // user just pressed and leaves focus on <body>, so the next Tab starts again
+    // from the top of the page. Park focus on the "Step n of 4" label instead:
+    // Tab continues from there into the new step's fields, and a screen reader
+    // announces where it has landed. A resumed draft is left alone, because
+    // taking focus on page load would surprise someone who has only just arrived.
+    const stepLabelRef = useRef<HTMLSpanElement>(null);
+    const stepFocusStarted = useRef(false);
+    useEffect(() => {
+        if (!draftLoaded) return;
+        const first = !stepFocusStarted.current;
+        stepFocusStarted.current = true;
+        if (first && restoredDraft) return;
+        stepLabelRef.current?.focus({ preventScroll: true });
+    }, [step, draftLoaded, restoredDraft]);
 
     const clearError = (field: string) =>
         setErrors((prev) => {
@@ -555,7 +571,11 @@ export function CustomItineraryBuilder({
             {/* Header */}
             <div className="flex justify-between items-end mb-16 border-b border-gray-100 pb-8">
                 <div className="space-y-4">
-                    <span className="font-mono text-amber-600 text-xs uppercase tracking-[0.3em] font-bold block">
+                    <span
+                        ref={stepLabelRef}
+                        tabIndex={-1}
+                        className="font-mono text-amber-600 text-xs uppercase tracking-[0.3em] font-bold block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-600"
+                    >
                         Step {STEP_ORDER.indexOf(step) + 1} of {STEP_ORDER.length} &mdash; {STEP_LABELS[step]}
                     </span>
                     <h2 className="text-4xl md:text-5xl font-light tracking-tighter uppercase leading-none text-black">

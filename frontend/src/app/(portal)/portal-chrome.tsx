@@ -45,6 +45,12 @@ export function PortalChrome({ contact, licenseNumber, children }: PortalChromeP
 
   return (
     <PortalChromeContext.Provider value={setMode}>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-6 focus:top-6 focus:z-100 focus:bg-black focus:px-5 focus:py-3 focus:text-sm focus:font-medium focus:text-white focus:outline-2 focus:outline-offset-2 focus:outline-amber-600"
+      >
+        Skip to content
+      </a>
       {mode === "site" ? (
         <>
           <Header contact={contact} />
@@ -55,7 +61,7 @@ export function PortalChrome({ contact, licenseNumber, children }: PortalChromeP
         <WorkspaceBar />
       )}
 
-      <main id="main-content" className="flex-1">
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>
 
