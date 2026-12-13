@@ -66,6 +66,13 @@ the release identifiers in the code history.
   handoff fields, the builder's discount code and origin/destination menus,
   and the /tours sort menu are now 16 px on phones and unchanged from tablet
   width up.
+- **Chat on iPhone (T01.8, 13 Dec):** found in real Mobile Safari. Opening
+  the chat raised the keyboard straight away, and the keyboard then covered
+  the message box and send button, so a visitor typed without seeing the text.
+  The same happened under the "Talk to our team" form (the note field and the
+  send button were hidden). On phones the chat panel now fits the space above
+  the keyboard, and opening the chat or the form no longer raises the keyboard
+  by itself. On computers the message box is still focused on open, as before.
 
 ### T02: Trip estimator (6 and 12 Dec, f2cd9e3, 010ba30) — needs retest
 
