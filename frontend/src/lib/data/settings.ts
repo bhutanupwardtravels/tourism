@@ -1,6 +1,8 @@
 import { supabaseAdmin } from "../supabase/admin";
 import { rowToDoc, rowsToDocs, docToRow, paginate, pageRange } from "../supabase/mapping";
 import { Cost } from "@/app/admin/settings/schema";
+import { getLiveRuleVersions } from "./rules";
+import { applyEstimatorRuleFacts, ESTIMATOR_RULE_KEYS } from "../rules/logic";
 
 const TABLE = "global_costs";
 
@@ -52,6 +54,11 @@ export async function getAllCosts() {
     const { data, error } = await supabase.from(TABLE).select("*").order("title");
     if (error) throw error;
     return rowsToDocs<Cost>(data);
+}
+
+export async function getEstimatorCosts() {
+    const [fees, rules] = await Promise.all([getAllCosts(), getLiveRuleVersions(ESTIMATOR_RULE_KEYS)]);
+    return applyEstimatorRuleFacts(fees, rules);
 }
 
 export async function getCostById(id: string) {

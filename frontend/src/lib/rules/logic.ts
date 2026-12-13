@@ -30,6 +30,7 @@ export interface RuleFact {
     key: string;
     label: string;
     value: string;
+    useInEstimator?: boolean;
 }
 
 export interface Rule {
@@ -289,6 +290,7 @@ export interface FeeRow {
     type: string;
     appliesTo: string;
     travelerCategory: string;
+    chargeBasis?: string;
 }
 
 interface FeeCheck {
@@ -316,6 +318,50 @@ export const FACT_FEE_CHECKS: Record<string, FeeCheck> = {
         match: (f) => f.type === "fixed" && f.appliesTo === "international" && f.travelerCategory === "adult" && /visa/i.test(f.title),
     },
 };
+
+const ESTIMATOR_RULE_FACTS = {
+    "sdf-rates": ["sdf_adult_usd", "sdf_child_usd"],
+    "visa-and-permit": ["visa_fee_usd"],
+} as const;
+
+export const ESTIMATOR_RULE_KEYS = Object.keys(ESTIMATOR_RULE_FACTS);
+
+export function canUseEstimatorFact(ruleKey: string, factKey: string): boolean {
+    const entry = Object.entries(ESTIMATOR_RULE_FACTS).find(([key]) => key === ruleKey);
+    return Boolean(entry && (entry[1] as readonly string[]).includes(factKey));
+}
+
+/** A USD amount, including zero for an explicitly approved waiver. */
+export function estimatorFactAmount(value: string): number | null {
+    const text = value.trim();
+    if (!/^\d+(?:\.\d{1,2})?$/.test(text)) return null;
+    const amount = Number(text);
+    return Number.isSafeInteger(Math.round(amount * 100)) ? amount : null;
+}
+
+/** Overlay explicitly selected, live facts on their existing fee rows. */
+export function applyEstimatorRuleFacts<T extends FeeRow>(fees: T[], rules: Record<string, Pick<RuleVersion, "facts">>): T[] {
+    const amounts = new Map<string, number>();
+    for (const [ruleKey, keys] of Object.entries(ESTIMATOR_RULE_FACTS)) {
+        for (const key of keys) {
+            const matches = rules[ruleKey]?.facts.filter((fact) => fact.key === key && fact.useInEstimator === true) ?? [];
+            const amount = matches.length === 1 ? estimatorFactAmount(matches[0].value) : null;
+            if (amount !== null) amounts.set(key, amount);
+        }
+    }
+
+    if (amounts.size === 0) return fees;
+    return fees.map((fee) => {
+        if (fee.chargeBasis === "per_group") return fee;
+        for (const [key, amount] of amounts) {
+            const matches = key === "visa_fee_usd"
+                ? fee.type === "fixed" && fee.appliesTo === "international" && /^visa processing(?: \(.+\))?$/i.test(fee.title)
+                : FACT_FEE_CHECKS[key].match(fee);
+            if (matches) return { ...fee, price: amount };
+        }
+        return fee;
+    });
+}
 
 export interface FactCheckResult {
     key: string;

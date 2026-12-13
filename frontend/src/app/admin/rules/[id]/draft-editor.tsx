@@ -6,13 +6,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { RuleFact, RuleVersion } from "@/lib/rules/logic";
+import { canUseEstimatorFact, type RuleFact, type RuleVersion } from "@/lib/rules/logic";
 import { deleteDraftAction, saveDraftAction, submitDraftAction } from "../actions";
 import { useRunAction } from "../use-run-action";
 import { ConfirmButton } from "../confirm-button";
 
 interface Props {
     ruleId: string;
+    ruleKey: string;
     version: RuleVersion;
     /** Today in Bhutan, YYYY-MM-DD: the default for "last checked". */
     today: string;
@@ -20,7 +21,7 @@ interface Props {
     me: string;
 }
 
-export function DraftEditor({ ruleId, version, today, me }: Props) {
+export function DraftEditor({ ruleId, ruleKey, version, today, me }: Props) {
     const { run, pending } = useRunAction();
     const [answer, setAnswer] = useState(version.answer);
     const [eligibility, setEligibility] = useState(version.eligibility);
@@ -106,15 +107,14 @@ export function DraftEditor({ ruleId, version, today, me }: Props) {
                 <div>
                     <Label className="text-black">Figures (optional)</Label>
                     <p className="text-xs text-neutral-500">
-                        Numbers worth recording as data. Three names are compared with the fee rows the estimator uses:
-                        <code> sdf_adult_usd</code>, <code>sdf_child_usd</code>, <code>visa_fee_usd</code>.
+                        Selected figures replace matching Fee Settings amounts in new estimates when this version is approved and takes effect.
                     </p>
                 </div>
                 {facts.map((fact, i) => (
                     <div key={i} className="grid gap-2 sm:grid-cols-[1fr_2fr_1fr_auto] items-end">
                         <div className="space-y-1">
                             <Label htmlFor={`fact-key-${i}`} className="text-xs text-neutral-600">Name</Label>
-                            <Input id={`fact-key-${i}`} value={fact.key} onChange={(e) => updateFact(i, { key: e.target.value })} placeholder="sdf_adult_usd" className="rounded-none text-black" />
+                            <Input id={`fact-key-${i}`} value={fact.key} onChange={(e) => updateFact(i, { key: e.target.value, useInEstimator: false })} placeholder="sdf_adult_usd" className="rounded-none text-black" />
                         </div>
                         <div className="space-y-1">
                             <Label htmlFor={`fact-label-${i}`} className="text-xs text-neutral-600">Label</Label>
@@ -127,6 +127,12 @@ export function DraftEditor({ ruleId, version, today, me }: Props) {
                         <Button type="button" variant="ghost" aria-label={`Remove figure ${i + 1}`} onClick={() => setFacts((prev) => prev.filter((_, idx) => idx !== i))} className="rounded-none text-red-600 hover:bg-red-50 hover:text-red-700">
                             <Trash2 className="w-4 h-4" />
                         </Button>
+                        {canUseEstimatorFact(ruleKey, fact.key) && (
+                            <label className="flex items-center gap-2 text-xs text-neutral-700 sm:col-span-4">
+                                <input type="checkbox" checked={fact.useInEstimator === true} onChange={(e) => updateFact(i, { useInEstimator: e.target.checked })} />
+                                Use this amount in estimates after approval
+                            </label>
+                        )}
                     </div>
                 ))}
                 <Button type="button" variant="outline" size="sm" onClick={() => setFacts((prev) => [...prev, { key: "", label: "", value: "" }])} className="rounded-none border-black/10 text-black hover:bg-black/5">

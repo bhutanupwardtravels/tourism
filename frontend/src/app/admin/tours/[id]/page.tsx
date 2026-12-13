@@ -47,6 +47,10 @@ export default async function AdminTourViewPage({ params }: PageProps) {
                 category={tour.category}
                 duration={tour.duration}
                 price={tour.price}
+                priceTerms={{ priceCurrency: tour.priceCurrency, priceBasis: tour.priceBasis }}
+                pricing={displayTour.pricing}
+                routeSummary={tour.routeSummary}
+                hotelStatus={tour.hotelStatus}
             />
 
             <div className="container mx-auto px-6 py-40">

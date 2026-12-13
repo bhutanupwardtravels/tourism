@@ -30,6 +30,10 @@ export const tourSchema = z.object({
   description: z.string(),
   image: z.string().url(),
   duration: z.string(),
+  routeSummary: z.string().nullish(),
+  hotelStatus: z.string().nullish(),
+  seoTitle: z.string().nullish(),
+  seoDescription: z.string().nullish(),
   price: z.preprocess((val) => {
     if (typeof val === 'string') {
       const cleaned = val.replace(/[^0-9.]/g, '');

@@ -168,7 +168,7 @@ export default function AdminLoginPage() {
 
                 {/* Form Section */}
                 <div className="p-8">
-                    <form onSubmit={handleSubmit} className="space-y-6">
+                    <form method="post" onSubmit={handleSubmit} className="space-y-6">
                         {/* Email Field - Updated from Username */}
                         <div className="space-y-3">
                             <label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest text-gray-500 block">

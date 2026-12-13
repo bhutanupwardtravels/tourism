@@ -17,11 +17,33 @@ data.
 Checked afterwards: `tour_requests.manual_quote_reason` exists, type text,
 nullable. Existing rows keep NULL. The release that uses it is merged to main.
 
-To undo:
+To undo (manual-quote flag):
 
 ```sql
 drop index if exists tour_requests_manual_quote_idx;
 alter table tour_requests drop column if exists manual_quote_reason;
+```
+
+## Applied 13 Dec 2026 (afternoon): tour details and search copy (T05.3, T09.1)
+
+File: `frontend/supabase/migrations/20261214000001_tour_editorial_details.sql`,
+run whole in the Supabase SQL Editor of project `pcncvchytbcwcedihlnf` with
+BUT's yes. It reported "Success. No rows returned." No full export was taken
+first, because it only adds four empty columns and changes nothing existing.
+
+What it did: added `route_summary`, `hotel_status`, `seo_title` and
+`seo_description` to `tours`. Checked afterwards: all four columns exist. The
+live site does not use them yet (the code that reads them is on the branch
+`feat/t09-tour-details-estimator-rules`, not released).
+
+To undo (tour details):
+
+```sql
+alter table public.tours
+    drop column if exists route_summary,
+    drop column if exists hotel_status,
+    drop column if exists seo_title,
+    drop column if exists seo_description;
 ```
 
 ## Applied 13 Dec 2026: rules register (T10)

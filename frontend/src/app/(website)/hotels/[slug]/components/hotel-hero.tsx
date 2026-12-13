@@ -5,6 +5,9 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { MapPin, Star, BedDouble } from "lucide-react";
 
+import { publishedHotelRate } from "@/lib/pricing/hotel-display";
+import { formatTourPrice } from "@/lib/pricing/tour-display";
+
 interface HotelHeroProps {
     name: string;
     image: string;
@@ -16,15 +19,9 @@ interface HotelHeroProps {
 }
 
 export function HotelHero({ name, image, location, rating, priceRange, rooms, price }: HotelHeroProps) {
-    const nightlyRate =
-        price === undefined
-            ? null
-            : new Intl.NumberFormat("en-US", {
-                  style: "currency",
-                  currency: "USD",
-                  minimumFractionDigits: 0,
-                  maximumFractionDigits: 0,
-              }).format(price);
+    // Shown only with an approved currency and basis (T02.3); see hotel-display.ts.
+    const rate = publishedHotelRate(price);
+    const nightlyRate = rate ? formatTourPrice(rate.amount, rate.currency) : null;
 
     // Same shell as the tour, experience and day heroes: 90vh floor, top padding
     // that clears the fixed header, and the stat-tile row underneath the
@@ -133,7 +130,7 @@ export function HotelHero({ name, image, location, rating, priceRange, rooms, pr
                                     {nightlyRate ?? `${rooms} Suites`}
                                 </span>
                                 <span className="block font-mono text-[12px] text-gray-300 tracking-normal mt-1 normal-case">
-                                    {nightlyRate ? "per night" : "available"}
+                                    {rate ? `${rate.currency} ${rate.basisLong}` : "available"}
                                     {nightlyRate && rooms ? ` · ${rooms} suites` : ""}
                                 </span>
                             </div>

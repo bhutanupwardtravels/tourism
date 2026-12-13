@@ -27,11 +27,15 @@ import { CountrySelect } from "@/components/common/country-select";
 import { COUNTRIES } from "@/lib/countries";
 import { joinPhone, validatePhoneNumber } from "@/lib/validation/phone";
 import { useTravellerLoyalty } from "@/hooks/use-traveller-loyalty";
-import { buildQuote, computeFees, applyDiscount, dateNightsMismatch, manualQuoteReason } from "@/lib/pricing/quote";
+import { priceTrip, dateNightsMismatch, QUOTE_CURRENCY } from "@/lib/pricing/quote";
+import { HOTEL_EXPERIENCE_PRICE_NOTE } from "@/lib/pricing/hotel-display";
 import { readDraft, writeDraft, clearDraft } from "../draft";
 import { EnquiryReference } from "@/components/common/enquiry-reference";
 import { PickerPanel } from "./builder/picker-panel";
-import { ageBandCount, ageBandLabel } from "@/lib/content/age-bands";
+import { ageBandCount, ageBandLabel, AGE_ON_ARRIVAL_HELP } from "@/lib/content/age-bands";
+
+// Q8 (approved 13 Dec 2026): a discount applies to our own charges only.
+const DISCOUNT_BASIS_NOTE = "The discount applies to our own charges. It does not apply to the SDF or the visa fee.";
 
 function generateId() {
     return Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
@@ -282,38 +286,37 @@ export function CustomItineraryBuilder({
         hotels,
     };
 
-    const calculateFees = () => computeFees(quoteInput);
-
-    const calculateTotalCost = () => buildQuote(quoteInput).subtotal;
-
     // Best-of, never stacked — matches how the server resolves it at submit.
     const discountPercent = Math.max(loyaltyPercent, couponPercent);
     const discountKind: "none" | "loyalty" | "coupon" =
         discountPercent === 0 ? "none" : couponPercent >= loyaltyPercent ? "coupon" : "loyalty";
-    const quoteSubtotal = calculateTotalCost();
-    const discounted = applyDiscount(quoteSubtotal, discountPercent);
 
-    // Who the total was worked out for. The builder does not yet say per person
-    // or per group (fees follow the party; hotels and experiences are counted
-    // once, T02.4), so it states the party instead of guessing a basis.
-    // The estimate follows the days built. When the travel dates cover a
-    // different number of nights, say so instead of quoting silently (T02.4).
-    // Shown on the details step only: on the builder step the days are still
-    // being added, so a mismatch there is expected.
+    // One call prices the trip: nights follow the travel dates, and the discount
+    // skips the SDF and the visa fee. submitTourRequest calls the same function.
+    const trip = priceTrip({ ...quoteInput, mixedNationality: userDetails.mixedNationality, discountPercent });
+    const quoteSubtotal = trip.quote.subtotal;
+    const discounted = trip.discount;
+    const feeBreakdown = trip.quote.breakdown;
+    const feesTotal = trip.quote.fees;
+
+    // The estimate charges the nights between the arrival and departure dates.
+    // The days built only decide the hotels and experiences added. When the two
+    // differ the traveller keeps their days and is told which one was charged
+    // (T02, Q2). Shown on the details step only: on the builder step the days
+    // are still being added, so a gap there is expected.
     const nightsMismatch = dateNightsMismatch(quoteInput);
-    const manualReason = manualQuoteReason({
-        country: userDetails.country,
-        mixedNationality: userDetails.mixedNationality,
-    });
+    const manualReason = trip.manualReason;
     const manualQuote = manualReason !== null;
     const manualQuoteWhy =
         manualReason === "mixed"
             ? "Your group has more than one nationality, so we cannot price it automatically."
             : manualReason === "unpriced_nationality"
               ? "We do not price trips for this nationality automatically."
-              : "We need your nationality to price this trip.";
+              : manualReason === "zero_nights"
+                ? "A trip with no night in Bhutan is priced by our team."
+                : "We need your nationality to price this trip.";
     const nightsNotice = nightsMismatch && !manualQuote
-        ? `Your dates cover ${nightsMismatch.dateNights} ${nightsMismatch.dateNights === 1 ? "night" : "nights"}, but you have built ${nightsMismatch.builtNights} ${nightsMismatch.builtNights === 1 ? "night" : "nights"}. Daily fees in this estimate use the ${nightsMismatch.builtNights} you built. Add or remove days, or change your dates, so they match.`
+        ? `Your dates cover ${nightsMismatch.dateNights} ${nightsMismatch.dateNights === 1 ? "night" : "nights"}, but you have built ${nightsMismatch.builtNights} ${nightsMismatch.builtNights === 1 ? "night" : "nights"}. Daily fees in this estimate use the ${nightsMismatch.dateNights} from your dates. Hotels and activities are the ones you added. Add or remove days, or change your dates, so they match.`
         : null;
     const manualQuoteNote = (
         <div className="border-b border-white/10 pb-6">
@@ -766,6 +769,7 @@ export function CustomItineraryBuilder({
                                         setUserDetails({ ...userDetails, children_under_6: Number.isNaN(parsed) ? 0 : Math.max(0, parsed) });
                                     }}
                                 />
+                                <p className="text-[11px] text-gray-500 leading-relaxed md:col-span-3">{AGE_ON_ARRIVAL_HELP}</p>
                             </div>
 
                             <button
@@ -866,7 +870,7 @@ export function CustomItineraryBuilder({
                                                 basis (tracker T02.4). The party it was worked out for is
                                                 stated instead. */}
                                             <div className="min-w-0 pr-3">
-                                                <span className="block text-white/60 text-xs uppercase tracking-widest font-mono">{"// Total (USD)"}</span>
+                                                <span className="block text-white/60 text-xs uppercase tracking-widest font-mono">{`// Total (${QUOTE_CURRENCY})`}</span>
                                                 <span className="mt-2 block text-[11px] leading-snug text-white/50">For {partyLabel}</span>
                                             </div>
                                             <div className="flex items-baseline gap-3">
@@ -882,7 +886,7 @@ export function CustomItineraryBuilder({
                                         </div>
 
                                         <div className="space-y-4">
-                                            {calculateFees().breakdown.map((item, idx) => (
+                                            {feeBreakdown.map((item, idx) => (
                                                 <div key={idx} className="flex justify-between text-xs">
                                                     <span className="text-white/40">{item.label}</span>
                                                     <span className="text-white/80">${item.price.toLocaleString()}</span>
@@ -890,8 +894,11 @@ export function CustomItineraryBuilder({
                                             ))}
                                             <div className="flex justify-between text-xs pt-4 border-t border-white/5">
                                                 <span className="text-white/40">Activities & Hotels</span>
-                                                <span className="text-white/80">${(quoteSubtotal - calculateFees().total).toLocaleString()}</span>
+                                                <span className="text-white/80">${(quoteSubtotal - feesTotal).toLocaleString()}</span>
                                             </div>
+                                            <p className="text-[11px] leading-snug text-white/40">
+                                                Daily fees are for {trip.nights} {trip.nights === 1 ? "night" : "nights"}, from your dates.
+                                            </p>
                                             {discountPercent > 0 && (
                                                 <>
                                                     <div className="flex justify-between text-xs pt-4 border-t border-white/5">
@@ -907,6 +914,7 @@ export function CustomItineraryBuilder({
                                                         </span>
                                                         <span className="text-amber-500">-${discounted.discountAmount.toLocaleString()}</span>
                                                     </div>
+                                                    <p className="text-[11px] leading-snug text-white/40">{DISCOUNT_BASIS_NOTE}</p>
                                                 </>
                                             )}
                                         </div>
@@ -934,7 +942,7 @@ export function CustomItineraryBuilder({
 
                                 {!manualQuote && (
                                 <div className="bg-neutral-50 p-6 rounded border border-neutral-100 text-sm text-gray-500 leading-relaxed">
-This estimate covers the Sustainable Development Fee, accommodation and the experiences you have chosen. The final price can change with hotel availability and season.
+This estimate covers the Sustainable Development Fee, accommodation and the experiences you have chosen. The final price can change with hotel availability and season. {HOTEL_EXPERIENCE_PRICE_NOTE}
                                 </div>
                                 )}
                             </div>
@@ -1266,11 +1274,12 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                                 </span>
                                                 <span className="text-amber-500">-${discounted.discountAmount.toLocaleString()}</span>
                                             </div>
+                                            <p className="text-[11px] leading-snug text-white/40">{DISCOUNT_BASIS_NOTE}</p>
                                         </>
                                     )}
                                     <div className="flex justify-between items-end">
                                         <div className="min-w-0 pr-3">
-                                            <span className="block text-white/60 text-xs uppercase tracking-widest font-mono">{"// Estimated total (USD)"}</span>
+                                            <span className="block text-white/60 text-xs uppercase tracking-widest font-mono">{`// Estimated total (${QUOTE_CURRENCY})`}</span>
                                             <span className="mt-2 block text-[11px] leading-snug text-white/50">For {partyLabel}</span>
                                         </div>
                                         <div className="flex items-baseline gap-3">

@@ -14,9 +14,7 @@ export async function loginAction(email: string, password: string) {
         return { error: error.message || "Authentication failed. Please try again." };
     }
 
-    const role =
-        (data.user?.app_metadata?.role as string) ??
-        (data.user?.user_metadata?.role as string);
+    const role = data.user?.app_metadata?.role;
 
     if (role !== "admin") {
         await supabase.auth.signOut();

@@ -8,7 +8,7 @@ import { Tour } from "@/app/(website)/tours/schema";
 
 import { Reveal } from "@/components/ui/reveal";
 import { TIER_META } from "@/lib/pricing/tour-tier";
-import { QUOTE_FALLBACK, formatTourPrice, hasApprovedPrice, priceBasisLabel, tourLengthLabel, tourPriceTerms } from "@/lib/pricing/tour-display";
+import { QUOTE_FALLBACK, formatTourPrice, priceBasisLabel, publishedTourPrice, tourHotelLabel, tourLengthLabel } from "@/lib/pricing/tour-display";
 interface TourCardProps {
     tour: Tour;
     onClick?: () => void;
@@ -19,9 +19,9 @@ export function TourCard({ tour, onClick, isSelected }: TourCardProps) {
     const categoryTitle = tour.category || "Expedition";
     const pricing = tour.pricing;
     const tier = pricing?.tier ?? null;
-    const hasPrice = hasApprovedPrice(tour.price);
-    const terms = tourPriceTerms(tour);
+    const price = publishedTourPrice(tour.price, tour);
     const lengthLabel = tourLengthLabel(pricing, tour.duration);
+    const hotelLabel = tourHotelLabel(pricing?.signatureStay, tour.hotelStatus);
 
     const CardContent = (
         <>
@@ -56,11 +56,7 @@ export function TourCard({ tour, onClick, isSelected }: TourCardProps) {
                 )}
             </div>
 
-            {/* Details, in the order BUT specified (T09.1): name, days and nights,
-                route or suitability (no such field on tours yet, so omitted),
-                accommodation style, named hotel, then the starting price with its
-                currency and basis. min-w-0 + flex-wrap keep 320-390px phones from
-                scrolling sideways (T01). */}
+            {/* Render approved editorial fields only when the editor has supplied them. */}
             <div className="flex justify-between items-start">
                 <div className="flex-1 min-w-0">
                     <h3 className="text-3xl md:text-4xl font-light tracking-tighter text-black group-hover:italic transition-all duration-500 line-clamp-2 uppercase wrap-break-word">
@@ -74,6 +70,13 @@ export function TourCard({ tour, onClick, isSelected }: TourCardProps) {
                             <dd>{lengthLabel}</dd>
                         </div>
 
+                        {tour.routeSummary && (
+                            <div>
+                                <dt className="sr-only">Route or suitability</dt>
+                                <dd className="wrap-break-word">{tour.routeSummary}</dd>
+                            </div>
+                        )}
+
                         {/* Accommodation style is plain text with a bed icon, not a chip,
                             so it can't be mistaken for the experience tag on the photo
                             (T09.4). */}
@@ -81,10 +84,10 @@ export function TourCard({ tour, onClick, isSelected }: TourCardProps) {
                             <div className="flex items-start gap-2">
                                 <dt className="sr-only">Accommodation</dt>
                                 <BedDouble className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-600/60" aria-hidden />
-                                <dd title={TIER_META[tier].summary} className="min-w-0">
+                                <dd title={TIER_META[tier].summary} className="min-w-0 wrap-break-word">
                                     <span className="font-medium text-black">{TIER_META[tier].label}</span> accommodation
-                                    {pricing?.signatureStay && (
-                                        <span className="text-gray-500"> · {pricing.signatureStay}</span>
+                                    {hotelLabel && (
+                                        <span className="text-gray-500"> · {hotelLabel}</span>
                                     )}
                                 </dd>
                             </div>
@@ -92,11 +95,11 @@ export function TourCard({ tour, onClick, isSelected }: TourCardProps) {
 
                         <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 pt-1">
                             <dt className="sr-only">Price</dt>
-                            {hasPrice ? (
+                            {price ? (
                                 <dd className="flex flex-wrap items-baseline gap-x-1.5">
                                     <span className="text-gray-500">From</span>
-                                    <span className="text-lg font-medium text-black">{formatTourPrice(tour.price, terms.currency)}</span>
-                                    <span className="text-gray-500">{priceBasisLabel(terms)}</span>
+                                    <span className="text-lg font-medium text-black">{formatTourPrice(price.amount, price.currency)}</span>
+                                    <span className="text-gray-500">{priceBasisLabel(price)}</span>
                                 </dd>
                             ) : (
                                 <dd className="font-medium text-amber-700">{QUOTE_FALLBACK}</dd>

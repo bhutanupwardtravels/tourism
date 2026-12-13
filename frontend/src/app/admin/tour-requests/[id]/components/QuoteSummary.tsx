@@ -2,15 +2,14 @@
 
 import { Sparkles } from "lucide-react";
 import { TourRequest } from "../../types";
+import { formatQuoteAmount } from "@/lib/pricing/tour-display";
+import { discountWasOnWholeSubtotal } from "@/lib/pricing/quote";
 
 interface QuoteSummaryProps {
     request: TourRequest;
 }
 
-function money(amount: number, currency?: string | null) {
-    const symbol = (currency ?? "USD") === "USD" ? "$" : `${currency} `;
-    return `${symbol}${Math.round(amount).toLocaleString("en-US")}`;
-}
+const money = formatQuoteAmount;
 
 /**
  * What the traveller was actually shown at submit — the server-computed
@@ -24,6 +23,11 @@ export function QuoteSummary({ request }: QuoteSummaryProps) {
 
     // Nothing was priced and nothing was discounted — no point in an empty box.
     if (!hasQuote && percent <= 0) return null;
+
+    // Bespoke discounts apply to our own charges only, not the SDF or the visa
+    // fee (Q8). Enquiries sent before that rule were taken off the whole subtotal.
+    const wholeSubtotal =
+        hasQuote && discountWasOnWholeSubtotal(request.quoteSubtotal!, percent, request.discountAmount ?? 0);
 
     const basis =
         request.discountKind === "coupon"
@@ -60,6 +64,13 @@ export function QuoteSummary({ request }: QuoteSummaryProps) {
                                 </span>
                             </div>
                         )}
+                        {percent > 0 && (
+                            <p className="text-[11px] text-zinc-500">
+                                {wholeSubtotal
+                                    ? "Taken off the whole subtotal, including the SDF and visa fee (sent before the rule changed)."
+                                    : "Applies to our own charges only, not the SDF or the visa fee."}
+                            </p>
+                        )}
 
                         <div className="flex items-baseline justify-between border-t border-gray-100 pt-4">
                             <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">
@@ -73,7 +84,7 @@ export function QuoteSummary({ request }: QuoteSummaryProps) {
                 ) : (
                     <p className="text-xs text-zinc-500 leading-relaxed">
                         No itinerary was priced for this enquiry — apply the discount below when you
-                        build the quote.
+                        build the quote, to our own charges only (not the SDF or the visa fee).
                     </p>
                 )}
 

@@ -2,17 +2,18 @@ import { getAllTours } from "@/lib/data/tours";
 import { getAllDestinations } from "@/lib/data/destinations";
 import { getAllExperiences } from "@/lib/data/experiences";
 import { getAllHotels } from "@/lib/data/hotels";
-import { getAllCosts } from "@/lib/data/settings";
+import { getEstimatorCosts } from "@/lib/data/settings";
 import { getAboutContent } from "@/lib/data/about";
 import { getContactContent } from "@/lib/data/contact";
 import { costAppliesTo } from "@/lib/pricing/quote";
-import { formatTourPrice, hasApprovedPrice, priceBasisWords, tourPriceTerms } from "./pricing/tour-display";
+import { formatTourPrice, priceBasisWords, publishedTourPrice } from "./pricing/tour-display";
+import { hotelRateShortLabel, publishedHotelRate } from "./pricing/hotel-display";
 
 /** A tour's price for the assistant, in its own currency and basis (T09.3). */
 function chatPrice(t: { price?: number; priceCurrency?: string | null; priceBasis?: string | null }): string {
-    if (!hasApprovedPrice(t.price)) return "no published price (offer an itemised quote)";
-    const terms = tourPriceTerms(t);
-    return `from ${formatTourPrice(t.price, terms.currency)} ${terms.currency} ${priceBasisWords(terms.basis)}`;
+    const price = publishedTourPrice(t.price, t);
+    if (!price) return "no published price (offer an itemised quote)";
+    return `from ${formatTourPrice(price.amount, price.currency)} ${price.currency} ${priceBasisWords(price.basis)}`;
 }
 
 // SECURITY BOUNDARY: this file is the entire set of data the chatbot can see.
@@ -69,7 +70,7 @@ export async function getCatalogContext(): Promise<string> {
             getAllDestinations(),
             getAllExperiences(),
             getAllHotels(),
-            getAllCosts(),
+            getEstimatorCosts(),
             getAboutContent().catch(() => null),
             getContactContent().catch(() => null),
         ]);
@@ -89,21 +90,24 @@ export async function getCatalogContext(): Promise<string> {
             "\n=== EXPERIENCES / ACTIVITIES (from live site data) ===",
             ...experiences.map((e: ExperienceWithResolvedRefs) => {
                 const dest = (e.resolvedDestinations ?? []).join(", ") || e.destinationSlug || "various";
-                const price = e.price != null ? `$${e.price}` : "n/a";
-                return `- ${e.title} [${dest}], ${e.category ?? "General"}, ${e.duration ?? "n/a"}, ${e.difficulty ?? "n/a"}, ${price}: ${truncate(e.description, 150)}`;
+                // No price: the experience price is an internal cost figure with no
+                // approved currency or basis, so the assistant never sees it.
+                return `- ${e.title} [${dest}], ${e.category ?? "General"}, ${e.duration ?? "n/a"}, ${e.difficulty ?? "n/a"}: ${truncate(e.description, 150)}`;
             }),
 
             "\n=== HOTELS / ACCOMMODATION (from live site data) ===",
             ...hotels.map((h: HotelWithResolvedDestination) => {
                 const dest = h.resolvedDestinationName ?? h.destinationSlug ?? "various";
-                const price = h.price != null ? `$${h.price}/night` : h.priceRange;
+                // The rate only with an approved currency and basis (hotel-display.ts).
+                const rate = publishedHotelRate(h.price);
+                const price = rate ? hotelRateShortLabel(rate) : h.priceRange;
                 return `- ${h.name} [${dest}], rating ${h.rating}/5, ${price}, amenities: ${(h.amenities ?? []).slice(0, 4).join(", ") || "n/a"}: ${truncate(h.description, 120)}`;
             }),
 
             "\n=== FEES / COSTS (from live site data) ===",
             ...costs.map(
                 (c) =>
-                    `- ${c.title}: $${c.price} (${c.type}, ${c.travelerCategory}, ${c.chargeBasis === "per_group" ? "per group" : "per person"}, applies to ${costAppliesTo(c) === "everyone" ? "all nationalities" : costAppliesTo(c) === "indian" ? "Indian nationals" : "non-Indian nationals"})`
+                    `- ${c.title}: USD ${c.price} (${c.type}, ${c.travelerCategory}, ${c.chargeBasis === "per_group" ? "per group" : "per person"}, applies to ${costAppliesTo(c) === "everyone" ? "all nationalities" : costAppliesTo(c) === "indian" ? "Indian nationals" : "non-Indian nationals"})`
             ),
 
             ...(about

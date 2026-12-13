@@ -47,7 +47,15 @@ export const tourDaySchema = z.object({
     highlights: z.array(z.string()).optional(),
 });
 
+export const tourEditorialDetailsSchema = z.object({
+    routeSummary: z.string().trim().max(120, "Use 120 characters or fewer").nullish(),
+    hotelStatus: z.string().trim().max(80, "Use 80 characters or fewer").nullish(),
+    seoTitle: z.string().trim().nullish(),
+    seoDescription: z.string().trim().nullish(),
+});
+
 export const tourSchema = z.object({
+    ...tourEditorialDetailsSchema.shape,
     _id: z.string().optional(),
     id: z.string().optional(),
     slug: z.string(),

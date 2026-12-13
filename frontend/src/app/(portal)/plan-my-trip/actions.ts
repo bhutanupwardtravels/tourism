@@ -36,7 +36,7 @@ export async function getPlanMyTripData(): Promise<PlanMyTripData> {
             destinationDb.getAllDestinations(),
             experienceDb.getAllExperiences(),
             hotelDb.getAllHotels(),
-            settingsDb.getAllCosts()
+            settingsDb.getEstimatorCosts()
         ]);
 
         // Every tour is offered here, featured ones first.
@@ -83,7 +83,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 import { emailTemplates } from "@/lib/email/templates";
 import { publicTourRequestSchema } from "./schema";
 import { checkRateLimit } from "@/lib/security/rate-limit";
-import { buildQuote, applyDiscount, manualQuoteReason, PricedItem, type ManualQuoteReason } from "@/lib/pricing/quote";
+import { priceTrip, manualQuoteReason, PricedItem, QUOTE_CURRENCY, type ManualQuoteReason } from "@/lib/pricing/quote";
 import { resolveDiscount, checkCoupon, generateCouponCode } from "@/lib/promotions/coupon";
 import { getPromoSettings } from "@/lib/data/promotions";
 import { countPriorTrips, resolveLoyaltyTier } from "@/lib/data/loyalty";
@@ -205,10 +205,19 @@ export async function submitTourRequest(
         //     discount percentage alone for the operator to apply by hand.
         //     A group with more than one nationality is not priced: one
         //     nationality would price everyone (T02.5). Staff are told in the
-        //     message, and the traveller was shown no estimate.
+        //     message, and the traveller was shown no estimate. A stay with no
+        //     night in it is not priced either (zero_nights, Q9).
+        //
+        //     Nights follow the travel dates and the discount skips the SDF and
+        //     the visa fee (Q2, Q8, approved 13 Dec 2026). Both rules live in
+        //     priceTrip, the same function the builder uses for the estimate,
+        //     so the stored figures cannot differ from what was shown.
         const manualReason = manualQuoteReason({
             country: parsed.data.country,
             mixedNationality: data.mixedNationality === true,
+            arrivalDate: parsed.data.arrivalDate,
+            departureDate: parsed.data.departureDate,
+            customItinerary,
         });
         if (customItinerary && manualReason) {
             doc.manualQuoteReason = manualReason;
@@ -216,6 +225,7 @@ export async function submitTourRequest(
                 mixed: "the group has more than one nationality",
                 unpriced_nationality: "this nationality is not priced automatically",
                 no_nationality: "no nationality was given",
+                zero_nights: "the trip has no night in Bhutan",
             };
             doc.message = [`[Manual quote needed: ${why[manualReason]}, so no estimate was shown.]`, doc.message]
                 .filter(Boolean)
@@ -224,14 +234,15 @@ export async function submitTourRequest(
         if (customItinerary && !manualReason) {
             try {
                 const [costs, allExperiences, allHotels] = await Promise.all([
-                    settingsDb.getAllCosts(),
+                    settingsDb.getEstimatorCosts(),
                     experienceDb.getAllExperiences(),
                     hotelDb.getAllHotels(),
                 ]);
 
-                const quote = buildQuote({
+                const trip = priceTrip({
                     costs: costs as Cost[],
                     country: parsed.data.country,
+                    mixedNationality: data.mixedNationality === true,
                     adults: parsed.data.adults,
                     children_6_12: parsed.data.children_6_12,
                     children_under_6: parsed.data.children_under_6,
@@ -240,13 +251,13 @@ export async function submitTourRequest(
                     customItinerary,
                     experiences: allExperiences as PricedItem[],
                     hotels: allHotels as PricedItem[],
+                    discountPercent: discount.percent,
                 });
 
-                const priced = applyDiscount(quote.subtotal, discount.percent);
-                doc.quoteSubtotal = Math.round(quote.subtotal);
-                doc.discountAmount = priced.discountAmount;
-                doc.quoteTotal = priced.total;
-                doc.quoteCurrency = "USD";
+                doc.quoteSubtotal = Math.round(trip.quote.subtotal);
+                doc.discountAmount = trip.discount.discountAmount;
+                doc.quoteTotal = trip.discount.total;
+                doc.quoteCurrency = QUOTE_CURRENCY;
             } catch (error) {
                 // A pricing failure must not cost us the enquiry; the operator
                 // can still quote manually from the stored itinerary.

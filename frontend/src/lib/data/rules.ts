@@ -43,7 +43,7 @@ function toFacts(value: unknown): RuleFact[] {
     if (!Array.isArray(value)) return [];
     return value
         .filter((f): f is Record<string, unknown> => !!f && typeof f === "object")
-        .map((f) => ({ key: String(f.key ?? ""), label: String(f.label ?? ""), value: String(f.value ?? "") }));
+        .map((f) => ({ key: String(f.key ?? ""), label: String(f.label ?? ""), value: String(f.value ?? ""), useInEstimator: f.useInEstimator === true }));
 }
 
 function toVersion(row: Row): RuleVersion {
@@ -110,13 +110,10 @@ export async function getRuleWithVersions(id: string): Promise<RuleWithVersions 
 }
 
 /**
- * The live wording for the given rule keys, {key: answer}. Used to fill FAQ
- * items that are linked to a rule. Returns an empty object when the rules
- * tables are missing or unreachable, so the FAQ falls back to its own stored
- * answers instead of breaking the page (this also covers the moment between a
- * release and its database change).
+ * The approved versions in effect for these keys. An unavailable rules
+ * register leaves the existing FAQ answers and fee settings in use.
  */
-export async function getLiveAnswers(keys: string[], now: Date = new Date()): Promise<Record<string, string>> {
+export async function getLiveRuleVersions(keys: string[], now: Date = new Date()): Promise<Record<string, RuleVersion>> {
     const wanted = [...new Set(keys.filter(Boolean))];
     if (wanted.length === 0) return {};
     try {
@@ -133,18 +130,22 @@ export async function getLiveAnswers(keys: string[], now: Date = new Date()): Pr
             .eq("status", "approved");
         if (vError || !versions) return {};
 
-        const out: Record<string, string> = {};
+        const out: Record<string, RuleVersion> = {};
         for (const rule of rules) {
             const live = liveVersion(
                 versions.filter((v) => v.rule_id === rule.id).map(toVersion),
                 now,
             );
-            if (live) out[rule.key as string] = live.answer;
+            if (live) out[rule.key as string] = live;
         }
         return out;
     } catch {
         return {};
     }
+}
+
+export async function getLiveAnswers(keys: string[], now?: Date): Promise<Record<string, string>> {
+    return Object.fromEntries(Object.entries(await getLiveRuleVersions(keys, now)).map(([key, version]) => [key, version.answer]));
 }
 
 // ---------------------------------------------------------------------------

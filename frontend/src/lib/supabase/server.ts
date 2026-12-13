@@ -44,15 +44,13 @@ export async function getAuthUser(): Promise<AuthUser | null> {
     } = await supabase.auth.getUser();
 
     if (!user) return null;
+    const role = user.app_metadata?.role;
 
     return {
         id: user.id,
         email: user.email ?? "",
         username: (user.user_metadata?.username as string) ?? user.email ?? "",
-        role:
-            (user.app_metadata?.role as string) ??
-            (user.user_metadata?.role as string) ??
-            "user",
+        role: typeof role === "string" ? role : "user",
     };
 }
 

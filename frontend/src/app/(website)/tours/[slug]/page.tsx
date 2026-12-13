@@ -47,6 +47,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     return buildMetadata({
         title: tour.title,
         description: tour.description,
+        approvedTitle: tour.seoTitle,
+        approvedDescription: tour.seoDescription,
         image: tour.image,
         path: `/tours/${slug}`,
     });
@@ -86,6 +88,8 @@ export default async function TourPage({ params }: PageProps) {
         price={tour.price}
         priceTerms={{ priceCurrency: tour.priceCurrency, priceBasis: tour.priceBasis }}
         pricing={tour.pricing}
+        routeSummary={tour.routeSummary}
+        hotelStatus={tour.hotelStatus}
       />
 
       <div className="container mx-auto px-6 pt-20">

@@ -26,16 +26,20 @@ interface PageMeta {
     description?: string;
     image?: string;
     path: string;
+    approvedTitle?: string | null;
+    approvedDescription?: string | null;
 }
 
-export function buildMetadata({ title, description, image, path }: PageMeta): Metadata {
-    const desc = description ? truncate(description) : undefined;
+export function buildMetadata({ title, description, image, path, approvedTitle, approvedDescription }: PageMeta): Metadata {
+    const exactTitle = approvedTitle?.trim();
+    const desc = approvedDescription?.trim() || (description ? truncate(description) : undefined);
+    const socialTitle = exactTitle || `${title} | ${SITE_NAME}`;
     return {
-        title,
+        title: exactTitle ? { absolute: exactTitle } : title,
         description: desc,
         alternates: { canonical: path },
         openGraph: {
-            title: `${title} | ${SITE_NAME}`,
+            title: socialTitle,
             description: desc,
             url: path,
             siteName: SITE_NAME,
@@ -44,7 +48,7 @@ export function buildMetadata({ title, description, image, path }: PageMeta): Me
         },
         twitter: {
             card: image ? "summary_large_image" : "summary",
-            title: `${title} | ${SITE_NAME}`,
+            title: socialTitle,
             description: desc,
             ...(image ? { images: [image] } : {}),
         },

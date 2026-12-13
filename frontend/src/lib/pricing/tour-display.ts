@@ -6,14 +6,13 @@ import type { TourPricing } from "@/lib/pricing/tour-tier";
  * wording here means the three can't drift apart.
  */
 
-/** Shown in place of a price when a tour has no approved starting price. */
+/** Shown when the amount, currency or basis has not been set. */
 export const QUOTE_FALLBACK = "Request an itemised quote";
 
 /**
  * Currency and basis of a tour's headline price (T02.3, T09.3), read from the
- * tour's own fields. A tour whose fields are not set yet keeps the wording the
- * site has always shown (USD, per person), so the live site doesn't change
- * until an editor enters the approved values in Admin → Tours.
+ * tour's own fields. The admin retains legacy defaults while an editor sets
+ * the terms. Public surfaces use publishedTourPrice instead.
  */
 export const PRICE_BASES = ["per_person", "per_group"] as const;
 export type PriceBasis = (typeof PRICE_BASES)[number];
@@ -72,19 +71,19 @@ export function priceBasisWords(basis: PriceBasis, short = false): string {
 }
 
 /** The line under a price on cards and the planner: "USD per person · SDF incl." */
-export function priceBasisLabel(terms: TourPriceTerms): string {
+export function priceBasisLabel(terms: Pick<TourPriceTerms, "currency" | "basis">): string {
     return `${terms.currency} ${priceBasisWords(terms.basis)} · SDF incl.`;
 }
 
-/**
- * Kept for callers that predate T09.3: the label for a tour with no approved
- * terms. Prefer priceBasisLabel(tourPriceTerms(tour)).
- */
-export const PRICE_BASIS = priceBasisLabel(tourPriceTerms(null));
+/** Publish only a positive amount with an explicitly set currency and basis. */
+export function publishedTourPrice(price: number | null | undefined, fields?: TourPriceFields | null) {
+    const currency = fields?.priceCurrency;
+    const basis = fields?.priceBasis;
+    if (typeof price !== "number" || !Number.isFinite(price) || price <= 0 || !isCurrencyCode(currency) || !isPriceBasis(basis)) {
+        return null;
+    }
 
-/** A price of 0 or a missing price means there is no approved starting price. */
-export function hasApprovedPrice(price: number | null | undefined): price is number {
-    return typeof price === "number" && Number.isFinite(price) && price > 0;
+    return { amount: price, currency, basis };
 }
 
 export function formatTourPrice(price: number, currency: string = LEGACY_CURRENCY): string {
@@ -94,6 +93,16 @@ export function formatTourPrice(price: number, currency: string = LEGACY_CURRENC
         minimumFractionDigits: 0,
         maximumFractionDigits: 0,
     }).format(price);
+}
+
+/**
+ * An amount from a stored quote snapshot, in the currency stored with it: "$2,425 USD".
+ * A snapshot without a currency shows the bare figure rather than assuming one.
+ */
+export function formatQuoteAmount(amount: number, currency?: string | null): string {
+    const whole = Math.round(amount).toLocaleString("en-US");
+    if (!currency) return whole;
+    return currency === "USD" ? `$${whole} USD` : `${currency} ${whole}`;
 }
 
 // Non-breaking space between number and word, so a narrow column wraps
@@ -106,4 +115,9 @@ export function tourLengthLabel(pricing: TourPricing | null | undefined, duratio
         return `${plural(pricing.days, "day")} · ${plural(pricing.nights, "night")}`;
     }
     return duration || undefined;
+}
+
+export function tourHotelLabel(name?: string | null, status?: string | null): string | undefined {
+    if (!name) return undefined;
+    return status ? `${name} · ${status}` : name;
 }

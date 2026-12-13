@@ -48,7 +48,10 @@ function refresh(ruleId: string, alsoPublic = false) {
     revalidatePath("/admin/rules");
     revalidatePath(`/admin/rules/${ruleId}`);
     revalidatePath("/admin/faq");
-    if (alsoPublic) revalidateFaqPages();
+    if (alsoPublic) {
+        revalidateFaqPages();
+        revalidatePath("/plan-my-trip");
+    }
 }
 
 // ---------------------------------------------------------------------------
