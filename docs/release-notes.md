@@ -291,7 +291,7 @@ needs to look at them.
   has the current wording, the official source and proposed replacements for
   BUT's content lead to approve. Nothing was changed on the site.
 
-### T10: Rules register (14 Dec; database change waiting)
+### T10: Rules register (14 Dec, f662b54)
 
 - New Admin → Rules: one versioned record for the visa, permit, SDF, refund and
   guide rules, each with its wording, who it applies to, official source link,
@@ -307,15 +307,16 @@ needs to look at them.
 - Pages that show FAQ answers now also refresh every 15 minutes, so a scheduled
   change appears without anyone saving anything. Saving the FAQ refreshes the
   same set of pages as before.
-- The database change that creates the tables is **not applied yet**
-  (`docs/pending-database-changes.md`); until it is, nothing changes on the
-  site. The five starting rules are drafts and none is live.
+- The database change that creates the tables was applied to production on
+  14 Dec (`docs/pending-database-changes.md`). The five starting rules are
+  drafts and none is live, so the site's FAQ is unchanged until BUT approves
+  wording and links an FAQ item to a rule.
 - Checked: the decision logic (14 cases), the migration on a scratch database
   (run twice, bad data refused, drafts hidden from the public key), the data
   layer through draft, approve, scheduled publish, unschedule and rollback
   (22 cases, with an in-memory stand-in for the database), lint and build. The
   admin screens could not be clicked through without a database to sign in to,
-  so they need a first run on staging or after the database change.
+  so they need a first run with BUT, on staging or on a rule not yet linked to an FAQ item.
   `docs/rules-register.md` explains how it works.
 
 ## 2. Waiting on BUT
@@ -328,7 +329,7 @@ needs to look at them.
 | T04.3 | Acceptance of the slightly deeper brand orange |
 | T05.1 | Company Google and Microsoft accounts for Search Console and Bing |
 | T10.2, T06.3 | Approve (or change) the FAQ and guide corrections in `docs/faq-corrections-for-approval.md`; the chat repeats whatever the FAQ says |
-| T10.1, T10.3 | Yes to run the rules database change; who approves rule changes, and whether a second person must (`RULES_REQUIRE_SECOND_APPROVER`); how often to check against the official pages (30 days to start) |
+| T10.1, T10.3 | Review and approve the five starting rules in Admin → Rules; who approves rule changes, and whether a second person must (`RULES_REQUIRE_SECOND_APPROVER`); how often to check against the official pages (30 days to start) |
 | T05.3 | Approved page titles and descriptions |
 | T06.1, T06.2 | Verified Facebook address (or removal); confirmation of the phone, WhatsApp and email shown |
 | T06.4 | Approval of the placeholder chat greeting, disclosure, notice and "Send this chat to our team" wording; how long sent chat conversations are kept |

@@ -2,29 +2,29 @@
 
 Updated 14 Dec 2026.
 
-**One change is waiting** (below). Everything else has been applied to the
-production database. This page is also the record and the checklist for the
-next change.
+**Nothing is waiting.** Every change below has been applied to the production
+database. This page stays as the record and as the checklist for the next
+change.
 
-## Waiting: rules register (T10)
+## Applied 14 Dec 2026: rules register (T10)
 
-File: `frontend/supabase/migrations/20261214000000_rules_register.sql`.
+File: `frontend/supabase/migrations/20261214000000_rules_register.sql`, run
+whole in the Supabase SQL Editor of project `pcncvchytbcwcedihlnf` with BUT's
+yes. It reported "Success. No rows returned." No full export was taken first,
+because the change only adds two new tables and five rows and touches nothing
+existing.
 
-What it does: creates two new tables, `rules` and `rule_versions`, with row
-level security on and **no public policy** (drafts stay private), and adds five
-starting rules (visa and permit, independent travel, guide requirement, SDF
-refund, SDF rates), each with a version 1 **draft** written from the official
-pages. Nothing is live until BUT approves it in Admin → Rules. It only adds; it
-changes no existing table or row. Safe to run twice.
+What it did: created `rules` and `rule_versions` with row level security on and
+**no public policy** (drafts stay private), and added five starting rules (visa
+and permit, independent travel, guide requirement, SDF refund, SDF rates), each
+with a version 1 **draft** written from the official pages. Nothing is live
+until BUT approves it in Admin → Rules.
 
-The site works without it: the Rules page says the tables are not set up, and
-FAQ items keep their own answers.
+Checked afterwards: 5 rules, 5 versions, all drafts, none approved; row level
+security true on both tables; no policies; the public (anon) key reads zero
+rows from either table; the public pages still load.
 
-Before running: take the manual export in `docs/backup-and-rollback.md`. Then
-paste the whole file into the Supabase SQL Editor of project
-`pcncvchytbcwcedihlnf`. Needs BUT's yes.
-
-To undo (nothing else depends on the tables): 
+To undo (nothing else depends on the tables):
 
 ```sql
 drop table if exists rule_versions;
