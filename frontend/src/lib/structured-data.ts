@@ -189,7 +189,7 @@ export function tourJsonLd(tour: TourLike) {
         "@type": "TouristTrip",
         name: tour.title,
         description: tour.description,
-        image: abs(tour.image),
+        image: tour.image ? abs(tour.image) : undefined,
         url,
         ...(tour.category ? { touristType: tour.category } : {}),
         itinerary: {
@@ -233,7 +233,7 @@ export function destinationJsonLd(destination: DestinationLike) {
         "@type": "TouristDestination",
         name: destination.name,
         description: destination.description,
-        image: abs(destination.image),
+        image: destination.image ? abs(destination.image) : undefined,
         url: abs(`/destinations/${destination.slug}`),
         containedInPlace: {
             "@type": "AdministrativeArea",
@@ -270,7 +270,7 @@ export function hotelJsonLd(hotel: HotelLike & { slug: string }) {
         "@type": "LodgingBusiness",
         name: hotel.name,
         description: hotel.description,
-        image: abs(hotel.image),
+        image: hotel.image ? abs(hotel.image) : undefined,
         url: abs(`/hotels/${hotel.slug}`),
         priceRange: hotel.priceRange,
         starRating: { "@type": "Rating", ratingValue: hotel.rating },
@@ -313,7 +313,7 @@ export function experienceJsonLd(experience: ExperienceLike) {
         "@type": "TouristAttraction",
         name: experience.title,
         description: experience.description,
-        image: abs(experience.image),
+        image: experience.image ? abs(experience.image) : undefined,
         url: abs(`/experiences/${experience.slug}`),
         touristType: experience.category,
         ...(experience.coordinates

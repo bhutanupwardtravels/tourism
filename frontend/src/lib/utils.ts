@@ -55,3 +55,12 @@ export function omit<T extends object, K extends keyof T>(obj: T, ...keys: K[]):
   for (const key of keys) delete result[key as string];
   return result as Omit<T, K>;
 }
+
+/** "wangdue-phodrang" → "Wangdue Phodrang", for cards that only hold the slug. */
+export function placeNameFromSlug(slug: string): string {
+  return slug
+    .split("-")
+    .filter(Boolean)
+    .map((word) => word[0].toUpperCase() + word.slice(1))
+    .join(" ");
+}

@@ -30,7 +30,7 @@ export function HotelHero({ name, image, location, rating, priceRange, rooms, pr
     return (
         <div className="relative flex min-h-[90vh] w-full flex-col items-center justify-center overflow-hidden bg-white px-6 pb-28 pt-36 md:pt-44">
             {/* Background Image with Color Reveal */}
-            <div className="absolute inset-0">
+            <div className="absolute inset-0 bg-neutral-800">
                 {image && (
                     <Image
                         src={image}

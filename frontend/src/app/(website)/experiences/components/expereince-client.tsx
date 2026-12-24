@@ -112,8 +112,8 @@ export function ExperiencesClient({ initialExperiences }: ExperiencesClientProps
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-32">
                         <h2 className="sr-only">Experiences</h2>
-                        {filteredExperiences.map((exp, index) => (
-                            <ExperienceCard key={exp.slug} experience={exp} index={index} />
+                        {filteredExperiences.map((exp) => (
+                            <ExperienceCard key={exp.slug} experience={exp} />
                         ))}
                     </div>
                 )}

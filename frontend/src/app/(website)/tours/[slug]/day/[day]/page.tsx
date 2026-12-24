@@ -261,8 +261,7 @@ export default async function TourDayPage({ params }: PageProps) {
                             (step.experience ? (
                               <ExperienceCard
                                 experience={step.experience}
-                                index={idx}
-                                className="sm:aspect-video"
+                                imageClassName="sm:aspect-video"
                               />
                             ) : (
                               <div className="border border-black/5 bg-neutral-50/50 p-8">
@@ -274,7 +273,7 @@ export default async function TourDayPage({ params }: PageProps) {
 
                           {step.kind === "stay" &&
                             (hotel ? (
-                              <HotelCard hotel={hotel} className="sm:aspect-video" />
+                              <HotelCard hotel={hotel} imageClassName="sm:aspect-video" />
                             ) : (
                               <div className="border border-black/10 p-8">
                                 <span className="mb-2 block font-mono text-xs font-bold uppercase tracking-widest text-gray-400">

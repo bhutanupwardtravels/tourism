@@ -94,9 +94,9 @@ export function ExperienceSelector({ experiences, onSelect, onClose }: Experienc
                 {/* Grid */}
                 <div className="flex-1 overflow-y-auto p-6 bg-gray-50">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                        {filtered.map((exp, idx) => (
+                        {filtered.map((exp) => (
                             <div key={exp._id} className="relative group cursor-pointer" onClick={() => onSelect(exp)}>
-                                <ExperienceCard experience={exp} index={idx + 1} disableLink={true} />
+                                <ExperienceCard experience={exp} disableLink />
                                 <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center z-40 pointer-events-none">
                                     <span className="bg-white text-black px-6 py-3 rounded-full text-xs font-bold uppercase tracking-widest flex items-center gap-2 transform translate-y-4 group-hover:translate-y-0 transition-transform">
                                         <Check className="w-4 h-4" /> add to itinerary

@@ -14,8 +14,9 @@ interface HeaderProps {
   contact?: ContactContent | null;
 }
 
-// Only the four product categories people browse by sit in the bar. The
-// hamburger holds everything else — Travel Guide, About, contact details — so
+// The four product categories people browse by sit in the bar, plus About:
+// visitors want to see who runs the company before they trust it with a trip.
+// The hamburger holds everything else — Travel Guide, contact details — so
 // it carries a payload the visible nav does not already show. That is the
 // difference that makes a hamburger worth opening: when it merely repeats the
 // nav beside it, nobody does.
@@ -24,6 +25,7 @@ const PRIMARY_LINKS = [
   { href: "/experiences", label: "Experiences" },
   { href: "/tours", label: "Tours" },
   { href: "/hotels", label: "Hotels" },
+  { href: "/about-us", label: "About Us" },
 ];
 
 export function Header({ contact }: HeaderProps) {
@@ -120,7 +122,7 @@ export function Header({ contact }: HeaderProps) {
           </Link>
 
           {/* Centred primary nav + menu */}
-          <nav className="hidden lg:flex flex-1 items-center justify-center gap-7">
+          <nav className="hidden lg:flex flex-1 items-center justify-center gap-5 xl:gap-7">
             {PRIMARY_LINKS.map((item) => (
               <Link
                 key={item.href}
@@ -129,7 +131,7 @@ export function Header({ contact }: HeaderProps) {
                 className={cn(
                   "text-xs font-medium uppercase tracking-[0.18em] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-600",
                   isDarkText ? "hover:text-gray-600" : "hover:text-gray-300",
-                  pathname === item.href && "text-amber-600"
+                  pathname === item.href && (isDarkText ? "text-amber-600" : "text-amber-400")
                 )}
               >
                 {item.label}
@@ -147,12 +149,13 @@ export function Header({ contact }: HeaderProps) {
                   ? { target: "_blank", rel: "noopener noreferrer" }
                   : {})}
                 className={cn(
-                  "hidden lg:flex items-center gap-2 text-xs font-medium tracking-wide whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-600",
+                  "hidden lg:flex items-center gap-2 p-3 -mx-3 xl:mx-0 xl:p-0 text-xs font-medium tracking-wide whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-600",
                   isDarkText ? "text-gray-700 hover:text-black" : "text-gray-200 hover:text-white"
                 )}
               >
-                <Phone className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
-                {directContact.label}
+                <Phone className={cn("w-4 h-4 xl:w-3.5 xl:h-3.5", isDarkText ? "text-amber-600" : "text-amber-400")} aria-hidden="true" />
+                {/* Between lg and xl the bar is full, so the icon stands in for the number */}
+                <span className="sr-only xl:not-sr-only">{directContact.label}</span>
               </a>
             )}
 

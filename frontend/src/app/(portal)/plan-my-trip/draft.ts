@@ -22,6 +22,8 @@ export interface BuilderDraft {
     activeDestinationId?: string | null;
     /** The send's retry id, so resending after a reload is still not a duplicate. */
     submissionId?: string;
+    /** Added from an experience page, waiting to be placed on a day. */
+    savedExperienceIds?: string[];
 }
 
 export function readDraft(): BuilderDraft | null {
@@ -40,9 +42,13 @@ export function readDraft(): BuilderDraft | null {
     }
 }
 
+/** Fired after a write in this tab; `storage` only reaches the other tabs. */
+const DRAFT_EVENT = "bhutan-trip-draft";
+
 export function writeDraft(draft: BuilderDraft) {
     try {
         localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        window.dispatchEvent(new Event(DRAFT_EVENT));
     } catch {
         // Private browsing / quota — the builder still works, just without a draft.
     }
@@ -54,4 +60,34 @@ export function clearDraft() {
     } catch {
         // Nothing to clean up.
     }
+}
+
+export function subscribeToDraft(onChange: () => void) {
+    window.addEventListener(DRAFT_EVENT, onChange);
+    window.addEventListener("storage", onChange);
+    return () => {
+        window.removeEventListener(DRAFT_EVENT, onChange);
+        window.removeEventListener("storage", onChange);
+    };
+}
+
+/** Whether this device has a trip in progress, and if the experience is in it. */
+export function tripStatus(experienceId: string): "no-trip" | "not-added" | "added" {
+    const draft = readDraft();
+    if (!draft) return "no-trip";
+    const added =
+        draft.savedExperienceIds?.includes(experienceId) ||
+        draft.days?.some((day) => day.items?.some((item) => item.experienceId === experienceId));
+    return added ? "added" : "not-added";
+}
+
+/** Adds to the existing trip only; it never starts one. */
+export function saveExperienceToDraft(experienceId: string) {
+    const draft = readDraft();
+    if (!draft || tripStatus(experienceId) === "added") return;
+    writeDraft({
+        ...draft,
+        savedAt: Date.now(),
+        savedExperienceIds: [...(draft.savedExperienceIds ?? []), experienceId],
+    });
 }

@@ -4,9 +4,8 @@ import Image from "next/image";
 
 import { motion } from "framer-motion";
 import { Clock, Tag, BedDouble } from "lucide-react";
-import { TierBadge } from "@/components/common/tier-badge";
 import { TIER_META, type TourPricing } from "@/lib/pricing/tour-tier";
-import { QUOTE_FALLBACK, formatTourPrice, priceBasisWords, publishedTourPrice, tourHotelLabel, tourLengthLabel, type TourPriceFields } from "@/lib/pricing/tour-display";
+import { QUOTE_FALLBACK, formatTourPrice, priceBasisWords, publishedTourPrice, tourDisplayTitle, tourHotelLabel, tourLengthLabel, type TourPriceFields } from "@/lib/pricing/tour-display";
 
 interface TourHeroProps {
     title: string;
@@ -86,7 +85,7 @@ export function TourHero({
                         {`// exploring: ${category}`}
                     </span>
                     <h1 className="mb-10 text-balance text-[clamp(2.25rem,6.5vw,5rem)] font-light uppercase leading-[0.95] tracking-tighter text-white drop-shadow-2xl">
-                        {title.split(' ').map((word, i) => (
+                        {(lengthLabel ? tourDisplayTitle(title) : title).split(' ').map((word, i) => (
                             <span key={i} className={i % 2 !== 0 ? "italic font-serif normal-case text-amber-500" : "text-white"}>
                                 {word}{' '}
                             </span>
@@ -145,7 +144,10 @@ export function TourHero({
                                     </div>
                                     <div className="min-w-0 text-left">
                                         <span className="block font-mono text-xs text-gray-400 uppercase tracking-widest mb-1">Accommodation</span>
-                                        <TierBadge tier={pricing.tier} signatureStay={hotelLabel} variant="dark" />
+                                        <span className="block font-light tracking-wide text-lg md:text-xl text-white">{TIER_META[pricing.tier].label}</span>
+                                        {hotelLabel && (
+                                            <span className="block wrap-break-word text-sm text-gray-200">{hotelLabel}</span>
+                                        )}
                                         <span className="block font-mono text-[12px] text-gray-300 tracking-normal mt-1 normal-case">{TIER_META[pricing.tier].summary}</span>
                                     </div>
                                 </div>

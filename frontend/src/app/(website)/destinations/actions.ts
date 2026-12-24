@@ -4,6 +4,7 @@ import * as destDb from "@/lib/data/destinations";
 import * as expDb from "@/lib/data/experiences";
 import * as hotelDb from "@/lib/data/hotels";
 import { Destination, Experience, Hotel } from "./schema";
+import { withoutPlaceholderPhotos } from "@/lib/content/placeholder-photos";
 
 export async function getDestinations(): Promise<Destination[]> {
   try {
@@ -67,7 +68,7 @@ export async function getExperiencesByDestination(
 ): Promise<Experience[]> {
   try {
     const data = await expDb.getExperiencesByDestination(destinationId, slug);
-    return data as Experience[];
+    return withoutPlaceholderPhotos(data) as Experience[];
   } catch (error) {
     console.error("Error fetching experiences by destination:", error);
     return [];
@@ -77,7 +78,7 @@ export async function getExperiencesByDestination(
 export async function getHotelsByDestination(destinationId?: string, slug?: string): Promise<Hotel[]> {
   try {
     const data = await hotelDb.getHotelsByDestination(destinationId, slug);
-    return data as Hotel[];
+    return withoutPlaceholderPhotos(data) as Hotel[];
   } catch (error) {
     console.error("Error fetching hotels by destination:", error);
     return [];

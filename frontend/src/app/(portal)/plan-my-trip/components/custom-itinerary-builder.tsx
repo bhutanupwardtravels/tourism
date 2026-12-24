@@ -15,6 +15,7 @@ import { DayItinerary, ItineraryItem } from "@/app/admin/tour-requests/types";
 import { DayBuilder } from "./builder/day-builder";
 import { ExperienceSelector } from "./builder/experience-selector";
 import { HotelSelector } from "./builder/hotel-selector";
+import { SavedExperiences } from "./builder/saved-experiences";
 import { submitTourRequest, validateCoupon } from "../actions";
 import { Turnstile } from "@/components/turnstile";
 import { toast } from "sonner";
@@ -31,7 +32,7 @@ import { useTravellerLoyalty } from "@/hooks/use-traveller-loyalty";
 import { priceTrip, QUOTE_CURRENCY } from "@/lib/pricing/quote";
 import { MonthSelect } from "@/components/common/month-select";
 import { HOTEL_EXPERIENCE_PRICE_NOTE } from "@/lib/pricing/hotel-display";
-import { readDraft, writeDraft, clearDraft } from "../draft";
+import { readDraft, writeDraft, clearDraft, DRAFT_KEY } from "../draft";
 import { EnquiryReference } from "@/components/common/enquiry-reference";
 import { PickerPanel } from "./builder/picker-panel";
 import { ageBandCount, ageBandLabel, AGE_ON_ARRIVAL_HELP } from "@/lib/content/age-bands";
@@ -80,6 +81,8 @@ export function CustomItineraryBuilder({
     const [days, setDays] = useState<DayItinerary[]>([
         { day: 1, items: [] } // Start with Day 1
     ]);
+    // Added from experience pages, not yet placed on a day.
+    const [savedExperienceIds, setSavedExperienceIds] = useState<string[]>([]);
     const [activeDayIndex, setActiveDayIndex] = useState<number | null>(null);
     const [activeDestination, setActiveDestination] = useState<Destination | null>(null);
     const [showExperienceSelector, setShowExperienceSelector] = useState(false);
@@ -154,6 +157,7 @@ export function CustomItineraryBuilder({
             // details intact.
             const resumable = draft.step === "BUILDER" || draft.step === "CONTACT";
             if (draft.days?.length) setDays(draft.days);
+            if (draft.savedExperienceIds) setSavedExperienceIds(draft.savedExperienceIds);
             if (draft.userDetails) {
                 // Drafts saved before the month field carried exact days: keep the
                 // month and drop the days, which the planner no longer asks for.
@@ -189,8 +193,24 @@ export function CustomItineraryBuilder({
             phoneCountry,
             activeDestinationId: activeDestination?._id || activeDestination?.slug || null,
             submissionId,
+            savedExperienceIds,
         });
-    }, [draftLoaded, step, days, userDetails, phoneCountry, activeDestination, submissionId]);
+    }, [draftLoaded, step, days, userDetails, phoneCountry, activeDestination, submissionId, savedExperienceIds]);
+
+    // An experience added in another tab while the planner is open here: take it
+    // in, or this tab's next autosave would overwrite it.
+    useEffect(() => {
+        const onStorage = (event: StorageEvent) => {
+            if (event.key !== DRAFT_KEY) return;
+            const incoming = readDraft()?.savedExperienceIds ?? [];
+            setSavedExperienceIds((prev) => {
+                const added = incoming.filter((id) => !prev.includes(id));
+                return added.length > 0 ? [...prev, ...added] : prev;
+            });
+        };
+        window.addEventListener("storage", onStorage);
+        return () => window.removeEventListener("storage", onStorage);
+    }, []);
 
     // Each step swaps the whole panel, which unmounts the button the keyboard
     // user just pressed and leaves focus on <body>, so the next Tab starts again
@@ -328,6 +348,13 @@ export function CustomItineraryBuilder({
         setDays(newDays);
         setShowExperienceSelector(false);
     };
+
+    const savedExperiences = savedExperienceIds
+        .map((id) => experiences.find((e) => (e._id || e.slug) === id))
+        .filter((e): e is Experience => e !== undefined);
+
+    const forgetSavedExperience = (experience: Experience) =>
+        setSavedExperienceIds((prev) => prev.filter((id) => id !== (experience._id || experience.slug)));
 
     const getDestinationAtPoint = (dayIndex: number, itemIndex?: number) => {
         // Search backwards from the specified point
@@ -576,6 +603,7 @@ export function CustomItineraryBuilder({
                             clearDraft();
                             setRestoredDraft(false);
                             setDays([{ day: 1, items: [] }]);
+                            setSavedExperienceIds([]);
                             setActiveDestination(null);
                             setUserDetails({
                                 firstName: "",
@@ -922,6 +950,16 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                 </div>
                             </div>
 
+                            <SavedExperiences
+                                experiences={savedExperiences}
+                                dayCount={days.length}
+                                onAdd={(experience, dayIndex) => {
+                                    addExperienceToDay(dayIndex, experience);
+                                    forgetSavedExperience(experience);
+                                }}
+                                onRemove={forgetSavedExperience}
+                            />
+
                             {/* Days Timeline */}
                             <div className="space-y-8">
                                 {days.map((day, index) => (
@@ -987,6 +1025,23 @@ This estimate covers the Sustainable Development Fee, accommodation and the expe
                                     detailed quote within 24 hours. Nothing is booked or charged.
                                 </p>
                             </div>
+
+                            {/* Only what sits on a day is sent, so say so before they send it. */}
+                            {savedExperiences.length > 0 && (
+                                <div role="status" className="border border-amber-200 bg-amber-50/60 p-6 text-sm text-gray-700">
+                                    <p>
+                                        <span className="font-medium text-black">Not on a day yet, so not included: </span>
+                                        {savedExperiences.map((experience) => experience.title).join(", ")}.
+                                    </p>
+                                    <button
+                                        type="button"
+                                        onClick={() => setStep("BUILDER")}
+                                        className="mt-3 font-medium text-amber-700 underline underline-offset-4 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+                                    >
+                                        Choose a day
+                                    </button>
+                                </div>
+                            )}
 
                             {/* Above the fields on purpose: the loyalty discount is resolved
                                 from the email address alone, so a returning traveller has to

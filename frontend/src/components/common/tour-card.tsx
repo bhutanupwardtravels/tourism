@@ -3,12 +3,13 @@
 import { FadeImage } from "@/components/common/fade-image";
 
 import Link from "next/link";
-import { ArrowUpRight, BedDouble, Calendar, Check } from "lucide-react";
+import { ArrowUpRight, BedDouble, Calendar, Check, MapPin, Tag } from "lucide-react";
+import { PHOTO_TAG } from "@/components/common/photo-card";
 import { Tour } from "@/app/(website)/tours/schema";
 
 import { Reveal } from "@/components/ui/reveal";
 import { TIER_META } from "@/lib/pricing/tour-tier";
-import { QUOTE_FALLBACK, formatTourPrice, priceBasisLabel, publishedTourPrice, tourHotelLabel, tourLengthLabel } from "@/lib/pricing/tour-display";
+import { QUOTE_FALLBACK, formatTourPrice, priceBasisLabel, publishedTourPrice, tourDisplayTitle, tourHotelLabel, tourLengthLabel } from "@/lib/pricing/tour-display";
 interface TourCardProps {
     tour: Tour;
     onClick?: () => void;
@@ -37,7 +38,7 @@ export function TourCard({ tour, onClick, isSelected }: TourCardProps) {
                     />
                 )}
 
-                <span className="absolute top-6 right-6 bg-white/90 backdrop-blur-sm text-amber-700 px-3 py-1 text-[11px] uppercase tracking-[0.12em] font-bold z-20 shadow-lg">
+                <span className={PHOTO_TAG}>
                     {categoryTitle}
                 </span>
 
@@ -60,7 +61,7 @@ export function TourCard({ tour, onClick, isSelected }: TourCardProps) {
             <div className="flex justify-between items-start">
                 <div className="flex-1 min-w-0">
                     <h3 className="text-3xl md:text-4xl font-light tracking-tighter text-black group-hover:italic transition-all duration-500 line-clamp-2 uppercase wrap-break-word">
-                        {tour.title}
+                        {lengthLabel ? tourDisplayTitle(tour.title) : tour.title}
                     </h3>
 
                     <dl className="mt-5 space-y-2.5 text-[13px] text-gray-600">
@@ -71,9 +72,10 @@ export function TourCard({ tour, onClick, isSelected }: TourCardProps) {
                         </div>
 
                         {tour.routeSummary && (
-                            <div>
+                            <div className="flex items-start gap-2">
                                 <dt className="sr-only">Route or suitability</dt>
-                                <dd className="wrap-break-word">{tour.routeSummary}</dd>
+                                <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-600/60" aria-hidden />
+                                <dd className="min-w-0 wrap-break-word">{tour.routeSummary}</dd>
                             </div>
                         )}
 
@@ -84,21 +86,24 @@ export function TourCard({ tour, onClick, isSelected }: TourCardProps) {
                             <div className="flex items-start gap-2">
                                 <dt className="sr-only">Accommodation</dt>
                                 <BedDouble className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-600/60" aria-hidden />
-                                <dd title={TIER_META[tier].summary} className="min-w-0 wrap-break-word">
+                                <dd className="min-w-0 wrap-break-word">
                                     <span className="font-medium text-black">{TIER_META[tier].label}</span> accommodation
                                     {hotelLabel && (
                                         <span className="text-gray-500"> · {hotelLabel}</span>
                                     )}
+                                    {/* Says what the standard means; "Comfort" alone did not. */}
+                                    <span className="mt-0.5 block text-gray-500">{TIER_META[tier].summary}</span>
                                 </dd>
                             </div>
                         )}
 
-                        <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 pt-1">
+                        <div className="flex items-start gap-2">
                             <dt className="sr-only">Price</dt>
+                            <Tag className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-600/60" aria-hidden />
                             {price ? (
                                 <dd className="flex flex-wrap items-baseline gap-x-1.5">
                                     <span className="text-gray-500">From</span>
-                                    <span className="text-lg font-medium text-black">{formatTourPrice(price.amount, price.currency)}</span>
+                                    <span className="text-lg leading-none font-medium text-black">{formatTourPrice(price.amount, price.currency)}</span>
                                     <span className="text-gray-500">{priceBasisLabel(price)}</span>
                                 </dd>
                             ) : (

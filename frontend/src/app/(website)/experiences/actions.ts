@@ -6,6 +6,7 @@ import * as hotelDb from "@/lib/data/hotels";
 import { Experience } from "@/app/admin/experiences/schema";
 import { ExperienceType } from "@/app/admin/experience-types/schema";
 import { Hotel } from "@/app/admin/hotels/schema";
+import { withoutPlaceholderPhotos } from "@/lib/content/placeholder-photos";
 
 export async function getExperienceTypes(): Promise<ExperienceType[]> {
   try {
@@ -20,7 +21,7 @@ export async function getExperienceTypes(): Promise<ExperienceType[]> {
 export async function getExperiences(): Promise<Experience[]> {
   try {
     const data = await db.listExperiences(1, 100);
-    return data.items as Experience[];
+    return withoutPlaceholderPhotos(data.items) as Experience[];
   } catch (error) {
     console.error("Error fetching experiences:", error);
     return [];
@@ -44,7 +45,7 @@ export async function getExperienceBySlug(slug: string): Promise<Experience | nu
   try {
     const experience = await db.getExperienceBySlug(slug);
     if (experience) await resolveExperienceCategory(experience);
-    return experience as Experience | null;
+    return withoutPlaceholderPhotos(experience) as Experience | null;
   } catch (error) {
     console.error("Error fetching experience:", error);
     return null;
@@ -54,7 +55,7 @@ export async function getExperienceBySlug(slug: string): Promise<Experience | nu
 export async function getExperiencesByCategory(category: string): Promise<Experience[]> {
   try {
     const data = await db.listExperiences(1, 100);
-    const resolved = await Promise.all(data.items.map(resolveExperienceCategory));
+    const resolved = withoutPlaceholderPhotos(await Promise.all(data.items.map(resolveExperienceCategory)));
     if (category === "All") return resolved as Experience[];
     return (resolved as Experience[]).filter((e) => e.category === category);
   } catch (error) {
@@ -67,7 +68,7 @@ export async function getFeaturedExperiences(limit: number = 3): Promise<Experie
   try {
     // listExperiences already orders by priority desc, so page one is the top N.
     const data = await db.listExperiences(1, limit);
-    const resolved = await Promise.all(data.items.map(resolveExperienceCategory));
+    const resolved = withoutPlaceholderPhotos(await Promise.all(data.items.map(resolveExperienceCategory)));
     return resolved as Experience[];
   } catch (error) {
     console.error("Error fetching featured experiences:", error);
@@ -78,7 +79,7 @@ export async function getFeaturedExperiences(limit: number = 3): Promise<Experie
 export async function getAllExperiences(): Promise<Experience[]> {
   try {
     const data = await db.listExperiences(1, 1000);
-    const resolved = await Promise.all(data.items.map(resolveExperienceCategory));
+    const resolved = withoutPlaceholderPhotos(await Promise.all(data.items.map(resolveExperienceCategory)));
     return resolved as Experience[];
   } catch (error) {
     console.error("Error fetching all experiences:", error);
@@ -104,7 +105,7 @@ export async function getHotelsForExperience(slug: string): Promise<Hotel[]> {
       ...(experience.resolvedDestinations ?? []),
     ]);
 
-    return [...hotels].sort(
+    return withoutPlaceholderPhotos(hotels).sort(
       (a, b) =>
         (b.priority || 0) - (a.priority || 0) ||
         (Number(b.rating) || 0) - (Number(a.rating) || 0)
