@@ -82,7 +82,7 @@ export default async function HotelPage({ params }: PageProps) {
 
             {/* Gallery Section */}
             <VisualGallery
-                images={hotel.gallery && hotel.gallery.length > 0 ? hotel.gallery : [hotel.image]}
+                images={hotel.gallery && hotel.gallery.length > 0 ? hotel.gallery : [hotel.image].filter(Boolean)}
                 title="Interior & Soul"
                 subtitle="// architectural narrative"
                 imageAlt={hotel.name}

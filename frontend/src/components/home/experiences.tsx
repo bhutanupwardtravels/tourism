@@ -83,7 +83,7 @@ export function Experiences({ experiences }: ExperiencesProps) {
                 className="pl-8 md:basis-1/2 lg:basis-1/3"
               >
                 <Reveal y={30} duration={0.8}>
-                  <ExperienceCard experience={exp} index={index} />
+                  <ExperienceCard experience={exp} />
                 </Reveal>
               </CarouselItem>
             ))}

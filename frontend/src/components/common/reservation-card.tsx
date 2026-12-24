@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Reveal } from "@/components/ui/reveal";
 
 const DEFAULT_DESCRIPTION =
@@ -23,6 +24,8 @@ interface ReservationCardProps {
      */
     href?: string;
     ctaLabel?: string;
+    /** A second action under the CTA. */
+    children?: ReactNode;
 }
 
 export function ReservationCard({
@@ -33,6 +36,7 @@ export function ReservationCard({
     description = DEFAULT_DESCRIPTION,
     href = "/plan-my-trip",
     ctaLabel = "Plan my trip",
+    children,
 }: ReservationCardProps) {
     return (
         <Reveal y={0} scale={0.95} delay={0.2} duration={0.8}
@@ -61,6 +65,7 @@ export function ReservationCard({
                         <span className="relative z-10">{ctaLabel}</span>
                         <div className="absolute inset-0 translate-y-full group-hover:translate-y-0 bg-amber-500 transition-transform duration-500" />
                     </a>
+                    {children}
                 </div>
             </div>
         </Reveal>

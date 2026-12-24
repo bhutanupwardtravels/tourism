@@ -2,11 +2,12 @@
 
 import * as hotelDb from "@/lib/data/hotels";
 import { Hotel } from "./schema";
+import { withoutPlaceholderPhotos } from "@/lib/content/placeholder-photos";
 
 export async function getHotels(page: number = 1, pageSize: number = 12) {
     try {
         const data = await hotelDb.listHotels(page, pageSize);
-        return data;
+        return { ...data, items: withoutPlaceholderPhotos(data.items) };
     } catch (error) {
         console.error("Error fetching hotels:", error);
         return {
@@ -24,7 +25,7 @@ export async function getHotels(page: number = 1, pageSize: number = 12) {
 export async function getHotelById(id: string): Promise<Hotel | null> {
     try {
         const hotel = await hotelDb.getHotelById(id);
-        return hotel as Hotel | null;
+        return withoutPlaceholderPhotos(hotel) as Hotel | null;
     } catch (error) {
         console.error("Error fetching hotel by id:", error);
         return null;
@@ -34,7 +35,7 @@ export async function getHotelById(id: string): Promise<Hotel | null> {
 export async function getHotelBySlug(slug: string): Promise<Hotel | null> {
     try {
         const hotel = await hotelDb.getHotelBySlug(slug);
-        return hotel as Hotel | null;
+        return withoutPlaceholderPhotos(hotel) as Hotel | null;
     } catch (error) {
         console.error("Error fetching hotel by slug:", error);
         return null;
@@ -48,7 +49,7 @@ export async function getRelatedHotels(destinationIdOrSlug: string | undefined, 
         // the whole hotels table and matched on `destination || destinationSlug`
         // in JS, which missed rows that only carry `destination_id`.
         const matches = await hotelDb.getHotelsByDestinationRefs([destinationIdOrSlug]);
-        return matches
+        return withoutPlaceholderPhotos(matches)
             .filter((h) => h.id !== excludeId)
             .sort((a, b) => (b.priority || 0) - (a.priority || 0))
             .slice(0, limit) as Hotel[];
@@ -61,7 +62,7 @@ export async function getRelatedHotels(destinationIdOrSlug: string | undefined, 
 export async function getAllHotels(): Promise<Hotel[]> {
     try {
         const data = await hotelDb.getAllHotels();
-        return data as Hotel[];
+        return withoutPlaceholderPhotos(data) as Hotel[];
     } catch (error) {
         console.error("Error fetching all hotels:", error);
         return [];
@@ -107,7 +108,7 @@ export async function getBestHotels(limit: number = 6): Promise<Hotel[]> {
                 ...ranked.filter((h) => !chosen.has(h)).slice(0, limit - selected.length)
             );
         }
-        return selected;
+        return withoutPlaceholderPhotos(selected);
     } catch (error) {
         console.error("Error fetching best hotels:", error);
         return [];

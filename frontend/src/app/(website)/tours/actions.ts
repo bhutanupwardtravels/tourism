@@ -8,6 +8,7 @@ import { Tour } from "./schema";
 import type { ItineraryItem, TourDay } from "@/app/admin/tours/schema";
 import type { Hotel } from "@/app/admin/hotels/schema";
 import type { ResolvedExperience } from "@/lib/data/experiences";
+import { withTourPhoto, withoutPlaceholderPhotos } from "@/lib/content/placeholder-photos";
 
 import * as experienceTypeDb from "@/lib/data/experience-types";
 
@@ -28,7 +29,7 @@ export async function getAllTours(): Promise<Tour[]> {
   try {
     const all = await tourDb.getAllTours();
     const resolved = await Promise.all(all.map(resolveTourCategory));
-    return resolved as Tour[];
+    return resolved.map(withTourPhoto) as Tour[];
   } catch (error) {
     console.error("Error fetching all tours:", error);
     throw new Error("Failed to fetch tours");
@@ -39,7 +40,7 @@ export async function getTopPriorityTours(limit: number = 5): Promise<Tour[]> {
   try {
     const top = await tourDb.getTopTours(limit);
     const resolved = await Promise.all(top.map(resolveTourCategory));
-    return resolved as Tour[];
+    return resolved.map(withTourPhoto) as Tour[];
   } catch (error) {
     console.error("Error fetching top priority tours:", error);
     throw new Error("Failed to fetch top priority tours");
@@ -50,7 +51,7 @@ export async function getTourBySlug(slug: string): Promise<Tour | null> {
   try {
     const tour = await tourDb.getTourBySlug(slug);
     if (tour) await resolveTourCategory(tour);
-    return tour as Tour | null;
+    return (tour ? withTourPhoto(tour) : null) as Tour | null;
   } catch (error) {
     console.error(`Error fetching tour with slug ${slug}:`, error);
     throw new Error("Failed to fetch tour");
@@ -136,10 +137,10 @@ export async function getTourDay(
     }
 
     return {
-      dayData,
-      tour: tour as Tour,
-      hotel,
-      experiences: themeExperiences
+      dayData: withoutPlaceholderPhotos(dayData),
+      tour: withTourPhoto(tour) as Tour,
+      hotel: withoutPlaceholderPhotos(hotel),
+      experiences: withoutPlaceholderPhotos(themeExperiences)
     };
   } catch (error) {
     console.error(`Error fetching day ${dayNumber} for tour ${slug}:`, error);
@@ -151,7 +152,7 @@ export async function getRelatedTours(currentSlug: string, limit: number = 3): P
   try {
     const tours = await tourDb.getRelatedTours(currentSlug, limit);
     const resolved = await Promise.all(tours.map(resolveTourCategory));
-    return resolved as Tour[];
+    return resolved.map(withTourPhoto) as Tour[];
   } catch (error) {
     console.error("Error fetching related tours:", error);
     throw new Error("Failed to fetch related tours");
@@ -161,7 +162,7 @@ export async function getRelatedTours(currentSlug: string, limit: number = 3): P
 export async function getToursByCategory(category: string): Promise<Tour[]> {
   try {
     const all = await tourDb.getAllTours();
-    return all.filter((tour) => tour.category === category) as Tour[];
+    return all.filter((tour) => tour.category === category).map(withTourPhoto) as Tour[];
   } catch (error) {
     console.error(`Error fetching tours by category ${category}:`, error);
     throw new Error("Failed to fetch tours by category");
@@ -172,7 +173,7 @@ export async function getFeaturedTour(): Promise<Tour> {
   try {
     const all = await tourDb.getAllTours();
     const featured = all.find((tour) => tour.featured);
-    return (await resolveTourCategory(featured || all[0])) as Tour;
+    return withTourPhoto(await resolveTourCategory(featured || all[0])) as Tour;
   } catch (error) {
     console.error("Error fetching featured tour:", error);
     throw new Error("Failed to fetch featured tour");

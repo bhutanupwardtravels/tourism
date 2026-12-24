@@ -1,23 +1,23 @@
 "use client";
 
-import { FadeImage } from "@/components/common/fade-image";
-import { cn } from "@/lib/utils";
 import Link from "next/link";
+import { MapPin, Sparkles, Star } from "lucide-react";
 import { Hotel } from "@/app/admin/hotels/schema";
+import { PhotoCard, type PhotoCardDetail } from "@/components/common/photo-card";
 import { Reveal } from "@/components/ui/reveal";
 import { hotelRateShortLabel, publishedHotelRate } from "@/lib/pricing/hotel-display";
 
 interface HotelCardProps {
     hotel: Hotel;
-    className?: string;
+    imageClassName?: string;
     disableLink?: boolean;
     onClick?: () => void;
 }
 
-export function HotelCard({ hotel, className, disableLink, onClick }: HotelCardProps) {
+export function HotelCard({ hotel, imageClassName, disableLink, onClick }: HotelCardProps) {
     // Handle rating logic (can be string or number)
-    const ratingValue = typeof hotel.rating === 'string' ? parseFloat(hotel.rating) : hotel.rating || 5;
-    const starsArray = [...Array(Math.floor(ratingValue))].slice(0, 5);
+    const ratingValue = typeof hotel.rating === "string" ? parseFloat(hotel.rating) : hotel.rating || 5;
+    const stars = Math.min(5, Math.floor(ratingValue));
 
     // A row of hotels that all read "Luxury / Hospitality" gives the eye nothing
     // to choose on, so the rate is shown when it has an approved currency and
@@ -25,70 +25,34 @@ export function HotelCard({ hotel, className, disableLink, onClick }: HotelCardP
     const rate = publishedHotelRate(hotel.price);
     const nightlyRate = rate ? hotelRateShortLabel(rate) : null;
 
-    const distinguishingFeature = hotel.amenities?.[0] || "Hospitality";
+    const details: PhotoCardDetail[] = [];
+    if (stars > 0) details.push({ label: "Rating", icon: Star, value: `${stars} ${stars === 1 ? "star" : "stars"}` });
+    if (hotel.location) details.push({ label: "Location", icon: MapPin, value: hotel.location });
+    if (hotel.amenities?.[0]) {
+        details.push({
+            label: "Known for",
+            icon: Sparkles,
+            value: <span className="inline-block first-letter:uppercase">{hotel.amenities[0]}</span>,
+        });
+    }
 
-    const CardContent = (
-        <div className={cn(
-            "group relative block aspect-4/5 overflow-hidden rounded-xs border border-black/5 bg-neutral-100 pointer-events-auto cursor-pointer",
-            className
-        )}>
-            {/* Image Layer */}
-            {hotel.image && (
-                <FadeImage
-                    src={hotel.image}
-                    alt={hotel.name}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    className="absolute inset-0 object-cover duration-700 group-hover:scale-110"
-                />
-            )}
-
-            {/* Cinematic Overlay - Dark gradient for text readability */}
-            <div className="absolute inset-0 bg-linear-to-t from-black/90 via-black/20 to-transparent z-20" />
-
-            {/* Card UI */}
-            <div className="absolute inset-0 p-8 flex flex-col justify-between z-30">
-                <div className="flex justify-between items-start">
-                    <span className="font-mono text-xs tracking-widest uppercase bg-white/10 backdrop-blur-md px-3 py-1 border border-white/10 text-white">
-                        {hotel.priceRange}
-                        {nightlyRate && <span className="text-amber-400"> &middot; {nightlyRate}</span>}
-                    </span>
-                    <div className="flex gap-1 group-hover:gap-2 transition-all duration-500">
-                        {starsArray.map((_, i) => (
-                            <div key={i} className="w-1 h-3 bg-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.5)]" />
-                        ))}
-                    </div>
-                </div>
-
-                <div>
-                    <span className="font-mono text-xs tracking-[0.3em] uppercase text-amber-500 mb-4 block line-clamp-1">
-                        {distinguishingFeature}
-                    </span>
-                    <h3 className="text-3xl md:text-4xl font-light tracking-tighter text-white mb-6 group-hover:italic transition-all duration-500 line-clamp-2 uppercase">
-                        {hotel.name}
-                    </h3>
-                    <p className="text-base text-white/60 font-light leading-relaxed line-clamp-2 italic mb-6">
-                        &quot;{hotel.description}&quot;
-                    </p>
-                    <div className="flex items-center gap-4 text-white/50 group-hover:text-white transition-colors duration-500">
-                        <span className="h-px w-8 bg-white/20 group-hover:w-16 group-hover:bg-amber-500 transition-all duration-500" />
-                        <span className="font-mono text-xs uppercase tracking-widest">View hotel</span>
-                    </div>
-                </div>
-            </div>
-        </div>
+    const card = (
+        <PhotoCard
+            title={hotel.name}
+            image={hotel.image}
+            tag={[hotel.priceRange, nightlyRate].filter(Boolean).join(" · ")}
+            details={details}
+            description={hotel.description}
+            imageClassName={imageClassName}
+        />
     );
 
     return (
         <Reveal y={0} scale={0.98} duration={0.6}>
             {disableLink || onClick ? (
-                <div onClick={onClick}>
-                    {CardContent}
-                </div>
+                <div onClick={onClick}>{card}</div>
             ) : (
-                <Link href={`/hotels/${hotel.slug}`}>
-                    {CardContent}
-                </Link>
+                <Link href={`/hotels/${hotel.slug}`}>{card}</Link>
             )}
         </Reveal>
     );

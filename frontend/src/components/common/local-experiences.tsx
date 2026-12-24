@@ -101,8 +101,8 @@ export function LocalExperiences({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
-          {displayedExperiences.map((exp, index) => (
-            <ExperienceCard key={exp.slug} experience={exp} index={index} />
+          {displayedExperiences.map((exp) => (
+            <ExperienceCard key={exp.slug} experience={exp} />
           ))}
         </div>
 

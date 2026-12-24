@@ -11,6 +11,7 @@ import CallToAction from "@/components/common/call-to-action";
 
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/site";
+import { BHUTAN_PHOTOS, realPhoto } from "@/lib/content/placeholder-photos";
 
 export const metadata: Metadata = buildMetadata({
     title: "About Us",
@@ -29,7 +30,7 @@ export default async function AboutPage() {
     title: aboutContent.hero.title.toUpperCase(),
     subtitle: aboutContent.hero.subtitle,
     description: aboutContent.hero.content,
-    backgroundImage: aboutContent.hero.image,
+    backgroundImage: realPhoto(aboutContent.hero.image, BHUTAN_PHOTOS.jakarDzong),
   };
 
   const storyProps = {
@@ -37,7 +38,7 @@ export default async function AboutPage() {
     title: aboutContent.story.title,
     subtitle: aboutContent.story.subtitle,
     content: aboutContent.story.content.split("\n\n").filter((p: string) => p.trim()),
-    image: aboutContent.story.image,
+    image: realPhoto(aboutContent.story.image, BHUTAN_PHOTOS.tigersNest),
     order: 1,
   };
 
@@ -46,7 +47,7 @@ export default async function AboutPage() {
     title: aboutContent.purpose.title,
     subtitle: aboutContent.purpose.subtitle,
     content: aboutContent.purpose.content.split("\n\n").filter((p: string) => p.trim()),
-    image: aboutContent.purpose.image,
+    image: realPhoto(aboutContent.purpose.image, BHUTAN_PHOTOS.maskedDance),
     order: 2,
   };
 

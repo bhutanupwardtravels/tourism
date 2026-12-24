@@ -14,7 +14,13 @@ interface VisualGalleryProps {
     imageAlt?: string;
 }
 
-export function VisualGallery({ images, title = "Visual Experience", subtitle = "// curated moments", imageAlt }: VisualGalleryProps) {
+/** Guarded here, not inside: `useScroll` throws if its section never renders. */
+export function VisualGallery(props: VisualGalleryProps) {
+    if (!props.images || props.images.length === 0) return null;
+    return <GalleryMosaic {...props} />;
+}
+
+function GalleryMosaic({ images, title = "Visual Experience", subtitle = "// curated moments", imageAlt }: VisualGalleryProps) {
     const altFor = (index: number) =>
         imageAlt ? `${imageAlt} — photo ${index + 1}` : `Gallery photo ${index + 1}`;
 
@@ -39,8 +45,6 @@ export function VisualGallery({ images, title = "Visual Experience", subtitle = 
         useTransform(scrollYProgress, [0, 1], [-20, 20]),
         useTransform(scrollYProgress, [0, 1], [-30, 30]),
     ];
-
-    if (!images || images.length === 0) return null;
 
     const openLightbox = (index: number) => {
         setSelectedImage(index);

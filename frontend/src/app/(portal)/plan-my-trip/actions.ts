@@ -18,6 +18,7 @@ import { Hotel } from "../../admin/hotels/schema";
 import { Cost } from "../../admin/settings/schema";
 import * as settingsDb from "@/lib/data/settings";
 import { revalidatePath } from "next/cache";
+import { withoutPlaceholderPhotos } from "@/lib/content/placeholder-photos";
 
 export interface PlanMyTripData {
     packages: Tour[];
@@ -57,8 +58,8 @@ export async function getPlanMyTripData(): Promise<PlanMyTripData> {
             packages: finalPackages,
             destinations: entryPointDestinations as Destination[],
             allDestinations: allDestinations as Destination[],
-            experiences: allExperiences as Experience[],
-            hotels: allHotels as Hotel[],
+            experiences: withoutPlaceholderPhotos(allExperiences) as Experience[],
+            hotels: withoutPlaceholderPhotos(allHotels) as Hotel[],
             costs: allCosts as Cost[]
         };
 

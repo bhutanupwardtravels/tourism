@@ -39,6 +39,8 @@ export function Founder({ founder }: FounderProps) {
                 <div className="absolute inset-0 flex items-center justify-center bg-neutral-950">
                   <span className="text-7xl font-serif italic text-amber-500/80">
                     {founder.name
+                      // "Ms. Lhamchu Delma" is LD, not ML.
+                      .replace(/^(mr|mrs|ms|miss|dr|dasho|aum)\.?\s+/i, "")
                       .split(" ")
                       .map((word) => word[0])
                       .filter(Boolean)

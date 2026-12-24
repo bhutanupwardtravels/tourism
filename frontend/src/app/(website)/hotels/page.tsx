@@ -39,7 +39,7 @@ export default async function HotelsPage() {
             <div className="container mx-auto px-6 pb-40">
                 <div className="flex justify-end items-end mb-24 border-b border-black/5 pb-12">
                     <div className="font-mono text-xs text-gray-400 uppercase tracking-widest text-right">
-                        Total Sanctuaries: {hotels.length} {"// BHU-HOTEL-2025"}
+                        {hotels.length} places to stay
                     </div>
                 </div>
 
@@ -53,7 +53,7 @@ export default async function HotelsPage() {
                         >
                             {/* Image Container */}
                             <div className="relative aspect-4/5 overflow-hidden rounded-xs bg-neutral-100 border border-black/5 mb-8">
-                                {hotel.image && (
+                                {hotel.image ? (
                                     <Image
                                         src={hotel.image}
                                         alt={hotel.name}
@@ -61,18 +61,22 @@ export default async function HotelsPage() {
                                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                         className="object-cover transition-transform duration-1000 group-hover:scale-110"
                                     />
+                                ) : (
+                                    <span className="absolute inset-0 flex items-center justify-center text-sm text-gray-500">
+                                        Photo coming soon
+                                    </span>
                                 )}
 
                                 <div className="absolute top-6 right-6 flex flex-col items-end gap-2">
                                     <span className="bg-black text-white px-3 py-1 font-mono text-xs uppercase tracking-[0.4em] z-20">
-                                        {hotel.priceRange} Luxury
+                                        {hotel.priceRange}
                                     </span>
                                 </div>
 
                                 <div className="absolute bottom-6 left-6 flex items-center gap-4">
                                     <span className="h-px w-10 bg-amber-500" />
-                                    <span className="font-mono text-xs text-white uppercase tracking-[0.2em] font-bold drop-shadow-md">
-                                        Verified Stay // BHU-HOT
+                                    <span className="font-mono text-xs text-white uppercase tracking-[0.2em] font-bold drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
+                                        View hotel
                                     </span>
                                 </div>
                             </div>
@@ -110,10 +114,6 @@ export default async function HotelsPage() {
                                 &quot;{hotel.description}&quot;
                             </p>
 
-                            {/* Decorative ID */}
-                            <div className="absolute top-0 -right-4 font-mono text-xs tracking-[0.6em] text-gray-300 rotate-90 origin-top-left py-4 border-l border-black/5 uppercase">
-                                ID // {hotel.id.slice(-6).toUpperCase()}
-                            </div>
                         </Link>
                     ))}
                 </div>

@@ -117,6 +117,14 @@ export function tourLengthLabel(pricing: TourPricing | null | undefined, duratio
     return duration || undefined;
 }
 
+/**
+ * A tour's title without a trailing "7D/6N", which repeats the length shown
+ * beside it. Display only: the stored title and search titles are unchanged.
+ */
+export function tourDisplayTitle(title: string): string {
+    return title.replace(/[\s,(\u2013\u2014-]*\d+\s*D\s*\/\s*\d+\s*N\)?\s*$/i, "") || title;
+}
+
 export function tourHotelLabel(name?: string | null, status?: string | null): string | undefined {
     if (!name) return undefined;
     return status ? `${name} · ${status}` : name;

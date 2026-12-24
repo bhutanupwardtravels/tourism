@@ -47,13 +47,15 @@ export function OurStory({ story }: OurStoryProps) {
           <Reveal y={0} scale={0.9} duration={1}
             className="lg:col-span-5 relative group">
             <div className="relative aspect-4/5 overflow-hidden bg-neutral-100">
-                            <Image
-                  src={story.image || "https://images.unsplash.com/photo-1548013146-72479768bada?w=2940&auto=format&fit=crop"}
+                            {story.image && (
+                <Image
+                  src={story.image}
                   alt={story.title}
                   fill
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                   className="object-cover grayscale brightness-90 group-hover:grayscale-0 group-hover:brightness-100 transition-all duration-1000 group-hover:scale-105"
               />
+              )}
 
               {/* Tactical Overlay */}
               <div className="absolute inset-0 border border-black/5" />
